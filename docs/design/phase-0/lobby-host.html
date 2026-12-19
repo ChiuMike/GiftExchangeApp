@@ -7,16 +7,24 @@
 <link rel="stylesheet" href="../tokens.css">
 <style>
   * { box-sizing: border-box; }
+  /* 舞台的縮放比例，和舞台左上角在視窗裡的位置；fit() 會更新 */
+  :root { --stage-scale: 1; --stage-left: 0px; --stage-top: 0px; }
   html, body { height: 100%; margin: 0; }
   body {
     overflow: hidden;
-    background: var(--color-bg-dot);
+    /* 雪點底紋鋪滿整個視窗：跟舞台用同一個比例縮放，從舞台左上角往外延伸，
+       所以舞台裡的點位置不變，舞台邊界也沒有接縫 */
+    background-color: var(--color-bg);
+    background-image: radial-gradient(var(--color-bg-dot) calc(3px * var(--stage-scale)), transparent calc(3.5px * var(--stage-scale)));
+    background-size: calc(36px * var(--stage-scale)) calc(36px * var(--stage-scale));
+    background-position: calc(var(--stage-left) + 18px * var(--stage-scale)) calc(var(--stage-top) + 30px * var(--stage-scale));
     font-family: var(--font-body);
     color: var(--color-text);
   }
   button { font: inherit; color: inherit; cursor: pointer; }
 
-  /* 1280×720 舞台：依視窗等比縮放、置中（投影用）。上方 40px 是燈串。 */
+  /* 1280×720 舞台：依視窗等比縮放、置中（投影用）。舞台本身透明，底紋畫在 body 上。
+     上方 40px 留給燈串；燈串畫在視窗最上緣（見 .garland）。 */
   .stage {
     position: absolute;
     left: 50%;
@@ -30,14 +38,13 @@
     grid-template-rows: 1fr auto;
     gap: var(--space-6);
     padding: calc(40px + var(--space-4)) var(--space-7) var(--space-7);
-    background-color: var(--color-bg);
-    background-image: radial-gradient(var(--color-bg-dot) 3px, transparent 3.5px);
-    background-size: 36px 36px;
-    background-position: 18px 30px;
   }
 
-  /* 燈串 */
-  .garland { position: absolute; left: 0; top: 0; width: 1280px; height: 40px; }
+  /* 燈串：沿視窗上緣橫跨整個寬度，跟舞台用同一個比例縮放。
+     電線和燈泡由 fit() 依視窗寬度產生，從舞台那一段往兩邊接下去。
+     用 absolute 不用 fixed：頁面不捲動，位置一樣；fixed 會讓 Chrome 把舞台放到
+     另一個透明圖層，文字就失去次像素反鋸齒。 */
+  .garland { position: absolute; left: 0; top: 0; width: 100%; height: calc(40px * var(--stage-scale)); }
   .garland .wire { fill: none; stroke: var(--color-outline); stroke-width: var(--stroke-md); }
   /* 燈泡的描邊從 <use> 繼承進去；文件裡的 CSS 選不到 <use> 複製出來的元素 */
   .garland use { stroke: var(--color-outline); stroke-width: var(--stroke-sm); }
@@ -286,38 +293,17 @@
 </style>
 </head>
 <body>
+<!-- 燈串掛在視窗最上緣；電線和燈泡由下方的 fit() 依視窗寬度產生 -->
+<svg class="garland" id="garland" aria-hidden="true">
+  <defs>
+    <g id="bulb"><rect x="-4" y="-1" width="8" height="6" rx="1.5" style="fill: var(--color-outline)"/><ellipse cx="0" cy="13" rx="6.5" ry="9"/></g>
+  </defs>
+  <g class="garland-art">
+    <path class="wire"/>
+    <g class="bulbs"></g>
+  </g>
+</svg>
 <main class="stage" id="stage">
-  <svg class="garland" viewBox="0 0 1280 40" aria-hidden="true">
-    <defs>
-      <g id="bulb"><rect x="-4" y="-1" width="8" height="6" rx="1.5" style="fill: var(--color-outline)"/><ellipse cx="0" cy="13" rx="6.5" ry="9"/></g>
-    </defs>
-    <path class="wire" d="M0 4 Q80 24 160 4 Q240 24 320 4 Q400 24 480 4 Q560 24 640 4 Q720 24 800 4 Q880 24 960 4 Q1040 24 1120 4 Q1200 24 1280 4"/>
-    <use href="#bulb" class="b1" transform="translate(40 11.5) rotate(10)"/>
-    <use href="#bulb" class="b2" transform="translate(80 14) rotate(-4)"/>
-    <use href="#bulb" class="b3" transform="translate(120 11.5) rotate(-10)"/>
-    <use href="#bulb" class="b4" transform="translate(200 11.5) rotate(10)"/>
-    <use href="#bulb" class="b5" transform="translate(240 14) rotate(-4)"/>
-    <use href="#bulb" class="b1" transform="translate(280 11.5) rotate(-10)"/>
-    <use href="#bulb" class="b2" transform="translate(360 11.5) rotate(10)"/>
-    <use href="#bulb" class="b3" transform="translate(400 14) rotate(-4)"/>
-    <use href="#bulb" class="b4" transform="translate(440 11.5) rotate(-10)"/>
-    <use href="#bulb" class="b5" transform="translate(520 11.5) rotate(10)"/>
-    <use href="#bulb" class="b1" transform="translate(560 14) rotate(-4)"/>
-    <use href="#bulb" class="b2" transform="translate(600 11.5) rotate(-10)"/>
-    <use href="#bulb" class="b3" transform="translate(680 11.5) rotate(10)"/>
-    <use href="#bulb" class="b4" transform="translate(720 14) rotate(-4)"/>
-    <use href="#bulb" class="b5" transform="translate(760 11.5) rotate(-10)"/>
-    <use href="#bulb" class="b1" transform="translate(840 11.5) rotate(10)"/>
-    <use href="#bulb" class="b2" transform="translate(880 14) rotate(-4)"/>
-    <use href="#bulb" class="b3" transform="translate(920 11.5) rotate(-10)"/>
-    <use href="#bulb" class="b4" transform="translate(1000 11.5) rotate(10)"/>
-    <use href="#bulb" class="b5" transform="translate(1040 14) rotate(-4)"/>
-    <use href="#bulb" class="b1" transform="translate(1080 11.5) rotate(-10)"/>
-    <use href="#bulb" class="b2" transform="translate(1160 11.5) rotate(10)"/>
-    <use href="#bulb" class="b3" transform="translate(1200 14) rotate(-4)"/>
-    <use href="#bulb" class="b4" transform="translate(1240 11.5) rotate(-10)"/>
-  </svg>
-
   <!-- 左側：房間代碼、QR code、設定摘要 -->
   <section class="room card" aria-label="房間">
     <p class="room-label">房間代碼</p>
@@ -369,11 +355,48 @@
   </div>
 </main>
 <script>
-  // 依視窗等比縮放 1280×720 舞台
+  // 依視窗等比縮放 1280×720 舞台。底紋和燈串用同一個比例鋪滿整個視窗，
+  // 所以把比例和舞台左上角的位置交給 CSS（--stage-scale、--stage-left、--stage-top）。
+  const root = document.documentElement;
   const stage = document.getElementById('stage');
+  const garland = document.getElementById('garland');
+  const art = garland.querySelector('.garland-art');
+  const wire = garland.querySelector('.wire');
+  const bulbs = garland.querySelector('.bulbs');
+
+  // 燈串每 160 一段（舞台座標）：電線垂下一次，掛三顆燈泡 [x, y, 旋轉角度]。
+  // 燈泡顏色 b1–b5 依序循環：舞台左緣那一段的第一顆是 b1，往左右兩邊接續。
+  // 燈串套用跟舞台一樣的位移和縮放，所以舞台範圍內的燈泡位置跟原本一樣。
+  const SPAN = 160;
+  const BULBS = [[40, 11.5, 10], [80, 14, -4], [120, 11.5, -10]];
+  const drawGarland = (scale, left) => {
+    const x0 = -left / scale;                // 視窗左緣（舞台座標）
+    const x1 = (innerWidth - left) / scale;  // 視窗右緣（舞台座標）
+    const first = Math.floor(x0 / SPAN);
+    const last = Math.ceil(x1 / SPAN);
+    let d = `M${first * SPAN} 4`;
+    let uses = '';
+    for (let i = first; i < last; i++) {
+      d += ` Q${i * SPAN + SPAN / 2} 24 ${(i + 1) * SPAN} 4`;
+      BULBS.forEach(([x, y, angle], j) => {
+        const color = ((3 * i + j) % 5 + 5) % 5 + 1;
+        uses += `<use href="#bulb" class="b${color}" transform="translate(${i * SPAN + x} ${y}) rotate(${angle})"/>`;
+      });
+    }
+    art.setAttribute('transform', `translate(${left} 0) scale(${scale})`);
+    wire.setAttribute('d', d);
+    bulbs.innerHTML = uses;
+  };
+
   const fit = () => {
     const scale = Math.min(innerWidth / 1280, innerHeight / 720);
+    const left = (innerWidth - 1280 * scale) / 2;
+    const top = (innerHeight - 720 * scale) / 2;
     stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+    root.style.setProperty('--stage-scale', scale);
+    root.style.setProperty('--stage-left', `${left}px`);
+    root.style.setProperty('--stage-top', `${top}px`);
+    drawGarland(scale, left);
   };
   addEventListener('resize', fit);
   fit();
