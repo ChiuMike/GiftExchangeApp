@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- a23 綿羊：一圈蓬蓬的捲毛、往兩邊垂的耳朵、紅緞帶掛金鈴鐺 -->
+  <defs>
+    <clipPath id="a23-clip"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="#A1C670"/>
+  <g clip-path="url(#a23-clip)" stroke="#2D2445" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 捲毛：同一組圓先畫成粗的深色，再疊一層白色，只留下外圍一圈描邊、裡面沒有交錯的線 -->
+    <!-- 身體 -->
+    <g fill="#2D2445" stroke-width="8">
+      <circle cx="26" cy="116" r="15"/>
+      <circle cx="44" cy="110" r="15"/>
+      <circle cx="60" cy="108" r="15"/>
+      <circle cx="76" cy="110" r="15"/>
+      <circle cx="94" cy="116" r="15"/>
+    </g>
+    <g fill="#FFFFFF" stroke="none">
+      <circle cx="26" cy="116" r="15"/>
+      <circle cx="44" cy="110" r="15"/>
+      <circle cx="60" cy="108" r="15"/>
+      <circle cx="76" cy="110" r="15"/>
+      <circle cx="94" cy="116" r="15"/>
+    </g>
+    <!-- 頭 -->
+    <g fill="#2D2445" stroke-width="8">
+      <circle cx="30" cy="64" r="13"/>
+      <circle cx="33" cy="46" r="13"/>
+      <circle cx="45" cy="33" r="13"/>
+      <circle cx="60" cy="28" r="13"/>
+      <circle cx="75" cy="33" r="13"/>
+      <circle cx="87" cy="46" r="13"/>
+      <circle cx="90" cy="64" r="13"/>
+      <circle cx="84" cy="80" r="13"/>
+      <circle cx="36" cy="80" r="13"/>
+      <circle cx="60" cy="62" r="29"/>
+    </g>
+    <g fill="#FFFFFF" stroke="none">
+      <circle cx="30" cy="64" r="13"/>
+      <circle cx="33" cy="46" r="13"/>
+      <circle cx="45" cy="33" r="13"/>
+      <circle cx="60" cy="28" r="13"/>
+      <circle cx="75" cy="33" r="13"/>
+      <circle cx="87" cy="46" r="13"/>
+      <circle cx="90" cy="64" r="13"/>
+      <circle cx="84" cy="80" r="13"/>
+      <circle cx="36" cy="80" r="13"/>
+      <circle cx="60" cy="62" r="29"/>
+    </g>
+    <!-- 耳朵 -->
+    <ellipse cx="34" cy="70" rx="12" ry="6.5" transform="rotate(24 34 70)" fill="#FFE2C8"/>
+    <ellipse cx="86" cy="70" rx="12" ry="6.5" transform="rotate(-24 86 70)" fill="#FFE2C8"/>
+    <!-- 臉 -->
+    <ellipse cx="60" cy="72" rx="18" ry="20" fill="#FFE2C8"/>
+    <g fill="#FFFFFF">
+      <circle cx="51" cy="53" r="7.5"/>
+      <circle cx="69" cy="53" r="7.5"/>
+      <circle cx="60" cy="50" r="8"/>
+    </g>
+    <g stroke="none">
+      <ellipse cx="53" cy="70" rx="3.4" ry="4.3" fill="#2D2445"/>
+      <ellipse cx="67" cy="70" rx="3.4" ry="4.3" fill="#2D2445"/>
+      <ellipse cx="47" cy="79" rx="4.4" ry="2.9" fill="#FF8FA8"/>
+      <ellipse cx="73" cy="79" rx="4.4" ry="2.9" fill="#FF8FA8"/>
+      <ellipse cx="60" cy="79" rx="3.6" ry="2.6" fill="#2D2445"/>
+    </g>
+    <path d="M60 81.5 L60 84 M56 84 Q58 86.5 60 84 Q62 86.5 64 84" fill="none" stroke-width="2.5"/>
+    <!-- 紅緞帶和鈴鐺 -->
+    <path d="M44 93 Q60 101 76 93" fill="none" stroke-width="9"/>
+    <path d="M44 93 Q60 101 76 93" fill="none" stroke="#FF5B52" stroke-width="4"/>
+    <circle cx="60" cy="102" r="5.5" fill="#FFC93C" stroke-width="2.5"/>
+  </g>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#2D2445" stroke-width="4"/>
+</svg>

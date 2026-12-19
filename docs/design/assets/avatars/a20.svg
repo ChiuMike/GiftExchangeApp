@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- a20 蠟燭：紅蠟燭上的火焰和蠟淚、金色燭台、冬青 -->
+  <defs>
+    <clipPath id="a20-clip"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="#6FC1C5"/>
+  <g clip-path="url(#a20-clip)" stroke="#2D2445" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 火焰和燭芯 -->
+    <path d="M60 42 L60 34" fill="none" stroke-width="3"/>
+    <path d="M60 8 C67 17 73 24 71 31 C69 38 51 38 49 31 C47 24 53 17 60 8 Z" fill="#FFC93C"/>
+    <path d="M60 20 C63.5 25 66 28 65 31.5 C64 34 56 34 55 31.5 C54 28 56.5 25 60 20 Z" fill="#FF9A3C" stroke="none"/>
+    <!-- 燭身和蠟淚 -->
+    <rect x="39" y="44" width="42" height="64" rx="5" fill="#FF5B52"/>
+    <path d="M39 50 Q39 44 45 44 L75 44 Q81 44 81 50 L81 58 Q81 63 77.5 63 Q74 63 74 58 L74 55 Q72 68 67 68 Q62 68 62 58 Q60 54 57 58 L57 60 Q57 64 53.5 64 Q50 64 50 60 L50 57 Q48 62 44.5 62 Q39 62 39 56 Z" fill="#FFF1D9" stroke-width="3"/>
+    <!-- 燭台 -->
+    <path d="M20 112 Q20 102 34 100 L86 100 Q100 102 100 112 Z" fill="#FFC93C"/>
+    <!-- 冬青 -->
+    <path d="M34 100 Q24 92 18 98 Q26 106 34 100 Z" fill="#3FBF7F" stroke-width="2.5"/>
+    <path d="M34 100 Q32 88 24 86 Q24 96 34 100 Z" fill="#3FBF7F" stroke-width="2.5"/>
+    <circle cx="36" cy="97" r="3.3" fill="#FF5B52" stroke-width="2"/>
+    <!-- 臉 -->
+    <g stroke="none">
+      <ellipse cx="51" cy="80" rx="3.6" ry="4.5" fill="#2D2445"/>
+      <ellipse cx="69" cy="80" rx="3.6" ry="4.5" fill="#2D2445"/>
+      <ellipse cx="45" cy="88" rx="4.6" ry="3" fill="#FF8FA8"/>
+      <ellipse cx="75" cy="88" rx="4.6" ry="3" fill="#FF8FA8"/>
+    </g>
+    <path d="M55 88 Q60 93 65 88" fill="none" stroke-width="3"/>
+  </g>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#2D2445" stroke-width="4"/>
+</svg>

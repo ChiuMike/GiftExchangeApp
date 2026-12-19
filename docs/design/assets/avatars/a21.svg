@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- a21 雪花：六支分岔的白色手臂、中間圓圓的臉 -->
+  <defs>
+    <clipPath id="a21-clip"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="#87A2EA"/>
+  <g clip-path="url(#a21-clip)" stroke="#2D2445" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 六支手臂（深色粗線打底，再疊白色） -->
+    <g fill="none" stroke-width="11">
+      <path d="M60 60 L60 14 M60 32 L50 23 M60 32 L70 23"/>
+      <path d="M60 60 L60 14 M60 32 L50 23 M60 32 L70 23" transform="rotate(60 60 60)"/>
+      <path d="M60 60 L60 14 M60 32 L50 23 M60 32 L70 23" transform="rotate(120 60 60)"/>
+      <path d="M60 60 L60 14 M60 32 L50 23 M60 32 L70 23" transform="rotate(180 60 60)"/>
+      <path d="M60 60 L60 14 M60 32 L50 23 M60 32 L70 23" transform="rotate(240 60 60)"/>
+      <path d="M60 60 L60 14 M60 32 L50 23 M60 32 L70 23" transform="rotate(300 60 60)"/>
+    </g>
+    <g fill="none" stroke="#FFFFFF" stroke-width="5">
+      <path d="M60 60 L60 14 M60 32 L50 23 M60 32 L70 23"/>
+      <path d="M60 60 L60 14 M60 32 L50 23 M60 32 L70 23" transform="rotate(60 60 60)"/>
+      <path d="M60 60 L60 14 M60 32 L50 23 M60 32 L70 23" transform="rotate(120 60 60)"/>
+      <path d="M60 60 L60 14 M60 32 L50 23 M60 32 L70 23" transform="rotate(180 60 60)"/>
+      <path d="M60 60 L60 14 M60 32 L50 23 M60 32 L70 23" transform="rotate(240 60 60)"/>
+      <path d="M60 60 L60 14 M60 32 L50 23 M60 32 L70 23" transform="rotate(300 60 60)"/>
+    </g>
+    <!-- 臉 -->
+    <circle cx="60" cy="60" r="21" fill="#FFFFFF"/>
+    <g stroke="none">
+      <ellipse cx="53" cy="58" rx="3.6" ry="4.5" fill="#2D2445"/>
+      <ellipse cx="67" cy="58" rx="3.6" ry="4.5" fill="#2D2445"/>
+      <ellipse cx="47" cy="66" rx="4.4" ry="2.9" fill="#FF8FA8"/>
+      <ellipse cx="73" cy="66" rx="4.4" ry="2.9" fill="#FF8FA8"/>
+    </g>
+    <path d="M56 66 Q60 71 64 66" fill="none" stroke-width="3"/>
+  </g>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#2D2445" stroke-width="4"/>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- a17 熱可可：紅色馬克杯、右邊的把手、棉花糖和熱氣 -->
+  <defs>
+    <clipPath id="a17-clip"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="#62BC9C"/>
+  <g clip-path="url(#a17-clip)" stroke="#2D2445" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 熱氣 -->
+    <path d="M47 34 Q42 28 47 21 Q52 14 47 8 M67 32 Q62 26 67 20 Q72 14 67 8" fill="none" stroke="#FFFFFF" stroke-width="4.5"/>
+    <!-- 把手（深色粗線打底，再疊杯子的紅色） -->
+    <path d="M86 62 C104 60 106 90 84 92" fill="none" stroke-width="14"/>
+    <path d="M86 62 C104 60 106 90 84 92" fill="none" stroke="#FF5B52" stroke-width="6"/>
+    <!-- 杯身 -->
+    <path d="M28 48 L92 48 L87 106 Q86 114 77 114 L43 114 Q34 114 33 106 Z" fill="#FF5B52"/>
+    <path d="M33 100 L87 100" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="butt"/>
+    <!-- 可可和棉花糖 -->
+    <ellipse cx="60" cy="48" rx="32" ry="8" fill="#8A5A3C"/>
+    <rect x="42" y="37" width="13" height="12" rx="3.5" fill="#FFFFFF" stroke-width="3" transform="rotate(-14 48.5 43)"/>
+    <rect x="58" y="35" width="13" height="12" rx="3.5" fill="#FFD8E5" stroke-width="3" transform="rotate(12 64.5 41)"/>
+    <!-- 臉 -->
+    <g stroke="none">
+      <ellipse cx="50" cy="73" rx="3.8" ry="4.8" fill="#2D2445"/>
+      <ellipse cx="70" cy="73" rx="3.8" ry="4.8" fill="#2D2445"/>
+      <ellipse cx="42" cy="83" rx="5" ry="3.2" fill="#FF8FA8"/>
+      <ellipse cx="78" cy="83" rx="5" ry="3.2" fill="#FF8FA8"/>
+    </g>
+    <path d="M54 83 Q60 89 66 83" fill="none" stroke-width="3"/>
+  </g>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#2D2445" stroke-width="4"/>
+</svg>

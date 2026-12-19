@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- a18 胡桃鉗士兵：紅色高筒軍帽和金徽章、黑色八字鬍、藍色制服 -->
+  <defs>
+    <clipPath id="a18-clip"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="#E1CEB5"/>
+  <g clip-path="url(#a18-clip)" stroke="#2D2445" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 制服 -->
+    <path d="M22 124 C24 104 40 96 60 96 C80 96 96 104 98 124 Z" fill="#4D9DFF"/>
+    <path d="M28 104 L40 100 L42 108 L30 112 Z M92 104 L80 100 L78 108 L90 112 Z" fill="#FFC93C" stroke-width="3"/>
+    <circle cx="60" cy="108" r="3.5" fill="#FFC93C" stroke-width="2.5"/>
+    <circle cx="60" cy="118" r="3.5" fill="#FFC93C" stroke-width="2.5"/>
+    <!-- 臉（方下巴） -->
+    <rect x="38" y="42" width="44" height="52" rx="14" fill="#FFD8C2"/>
+    <rect x="46" y="91" width="28" height="9" rx="4" fill="#FFC93C" stroke-width="3"/>
+    <!-- 高筒軍帽 -->
+    <rect x="35" y="4" width="50" height="44" rx="5" fill="#FF5B52"/>
+    <rect x="35" y="36" width="50" height="9" fill="#FFC93C" stroke-width="3"/>
+    <rect x="31" y="44" width="58" height="9" rx="4.5" fill="#3B3355"/>
+    <circle cx="60" cy="24" r="7" fill="#FFC93C" stroke-width="3"/>
+    <!-- 臉 -->
+    <g stroke="none">
+      <ellipse cx="51" cy="64" rx="3.6" ry="4.5" fill="#2D2445"/>
+      <ellipse cx="69" cy="64" rx="3.6" ry="4.5" fill="#2D2445"/>
+      <circle cx="44" cy="74" r="5" fill="#FF8FA8"/>
+      <circle cx="76" cy="74" r="5" fill="#FF8FA8"/>
+    </g>
+    <path d="M60 78 C54 71 44 72 43 79 C49 83 56 82 60 79 C64 82 71 83 77 79 C76 72 66 71 60 78 Z" fill="#3B3355" stroke-width="2.5"/>
+    <path d="M54 86 Q60 89 66 86" fill="none" stroke-width="3"/>
+  </g>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#2D2445" stroke-width="4"/>
+</svg>

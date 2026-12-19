@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- a15 鈴鐺：金色鐘形、頂端紅色蝴蝶結、底下的鈴舌 -->
+  <defs>
+    <clipPath id="a15-clip"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="#C295E3"/>
+  <g clip-path="url(#a15-clip)" stroke="#2D2445" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 鈴舌 -->
+    <circle cx="60" cy="102" r="8.5" fill="#F5B52A"/>
+    <!-- 鐘身和下緣 -->
+    <path d="M60 26 C40 26 33 44 33 62 C33 76 29 83 21 90 L99 90 C91 83 87 76 87 62 C87 44 80 26 60 26 Z" fill="#FFC93C"/>
+    <rect x="16" y="87" width="88" height="12" rx="6" fill="#F5B52A"/>
+    <path d="M43 46 Q40 56 41 66" fill="none" stroke="#FFFFFF" stroke-width="4.5"/>
+    <!-- 蝴蝶結 -->
+    <path d="M60 26 L50 40 L56 42 Z M60 26 L70 40 L64 42 Z" fill="#FF5B52" stroke-width="3"/>
+    <path d="M60 26 C50 10 32 12 37 25 C40 33 52 31 60 26 Z" fill="#FF5B52" stroke-width="3.5"/>
+    <path d="M60 26 C70 10 88 12 83 25 C80 33 68 31 60 26 Z" fill="#FF5B52" stroke-width="3.5"/>
+    <circle cx="60" cy="26" r="5.5" fill="#FF5B52" stroke-width="3"/>
+    <!-- 臉 -->
+    <g stroke="none">
+      <ellipse cx="50" cy="62" rx="3.8" ry="4.8" fill="#2D2445"/>
+      <ellipse cx="70" cy="62" rx="3.8" ry="4.8" fill="#2D2445"/>
+      <ellipse cx="42" cy="72" rx="5" ry="3.2" fill="#FF8FA8"/>
+      <ellipse cx="78" cy="72" rx="5" ry="3.2" fill="#FF8FA8"/>
+    </g>
+    <path d="M54 72 Q60 78 66 72" fill="none" stroke-width="3"/>
+  </g>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#2D2445" stroke-width="4"/>
+</svg>

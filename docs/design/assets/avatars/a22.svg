@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- a22 聖誕紅：五片尖尖的紅色苞片、間隔露出的綠葉、中間金黃色的臉 -->
+  <defs>
+    <clipPath id="a22-clip"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="#AEE6F4"/>
+  <g clip-path="url(#a22-clip)" stroke="#2D2445" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 綠葉 -->
+    <g fill="#3FBF7F">
+      <path d="M60 60 C46 50 46 32 60 17 C74 32 74 50 60 60 Z" transform="rotate(36 60 60)"/>
+      <path d="M60 60 C46 50 46 32 60 17 C74 32 74 50 60 60 Z" transform="rotate(108 60 60)"/>
+      <path d="M60 60 C46 50 46 32 60 17 C74 32 74 50 60 60 Z" transform="rotate(180 60 60)"/>
+      <path d="M60 60 C46 50 46 32 60 17 C74 32 74 50 60 60 Z" transform="rotate(252 60 60)"/>
+      <path d="M60 60 C46 50 46 32 60 17 C74 32 74 50 60 60 Z" transform="rotate(324 60 60)"/>
+    </g>
+    <!-- 紅色苞片 -->
+    <g fill="#FF5B52">
+      <path d="M60 60 C48 46 49 26 60 9 C71 26 72 46 60 60 Z"/>
+      <path d="M60 60 C48 46 49 26 60 9 C71 26 72 46 60 60 Z" transform="rotate(72 60 60)"/>
+      <path d="M60 60 C48 46 49 26 60 9 C71 26 72 46 60 60 Z" transform="rotate(144 60 60)"/>
+      <path d="M60 60 C48 46 49 26 60 9 C71 26 72 46 60 60 Z" transform="rotate(216 60 60)"/>
+      <path d="M60 60 C48 46 49 26 60 9 C71 26 72 46 60 60 Z" transform="rotate(288 60 60)"/>
+    </g>
+    <!-- 臉 -->
+    <circle cx="60" cy="61" r="20" fill="#FFC93C"/>
+    <g stroke="none">
+      <ellipse cx="53" cy="59" rx="3.6" ry="4.5" fill="#2D2445"/>
+      <ellipse cx="67" cy="59" rx="3.6" ry="4.5" fill="#2D2445"/>
+      <ellipse cx="47" cy="67" rx="4.4" ry="2.9" fill="#FF8FA8"/>
+      <ellipse cx="73" cy="67" rx="4.4" ry="2.9" fill="#FF8FA8"/>
+    </g>
+    <path d="M56 67 Q60 72 64 67" fill="none" stroke-width="3"/>
+  </g>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#2D2445" stroke-width="4"/>
+</svg>
