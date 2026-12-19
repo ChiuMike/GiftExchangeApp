@@ -278,11 +278,16 @@
   // 設計稿的變化版：網址加 ?v=… 切換；index.html 把每個版本並排顯示。
   //   （沒有 ?v）剛加入的林宜蓁
   //   welcome：阿明重新打開，被自動帶回房間
+  //   started：主持人按了 ›「開始遊戲」（第 1 階段才有這個畫面），不再顯示人數
   const variant = new URLSearchParams(location.search).get('v');
   if (variant === 'welcome') {
     document.querySelector('.welcome').hidden = false;
     document.querySelector('.me-avatar').src = '../assets/avatars/a01.svg';
     document.querySelector('.me-name').textContent = '阿明';
+  }
+  if (variant === 'started') {
+    document.querySelector('.me-status').textContent = '遊戲開始了！看大螢幕';
+    document.querySelector('.joined').hidden = true;
   }
 </script>
 <script>

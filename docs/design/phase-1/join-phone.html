@@ -306,6 +306,59 @@
   }
   .claim-btn img { flex: none; display: block; width: 38px; height: 38px; }
   .claim-btn span { min-width: 0; overflow-wrap: anywhere; }
+
+  /* ── 認領確認：深色半透明底蓋住整個畫面，中間一張卡片 ── */
+  .modal-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    padding: var(--space-4);
+  }
+  .modal-backdrop { position: absolute; inset: 0; background: var(--color-outline); opacity: 0.45; }
+  /* 浮在畫面上的彈窗：卡片的貼紙陰影，再加一層 --shadow-float */
+  .dialog {
+    position: relative;
+    width: 100%;
+    max-width: 358px;
+    padding: var(--space-6) var(--space-5) var(--space-5);
+    box-shadow: var(--shadow-md), var(--shadow-float);
+  }
+  /* 頭像在問句左邊，和認領清單的按鈕一樣是「頭像＋名字」 */
+  .dialog-who {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+  }
+  .dialog-avatar { flex: none; display: block; width: 64px; height: 64px; }
+  .dialog-q {
+    margin: 0;
+    min-width: 0;
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  /* 兩顆按鈕並排，規格同「加入」；取消是白底 */
+  .dialog-actions {
+    width: 100%;
+    display: flex;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+  .dialog-actions .btn-primary { flex: 1; width: auto; }
+  .btn-cancel {
+    flex: 1;
+    height: 64px;
+    font-size: 24px;
+    font-weight: 900;
+    background: var(--color-card);
+    border: var(--stroke-lg) solid var(--color-outline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+  }
 </style>
 </head>
 <body>
@@ -390,16 +443,33 @@
   <section class="claim" aria-labelledby="claim-title">
     <p class="claim-title" id="claim-title">已經加入過？點你的名字回到房間</p>
     <ul class="claim-list">
+      <li><button class="claim-btn" type="button" aria-label="我是 阿明"><img src="../assets/avatars/a01.svg" alt=""><span>阿明</span></button></li>
       <li><button class="claim-btn" type="button" aria-label="我是 小魚"><img src="../assets/avatars/a03.svg" alt=""><span>小魚</span></button></li>
-      <li><button class="claim-btn" type="button" aria-label="我是 阿傑"><img src="../assets/avatars/a12.svg" alt=""><span>阿傑</span></button></li>
     </ul>
   </section>
+
+  <!-- 點了離線玩家的名字：確認身分。按「是我」就把這支手機記成這位玩家，回到房間 -->
+  <div class="modal-layer" id="modal-claim" hidden>
+    <div class="modal-backdrop"></div>
+    <section class="dialog card" role="alertdialog" aria-modal="true" aria-labelledby="claim-q">
+      <div class="dialog-who">
+        <img class="dialog-avatar" src="../assets/avatars/a01.svg" alt="">
+        <h2 class="dialog-q" id="claim-q">你是 阿明 嗎？</h2>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn-cancel" type="button">取消</button>
+        <button class="btn-primary" type="button">是我</button>
+      </div>
+    </section>
+  </div>
 </div>
 <script>
   // 設計稿的變化版：網址加 ?v=… 切換；index.html 把每個版本並排顯示。
   //   （沒有 ?v）選好頭像、填好暱稱，可以按加入
   //   error：暱稱跟房間裡的人重複，顯示錯誤訊息，加入停用（文案用 Task 11 的對照表 nickname-taken）
   //   started：遊戲已經開始，沒有表單
+  //   pending：按了加入、等房間回應，按鈕顯示「加入中…」並停用
+  //   claim：點了離線的阿明，確認「你是 阿明 嗎？」
   const variant = new URLSearchParams(location.search).get('v');
   if (variant === 'error') {
     document.querySelector('.nick').value = '陳柏翰';
@@ -409,6 +479,16 @@
   if (variant === 'started') {
     document.querySelector('.join').hidden = true;
     document.querySelector('.message').hidden = false;
+  }
+  if (variant === 'pending') {
+    const join = document.querySelector('.join .btn-primary');
+    join.textContent = '加入中…';
+    join.disabled = true;
+  }
+  if (variant === 'claim') {
+    // 清單在頁面最下面：捲到底，彈窗後面看得到剛點的名字
+    document.getElementById('modal-claim').hidden = false;
+    window.scrollTo(0, document.documentElement.scrollHeight);
   }
 </script>
 <script>
