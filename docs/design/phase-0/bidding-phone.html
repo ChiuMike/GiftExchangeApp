@@ -14,10 +14,7 @@
     min-height: 100vh;
     font-family: var(--font-body);
     color: var(--color-text);
-    background-color: var(--color-bg);
-    background-image: radial-gradient(var(--color-bg-dot) 3px, transparent 3.5px);
-    background-size: 30px 30px;
-    background-position: 15px 40px;
+    background: var(--color-bg); /* 雪花見 .snow */
   }
   button, input { font: inherit; color: inherit; }
   button { cursor: pointer; }
@@ -51,11 +48,80 @@
   .garland .wire { fill: none; stroke: var(--color-outline); stroke-width: var(--stroke-md); }
   /* 燈泡的描邊從 <use> 繼承進去；文件裡的 CSS 選不到 <use> 複製出來的元素 */
   .garland use { stroke: var(--color-outline); stroke-width: var(--stroke-md); }
+  /* 燈泡顏色；第 3 色用奶油黃，綠色燈泡在綠底上會看不見 */
   .b1 { fill: var(--color-berry); }
   .b2 { fill: var(--color-accent); }
-  .b3 { fill: var(--color-holly); }
+  .b3 { fill: var(--color-accent-soft); }
   .b4 { fill: var(--color-team-a); }
   .b5 { fill: var(--color-primary); }
+  .g1 { fill: url(#glow-1); }
+  .g2 { fill: url(#glow-2); }
+  .g3 { fill: url(#glow-3); }
+  .g4 { fill: url(#glow-4); }
+  .g5 { fill: url(#glow-5); }
+  /* 燈泡忽明忽暗：亮的時候燈泡周圍有一圈光暈；變暗時燈泡蓋上一層深色、光暈淡掉。
+     每顆燈的週期（--tw）、起點（--tw-delay）、最暗程度（--dim）由下方的 script 給。
+     大部分時間亮著，中間慢慢暗下去再亮回來；一個循環至少 2.2 秒。只動 opacity。 */
+  .garland .shade {
+    fill: var(--color-outline);
+    stroke: none;
+    opacity: 0;
+    animation: bulb-dim var(--tw) ease-in-out var(--tw-delay) infinite;
+  }
+  .garland .glow { animation: bulb-glow var(--tw) ease-in-out var(--tw-delay) infinite; }
+  @keyframes bulb-dim { 0%, 30%, 100% { opacity: 0; } 62% { opacity: var(--dim); } }
+  @keyframes bulb-glow { 0%, 30%, 100% { opacity: 1; } 62% { opacity: 0; } }
+
+  /* ── 雪花：鋪滿整個畫面，在所有內容後面，不擋點擊 ── */
+  .snow { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .snow-shapes { position: absolute; }
+  /* 三層各動一件事，都只動 transform：.flake 往下飄、.flake-sway 左右擺、.flake-art 慢慢轉。
+     每片的數值（位置、大小、速度、擺幅、起點）由 makeSnow() 給。 */
+  .flake {
+    position: absolute;
+    top: 0;
+    left: var(--x);
+    width: var(--size);
+    height: var(--size);
+    margin-left: calc(var(--size) / -2);
+    opacity: var(--alpha);
+    transform: translateY(var(--rest)); /* 減少動態時就停在這裡 */
+    animation: snow-fall var(--fall) linear var(--delay) infinite;
+  }
+  .flake-sway {
+    height: 100%;
+    animation: snow-sway var(--sway-time) ease-in-out var(--sway-delay) infinite alternate;
+  }
+  .flake-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--color-snow);
+    stroke-width: var(--line);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: rotate(var(--tilt));
+    animation: snow-spin var(--spin) linear infinite;
+    animation-direction: var(--spin-dir);
+  }
+  @keyframes snow-fall {
+    from { transform: translateY(calc(var(--size) * -1)); }
+    to { transform: translateY(100vh); }
+  }
+  @keyframes snow-sway {
+    from { transform: translateX(calc(var(--sway) * -1)); }
+    to { transform: translateX(var(--sway)); }
+  }
+  @keyframes snow-spin {
+    from { transform: rotate(var(--tilt)); }
+    to { transform: rotate(calc(var(--tilt) + 360deg)); }
+  }
+
+  /* 系統設定「減少動態」：雪花靜止散落，燈泡一直亮著 */
+  @media (prefers-reduced-motion: reduce) {
+    .flake, .flake-sway, .flake-art, .garland .shade, .garland .glow { animation: none; }
+  }
 
   .card {
     background: var(--color-card);
@@ -291,24 +357,33 @@
 </style>
 </head>
 <body>
+<!-- 雪花：一片片由下方的 makeSnow() 產生；三種六角雪花的形狀定義在這裡 -->
+<div class="snow" id="snow" aria-hidden="true">
+  <svg class="snow-shapes" width="0" height="0">
+    <defs>
+      <g id="flake-a"><path d="M0 0L0 -8.6M0 -5L2.8 -7.6M0 -5L-2.8 -7.6M0 -2.6L1.8 -4.2M0 -2.6L-1.8 -4.2M0 0L7.45 -4.3M4.33 -2.5L7.98 -1.38M4.33 -2.5L5.18 -6.22M2.25 -1.3L4.54 -0.54M2.25 -1.3L2.74 -3.66M0 0L7.45 4.3M4.33 2.5L5.18 6.22M4.33 2.5L7.98 1.38M2.25 1.3L2.74 3.66M2.25 1.3L4.54 0.54M0 0L0 8.6M0 5L-2.8 7.6M0 5L2.8 7.6M0 2.6L-1.8 4.2M0 2.6L1.8 4.2M0 0L-7.45 4.3M-4.33 2.5L-7.98 1.38M-4.33 2.5L-5.18 6.22M-2.25 1.3L-4.54 0.54M-2.25 1.3L-2.74 3.66M0 0L-7.45 -4.3M-4.33 -2.5L-5.18 -6.22M-4.33 -2.5L-7.98 -1.38M-2.25 -1.3L-2.74 -3.66M-2.25 -1.3L-4.54 -0.54"/></g>
+      <g id="flake-b"><path d="M0 -2.4L0 -8.6M0 -6.2L2.4 -8.2M0 -6.2L-2.4 -8.2M2.08 -1.2L7.45 -4.3M5.37 -3.1L8.3 -2.02M5.37 -3.1L5.9 -6.18M2.08 1.2L7.45 4.3M5.37 3.1L5.9 6.18M5.37 3.1L8.3 2.02M0 2.4L0 8.6M0 6.2L-2.4 8.2M0 6.2L2.4 8.2M-2.08 1.2L-7.45 4.3M-5.37 3.1L-8.3 2.02M-5.37 3.1L-5.9 6.18M-2.08 -1.2L-7.45 -4.3M-5.37 -3.1L-5.9 -6.18M-5.37 -3.1L-8.3 -2.02M1.2 -2.08L2.4 0L1.2 2.08L-1.2 2.08L-2.4 0L-1.2 -2.08Z"/></g>
+      <g id="flake-c"><path d="M0 0L0 -8.4M0 -5.4L2.4 -7.6M0 -5.4L-2.4 -7.6M0 0L7.27 -4.2M4.68 -2.7L7.78 -1.72M4.68 -2.7L5.38 -5.88M0 0L7.27 4.2M4.68 2.7L5.38 5.88M4.68 2.7L7.78 1.72M0 0L0 8.4M0 5.4L-2.4 7.6M0 5.4L2.4 7.6M0 0L-7.27 4.2M-4.68 2.7L-7.78 1.72M-4.68 2.7L-5.38 5.88M0 0L-7.27 -4.2M-4.68 -2.7L-5.38 -5.88M-4.68 -2.7L-7.78 -1.72"/></g>
+    </defs>
+  </svg>
+</div>
 <div class="app">
   <svg class="garland" viewBox="0 0 1280 40" preserveAspectRatio="xMinYMin slice" aria-hidden="true">
     <defs>
       <g id="bulb"><rect x="-4" y="-1" width="8" height="6" rx="1.5" style="fill: var(--color-outline)"/><ellipse cx="0" cy="13" rx="6.5" ry="9"/></g>
+      <!-- 變暗時蓋在燈泡上的深色，比燈泡小一圈，不蓋到描邊 -->
+      <ellipse id="bulb-shade" cx="0" cy="13" rx="5.5" ry="8"/>
+      <!-- 燈泡亮時的光暈，每種燈色一個 -->
+      <radialGradient id="glow-1"><stop offset="0.45" style="stop-color: var(--color-berry); stop-opacity: 0.7"/><stop offset="1" style="stop-color: var(--color-berry); stop-opacity: 0"/></radialGradient>
+      <radialGradient id="glow-2"><stop offset="0.45" style="stop-color: var(--color-accent); stop-opacity: 0.7"/><stop offset="1" style="stop-color: var(--color-accent); stop-opacity: 0"/></radialGradient>
+      <radialGradient id="glow-3"><stop offset="0.45" style="stop-color: var(--color-accent-soft); stop-opacity: 0.7"/><stop offset="1" style="stop-color: var(--color-accent-soft); stop-opacity: 0"/></radialGradient>
+      <radialGradient id="glow-4"><stop offset="0.45" style="stop-color: var(--color-team-a); stop-opacity: 0.7"/><stop offset="1" style="stop-color: var(--color-team-a); stop-opacity: 0"/></radialGradient>
+      <radialGradient id="glow-5"><stop offset="0.45" style="stop-color: var(--color-primary); stop-opacity: 0.7"/><stop offset="1" style="stop-color: var(--color-primary); stop-opacity: 0"/></radialGradient>
     </defs>
+    <g class="glows"></g>
     <path class="wire" d="M0 4 Q80 24 160 4 Q240 24 320 4 Q400 24 480 4 Q560 24 640 4"/>
-    <use href="#bulb" class="b1" transform="translate(40 11.5) rotate(10)"/>
-    <use href="#bulb" class="b2" transform="translate(80 14) rotate(-4)"/>
-    <use href="#bulb" class="b3" transform="translate(120 11.5) rotate(-10)"/>
-    <use href="#bulb" class="b4" transform="translate(200 11.5) rotate(10)"/>
-    <use href="#bulb" class="b5" transform="translate(240 14) rotate(-4)"/>
-    <use href="#bulb" class="b1" transform="translate(280 11.5) rotate(-10)"/>
-    <use href="#bulb" class="b2" transform="translate(360 11.5) rotate(10)"/>
-    <use href="#bulb" class="b3" transform="translate(400 14) rotate(-4)"/>
-    <use href="#bulb" class="b4" transform="translate(440 11.5) rotate(-10)"/>
-    <use href="#bulb" class="b5" transform="translate(520 11.5) rotate(10)"/>
-    <use href="#bulb" class="b1" transform="translate(560 14) rotate(-4)"/>
-    <use href="#bulb" class="b2" transform="translate(600 11.5) rotate(-10)"/>
+    <!-- 12 顆燈泡由下方的 script 產生 -->
+    <g class="bulbs"></g>
   </svg>
 
   <!-- 上方：標題和錢包 -->
@@ -371,5 +446,75 @@
     <button class="danmaku-send" type="submit">送出</button>
   </form>
 </footer>
+<script>
+  // 固定種子的亂數（mulberry32）：同一個種子每次得到同一串數字。雪花和燈泡看起來隨機，
+  // 但每次打開頁面都一樣，方便比對截圖。
+  const seeded = (seed) => () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+
+  // 雪花：每片的橫向位置、大小、落下速度、左右擺動、旋轉和起點都不一樣。
+  // 橫向分成 count 格、每格隨機放一片：散得開，又不會排得整整齊齊。
+  // depth 是遠近：遠的雪花小、淡、落得慢。手機上片數少、尺寸小。
+  const SNOW = {
+    count: 20,
+    sizes: [11, 15, 20, 26],      // 四種大小（px）
+    lines: [2.2, 1.9, 1.6, 1.4],  // 線寬（雪花自己的座標，全寬 20）：小雪花線條粗一點才看得清楚
+    alphas: [0.55, 0.7, 0.85, 1], // 再乘上 --color-snow 本身的透明度
+    sway: [5, 16],                // 左右擺幅（px）
+  };
+  const makeSnow = (box, { count, sizes, lines, alphas, sway }, seed) => {
+    const rand = seeded(seed);
+    const between = (a, b) => a + (b - a) * rand();
+    let html = '';
+    for (let i = 0; i < count; i++) {
+      const depth = rand();
+      const k = depth < 0.35 ? 0 : depth < 0.7 ? 1 : depth < 0.9 ? 2 : 3;
+      const shape = k === 0 ? 'c' : 'abc'[Math.floor(rand() * 3)];
+      const fall = (20 - 9 * depth) * between(0.85, 1.15); // 由上到下 9.4–23 秒
+      const swayTime = between(2.5, 5);
+      const vars = [
+        `--x: ${((i + rand()) / count * 100).toFixed(2)}%`,
+        `--size: ${sizes[k]}px`, `--line: ${lines[k]}`, `--alpha: ${alphas[k]}`,
+        `--fall: ${fall.toFixed(2)}s`, `--delay: ${(-rand() * fall).toFixed(2)}s`,
+        `--rest: ${between(2, 94).toFixed(1)}vh`,
+        `--sway: ${between(sway[0], sway[1]).toFixed(1)}px`,
+        `--sway-time: ${swayTime.toFixed(2)}s`, `--sway-delay: ${(-rand() * 2 * swayTime).toFixed(2)}s`,
+        `--spin: ${between(10, 24).toFixed(1)}s`, `--spin-dir: ${rand() < 0.5 ? 'normal' : 'reverse'}`,
+        `--tilt: ${Math.round(rand() * 60)}deg`,
+      ].join('; ');
+      html += `<div class="flake" style="${vars}"><div class="flake-sway">`
+        + `<svg class="flake-art" viewBox="-10 -10 20 20"><use href="#flake-${shape}"/></svg></div></div>`;
+    }
+    box.insertAdjacentHTML('beforeend', html);
+  };
+  makeSnow(document.getElementById('snow'), SNOW, 390);
+
+  // 燈串的 12 顆燈泡：每 160 一段掛三顆 [x, y, 旋轉角度]，顏色 b1–b5 依序循環，
+  // 跟主畫面同一套。閃爍節奏用燈泡編號當種子：每顆燈的速度、起點、最暗程度都不同。
+  const garland = document.querySelector('.garland');
+  const BULBS = [[40, 11.5, 10], [80, 14, -4], [120, 11.5, -10]];
+  let glows = '';
+  let lights = '';
+  for (let i = 0; i < 4; i++) {
+    BULBS.forEach(([x, y, angle], j) => {
+      const n = 3 * i + j;
+      const color = n % 5 + 1;
+      const rand = seeded(n * 7919 + 101);
+      const cycle = 2.2 + rand() * 3.8;  // 一個循環 2.2–6 秒
+      const dim = 0.3 + rand() * 0.25;   // 最暗時蓋上 30–55% 的深色
+      const delay = -rand() * cycle;
+      const place = `transform="translate(${i * 160 + x} ${y}) rotate(${angle})"`;
+      const timing = `style="--tw: ${cycle.toFixed(2)}s; --tw-delay: ${delay.toFixed(2)}s; --dim: ${dim.toFixed(2)}"`;
+      glows += `<circle class="glow g${color}" cx="0" cy="13" r="12.5" ${place} ${timing}/>`;
+      lights += `<g class="b${color}" ${place} ${timing}><use href="#bulb"/><use href="#bulb-shade" class="shade"/></g>`;
+    });
+  }
+  garland.querySelector('.glows').innerHTML = glows;
+  garland.querySelector('.bulbs').innerHTML = lights;
+</script>
 </body>
 </html>
