@@ -70,6 +70,7 @@
 - 免費帳號的 GitHub Pages 需要公開 repo，使用者同意把 repo 設為公開。〔使用者決定〕Firebase 的網頁設定值會公開在前端程式碼裡，這是正常的。
 - 使用者需要自己建立 Firebase 專案。實作時要附上建立步驟。
 - 要支援 iPhone Safari、Android Chrome，以及從 LINE 掃碼開啟的 LINE 內建瀏覽器。
+- 主畫面要支援 macOS 的 Safari：主持人用 MacBook 的 Safari 主持、接投影機。〔使用者決定〕自動測試除了 Chrome，也要用 WebKit（Safari 的核心）跑一遍。
 
 ## 4. 架構做法
 
