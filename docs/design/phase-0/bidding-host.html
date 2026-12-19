@@ -113,7 +113,26 @@
     to { transform: rotate(calc(var(--tilt) + 360deg)); }
   }
 
-  /* 系統設定「減少動態」：雪花靜止散落，燈泡一直亮著 */
+  /* ── 雪景：視窗最下緣的雪地、聖誕樹、雪人和禮物（靜態，不動） ──
+     在雪花和舞台後面（雪花 z-index -1，雪景 -2），不擋點擊。高 200（舞台座標），跟舞台用同一個比例縮放。
+     避開介面：淺色的部分（雪丘、樹上的積雪、雪人、禮物、遠處小樹）不放在白色卡片和按鈕後面，也不貼著它們；
+        drawScene() 每次都量一次介面的位置，雪丘壓在介面最下緣的下面，放不下的擺設縮小或拿掉。
+        深綠色的大樹可以在介面後面（深色襯白色，反而更清楚）。
+     配色：雪地用帶藍的灰色（雪的陰影色），只有雪丘頂端留一道白邊；白色介面永遠是畫面上最亮的東西。 */
+  .scene {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: -2;
+    width: 100%;
+    height: calc(200px * var(--stage-scale));
+    pointer-events: none;
+  }
+  .scene .hill-rim { fill: var(--color-scene-rim); stroke: var(--color-outline); stroke-width: 3.5; stroke-linejoin: round; }
+  .scene .hill-back { fill: var(--color-scene-ground-back); }  /* 後排雪丘：陰影色深一點 */
+  .scene .hill-front { fill: var(--color-scene-ground); }
+
+  /* 系統設定「減少動態」：雪花靜止散落，燈泡一直亮著（雪景本來就不動） */
   @media (prefers-reduced-motion: reduce) {
     .flake, .flake-sway, .flake-art, .garland .shade, .garland .glow { animation: none; }
   }
@@ -386,6 +405,96 @@
 </style>
 </head>
 <body>
+<!-- 雪景：鋪在視窗最下緣，在雪花後面；雪丘和擺設由下方的 drawScene() 依視窗寬度產生，
+     而且避開淺色的卡片和按鈕。
+     每個擺設的原點在底部中央（站在雪地上的那一點），往上是負的 y。 -->
+<svg class="scene" id="scene" aria-hidden="true">
+  <defs>
+    <!-- 大樹：樹幹和四層深松綠樹枝。樹枝下緣的積雪拆成 scene-ledge-1～4，各自判斷會不會碰到淺色介面 -->
+    <g id="scene-pine" stroke="#2D2445" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="-11" y="-52" width="22" height="58" rx="3" fill="#A86F45"/>
+      <path d="M-76 -42 L0 -118 L76 -42 Q0 -30 -76 -42 Z" fill="#2F6B4E"/>
+      <path d="M-62 -84 L0 -150 L62 -84 Q0 -74 -62 -84 Z" fill="#2F6B4E"/>
+      <path d="M-47 -121 L0 -178 L47 -121 Q0 -112 -47 -121 Z" fill="#2F6B4E"/>
+      <path d="M-32 -153 L0 -198 L32 -153 Q0 -146 -32 -153 Z" fill="#2F6B4E"/>
+    </g>
+    <path id="scene-ledge-1" d="M-67 -51 Q0 -39 67 -51 L79 -41 Q63.2 -29.1 47.4 -37.3 Q31.6 -26 15.8 -35.3 Q0 -25 -15.8 -35.3 Q-31.6 -26 -47.4 -37.3 Q-63.2 -29.1 -79 -41 Z" fill="#EEF2F7" stroke="#2D2445" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path id="scene-ledge-2" d="M-53.5 -93 Q0 -83 53.5 -93 L65 -83 Q48.8 -71.1 32.5 -79.4 Q16.3 -68.3 0 -78 Q-16.3 -68.3 -32.5 -79.4 Q-48.8 -71.1 -65 -83 Z" fill="#EEF2F7" stroke="#2D2445" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path id="scene-ledge-3" d="M-39.6 -130 Q0 -121 39.6 -130 L50 -120 Q33.3 -107.8 16.7 -116.1 Q0 -105.5 -16.7 -116.1 Q-33.3 -107.8 -50 -120 Z" fill="#EEF2F7" stroke="#2D2445" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <path id="scene-ledge-4" d="M-25.6 -162 Q0 -155 25.6 -162 L35 -152 Q17.5 -139.5 0 -148.5 Q-17.5 -139.5 -35 -152 Z" fill="#EEF2F7" stroke="#2D2445" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <!-- 遠處的小樹：中間調的綠，描邊細一點 -->
+    <g id="scene-far" stroke="#2D2445" stroke-width="2.5" stroke-linejoin="round">
+      <rect x="-4" y="-14" width="8" height="18" fill="#9C7656"/>
+      <path d="M0 -70 L14 -49 L7 -49 L20 -30 L11 -30 L25 -12 L-25 -12 L-11 -30 L-20 -30 L-7 -49 L-14 -49 Z" fill="#8DB88B"/>
+    </g>
+    <!-- 雪人：紅色聖誕帽、紅白條紋圍巾、紅蘿蔔鼻、樹枝手 -->
+    <g id="scene-snowman" stroke="#2D2445" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="0" cy="1" rx="36" ry="5" fill="#2D2445" fill-opacity="0.14" stroke="none"/>
+      <path d="M-22 -46 L-46 -66 M-37 -58 L-40 -72 M22 -46 L46 -66 M37 -58 L49 -60" fill="none" stroke-width="8"/>
+      <path d="M-22 -46 L-46 -66 M-37 -58 L-40 -72 M22 -46 L46 -66 M37 -58 L49 -60" fill="none" stroke="#A86F45" stroke-width="3"/>
+      <circle cx="0" cy="-31" r="30" fill="#F3F6FA"/>
+      <circle cx="0" cy="-80" r="22" fill="#F3F6FA"/>
+      <circle cx="0" cy="-36" r="3.2" fill="#2D2445" stroke="none"/>
+      <circle cx="0" cy="-22" r="3.2" fill="#2D2445" stroke="none"/>
+      <path d="M7 -57 L19 -58 L22 -34 L11 -33 Z" fill="#FF5B52" stroke-width="3"/>
+      <path d="M8.5 -48 L20 -49 M9.6 -40 L21 -41" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
+      <rect x="-23" y="-64" width="46" height="11" rx="5.5" fill="#FF5B52" stroke-width="3"/>
+      <path d="M-12 -62 L-12 -55 M0 -62 L0 -55 M12 -62 L12 -55" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
+      <circle cx="-8" cy="-86" r="2.9" fill="#2D2445" stroke="none"/>
+      <circle cx="8" cy="-86" r="2.9" fill="#2D2445" stroke="none"/>
+      <ellipse cx="-13.5" cy="-76" rx="4" ry="2.6" fill="#FF8FA8" stroke="none"/>
+      <ellipse cx="13.5" cy="-76" rx="4" ry="2.6" fill="#FF8FA8" stroke="none"/>
+      <path d="M-1 -81 L17 -77.5 L-1 -74 Z" fill="#FF9A3C" stroke-width="2.5"/>
+      <path d="M-5 -69.5 Q0 -66.5 5 -69.5" fill="none" stroke-width="2.5"/>
+      <path d="M-18 -99 Q-13 -130 13 -128 Q27 -126 31 -111 L18 -99 Z" fill="#FF5B52"/>
+      <rect x="-22" y="-104" width="44" height="11" rx="5.5" fill="#F3F6FA"/>
+      <circle cx="31" cy="-109" r="6.5" fill="#F3F6FA"/>
+    </g>
+    <!-- 禮物：跟出價畫面的禮物盒同一套畫法（盒身、盒蓋、十字緞帶、蝴蝶結） -->
+    <g id="scene-gift-a" stroke="#2D2445" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="0" cy="1" rx="28" ry="4.5" fill="#2D2445" fill-opacity="0.14" stroke="none"/>
+      <rect x="-20" y="-31" width="40" height="31" rx="4" fill="#FF7D92"/>
+      <g fill="#FFC4CE" stroke="none"><circle cx="-13" cy="-22" r="2.6"/><circle cx="-11" cy="-9" r="2.6"/><circle cx="13" cy="-22" r="2.6"/><circle cx="11" cy="-9" r="2.6"/></g>
+      <rect x="-5" y="-31" width="10" height="31" fill="#FFC93C"/>
+      <rect x="-23" y="-41" width="46" height="12" rx="4" fill="#FF6680"/>
+      <rect x="-5" y="-41" width="10" height="12" fill="#FFC93C"/>
+      <path d="M0 -42 C-6 -56 -21 -56 -19 -47 C-18 -41 -8 -41 0 -42 Z" fill="#FFC93C"/>
+      <path d="M0 -42 C6 -56 21 -56 19 -47 C18 -41 8 -41 0 -42 Z" fill="#FFC93C"/>
+      <rect x="-5" y="-47" width="10" height="8" rx="3" fill="#FFC93C"/>
+    </g>
+    <g id="scene-gift-b" stroke="#2D2445" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="0" cy="1" rx="22" ry="4" fill="#2D2445" fill-opacity="0.14" stroke="none"/>
+      <rect x="-16" y="-24" width="32" height="24" rx="3.5" fill="#A9D3FF"/>
+      <rect x="-4" y="-24" width="8" height="24" fill="#FF5B52"/>
+      <rect x="-18" y="-33" width="36" height="10" rx="3.5" fill="#8EC3FA"/>
+      <rect x="-4" y="-33" width="8" height="10" fill="#FF5B52"/>
+      <path d="M0 -34 C-5 -45 -16 -45 -15 -38 C-14 -33 -6 -33 0 -34 Z" fill="#FF5B52"/>
+      <path d="M0 -34 C5 -45 16 -45 15 -38 C14 -33 6 -33 0 -34 Z" fill="#FF5B52"/>
+      <rect x="-4" y="-38.5" width="8" height="7" rx="2.5" fill="#FF5B52"/>
+    </g>
+    <g id="scene-gift-c" stroke="#2D2445" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="0" cy="1" rx="20" ry="4" fill="#2D2445" fill-opacity="0.14" stroke="none"/>
+      <rect x="-14" y="-36" width="28" height="36" rx="3.5" fill="#FFC93C"/>
+      <rect x="-3.5" y="-36" width="7" height="36" fill="#FF6F9C"/>
+      <rect x="-16" y="-45" width="32" height="10" rx="3.5" fill="#F5B52A"/>
+      <rect x="-3.5" y="-45" width="7" height="10" fill="#FF6F9C"/>
+      <path d="M0 -46 C-4 -56 -14 -56 -13 -50 C-12 -45 -5 -45 0 -46 Z" fill="#FF6F9C"/>
+      <path d="M0 -46 C4 -56 14 -56 13 -50 C12 -45 5 -45 0 -46 Z" fill="#FF6F9C"/>
+      <rect x="-3.5" y="-50" width="7" height="6.5" rx="2.5" fill="#FF6F9C"/>
+    </g>
+    <g id="scene-gift-d" stroke="#2D2445" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <ellipse cx="0" cy="1" rx="24" ry="4" fill="#2D2445" fill-opacity="0.14" stroke="none"/>
+      <rect x="-18" y="-26" width="36" height="26" rx="3.5" fill="#D5C4FF"/>
+      <rect x="-4" y="-26" width="8" height="26" fill="#FFC93C"/>
+      <rect x="-20" y="-35" width="40" height="10" rx="3.5" fill="#C2ADFA"/>
+      <rect x="-4" y="-35" width="8" height="10" fill="#FFC93C"/>
+      <path d="M0 -36 C-5 -47 -17 -47 -16 -40 C-15 -35 -6 -35 0 -36 Z" fill="#FFC93C"/>
+      <path d="M0 -36 C5 -47 17 -47 16 -40 C15 -35 6 -35 0 -36 Z" fill="#FFC93C"/>
+      <rect x="-4" y="-40.5" width="8" height="7" rx="2.5" fill="#FFC93C"/>
+    </g>
+  </defs>
+  <g class="scene-art"></g>
+</svg>
 <!-- 雪花：一片片由下方的 makeSnow() 產生；三種六角雪花的形狀定義在這裡 -->
 <div class="snow" id="snow" aria-hidden="true">
   <svg class="snow-shapes" width="0" height="0">
@@ -579,6 +688,125 @@
     bulbs.innerHTML = lights;
   };
 
+  // ── 雪景：視窗最下緣的雪地和擺設，跟燈串一樣依視窗寬度畫，而且避開淺色介面 ──
+  // 座標用舞台座標：x = 0 是舞台左緣；y = 0 是雪景頂端，SCENE_H 是視窗底。
+  const SCENE_H = 200;
+  const SCENE_GAP = 6;  // 淺色的雪景離淺色介面（含實心陰影）至少這麼遠
+  const SCENE_RIM = 5;  // 雪丘頂端白邊的厚度（含一半描邊）
+  // 淺色介面：白色卡片、玩家格、所有按鈕（含停用的淡紫色）、提示泡泡、件數、禮物盒、爆料泡泡
+  const SCENE_LIGHT_UI = '.card, .player, button, .nav-hint, .progress, .gift, .blurb';
+  // 雪丘用幾條不同長度的正弦波疊出來：起伏不規則，但每次打開都一樣。介面下方放不下時整片壓低。
+  const groundBack = (x) => 156 + 10 * Math.sin(x / 140 + 2.4) + 6 * Math.sin(x / 61 + 0.7);
+  const groundFront = (x) => 182 + 6 * Math.sin(x / 88 + 1.1) + 4 * Math.sin(x / 37 + 0.3) + 3 * Math.sin(x / 211 + 2);
+  // 擺設。from：left / right 是跟著視窗左右緣（x 是離邊緣多遠），沒寫就是跟著舞台（x 是舞台座標）。
+  // layer：0 遠處小樹（在後排雪丘後面）、1 大樹（在前排雪丘後面）、2 站在前排雪地上。
+  // 大樹的底固定在 y（樹幹埋進雪裡），其他的站在雪丘表面。s 是大小，flip 左右翻轉。
+  const SCENE_ITEMS = [
+    // 左邊：一棵大樹被視窗左緣切掉一點，後面兩棵小樹
+    { use: 'far', from: 'left', x: 150, layer: 0, s: 1.1 },
+    { use: 'far', from: 'left', x: 196, layer: 0, s: 0.8 },
+    { use: 'pine', from: 'left', x: 40, layer: 1, s: 0.92, y: 198 },
+    // 中間：雪人和禮物，站在主持人按鈕之間的空隙；兩側各一棵小樹
+    { use: 'far', x: 404, layer: 0, s: 0.85 },
+    { use: 'far', x: 988, layer: 0, s: 0.95 },
+    { use: 'far', x: 676, layer: 0, s: 0.9 },
+    { use: 'far', x: 846, layer: 0, s: 1.1 },
+    { use: 'gift-a', x: 700, layer: 2 },
+    { use: 'snowman', x: 768, layer: 2, s: 0.82 },
+    { use: 'gift-c', x: 820, layer: 2 },
+    // 右邊：一大一小兩棵樹，大樹腳下兩個禮物
+    { use: 'far', from: 'right', x: 214, layer: 0, s: 0.85 },
+    { use: 'far', from: 'right', x: 176, layer: 0, s: 1.15 },
+    { use: 'pine', from: 'right', x: 118, layer: 1, s: 0.7, y: 196 },
+    { use: 'pine', from: 'right', x: 44, layer: 1, s: 0.95, y: 198, flip: true },
+    { use: 'gift-d', from: 'right', x: 68, layer: 2 },
+    { use: 'gift-b', from: 'right', x: 30, layer: 2 },
+  ];
+  // 每個淺色擺設的外框 [左, 上, 右, 下]（原點在底部中央，含描邊），用來判斷會不會碰到介面
+  const SCENE_BOX = {
+    far: [-27, -72, 27, 5],
+    snowman: [-50, -132, 53, 2],
+    'gift-a': [-25, -56, 25, 2],
+    'gift-b': [-20, -45, 20, 2],
+    'gift-c': [-18, -57, 18, 2],
+    'gift-d': [-22, -47, 22, 2],
+  };
+  const LEDGE_BOX = [[-81, -53, 81, -24], [-67, -95, 67, -68], [-52, -132, 52, -106], [-37, -164, 37, -139]];
+  const sceneArt = document.querySelector('#scene .scene-art');
+  // 雪丘的外框：每 8 取一個點，用二次曲線接起來；兩側和底部畫在看不到的地方
+  const hillPath = (ground, x0, x1) => {
+    const pts = [];
+    for (let x = Math.floor(x0 / 8) * 8 - 16; x <= x1 + 24; x += 8) pts.push([x, ground(x)]);
+    const f = (n) => n.toFixed(1);
+    let d = `M${pts[0][0]} ${SCENE_H + 10} L${pts[0][0]} ${f(pts[0][1])}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [x, y] = pts[i];
+      const [nx, ny] = pts[i + 1];
+      d += ` Q${x} ${f(y)} ${(x + nx) / 2} ${f((y + ny) / 2)}`;
+    }
+    const [lx, ly] = pts[pts.length - 1];
+    return `${d} L${lx} ${f(ly)} L${lx} ${SCENE_H + 10} Z`;
+  };
+  // 白邊：先畫一整片白色（帶描邊），再把陰影色往下錯開 SCENE_RIM 疊上去，頂端就留下一道白邊
+  const hill = (ground, x0, x1, tone) => {
+    const d = hillPath(ground, x0, x1);
+    return `<path class="hill-rim" d="${d}"/><path class="${tone}" d="${d}" transform="translate(0 ${SCENE_RIM})"/>`;
+  };
+  const drawScene = (scale, left) => {
+    const x0 = -left / scale;                // 視窗左緣（舞台座標）
+    const x1 = (innerWidth - left) / scale;  // 視窗右緣（舞台座標）
+    const sceneTop = innerHeight - SCENE_H * scale; // 雪景頂端在視窗裡的位置（px）
+    // 量淺色介面的範圍，換成雪景座標；實心陰影往下的位移也算進去，四周再留 SCENE_GAP
+    const keepOut = [...document.querySelectorAll(`.stage :is(${SCENE_LIGHT_UI})`)].map((el) => {
+      const r = el.getBoundingClientRect();
+      const shadow = getComputedStyle(el).boxShadow.match(/(-?[\d.]+)px (-?[\d.]+)px/);
+      const drop = shadow ? Math.max(0, +shadow[2]) * scale : 0;
+      return [
+        (r.left - left) / scale - SCENE_GAP, (r.top - sceneTop) / scale - SCENE_GAP,
+        (r.right - left) / scale + SCENE_GAP, (r.bottom + drop - sceneTop) / scale + SCENE_GAP,
+      ];
+    });
+    const hits = (b) => keepOut.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+    const boxAt = ([l, t, r, b], at, base, s) => [at - Math.max(-l, r) * s, base + t * s, at + Math.max(-l, r) * s, base + b * s];
+    // 介面最下緣以下還剩多少高度給雪丘；放得下就是原本的起伏，放不下就等比例壓低（最矮 4）。
+    // 太矮（不到 36）時只畫前排一層，兩層白邊擠在一起會變成一條條橫紋。
+    const room = SCENE_H - Math.max(...keepOut.map((b) => b[3]));
+    const twoRows = room >= 36;
+    const fit01 = (n) => Math.min(1, Math.max(0, n));
+    const kBack = fit01((room - 4) / 56);                           // 後排雪丘原本最高 60
+    const kFront = twoRows ? kBack : fit01((room - 4) / 27);        // 前排雪丘原本最高 31
+    const squash = (g, k) => (x) => SCENE_H - Math.min(room, (1 - k) * 4 + k * (SCENE_H - g(x)));
+    const back = squash(groundBack, kBack);
+    const front = squash(groundFront, kFront);
+    const layers = ['', '', ''];
+    const place = (use, at, base, sx, s) => `<use href="#scene-${use}" transform="translate(${at.toFixed(1)} ${base.toFixed(1)}) scale(${sx.toFixed(3)} ${s.toFixed(3)})"/>`;
+    for (const { use, from, x, layer, s = 1, y, flip } of SCENE_ITEMS) {
+      const at = from === 'left' ? x0 + x : from === 'right' ? x1 - x : x;
+      if (use === 'pine') {
+        // 深綠的樹身照畫；每層積雪只在碰不到介面時才畫
+        layers[layer] += place('pine', at, y, flip ? -s : s, s);
+        LEDGE_BOX.forEach((b, i) => {
+          if (!hits(boxAt(b, at, y, s))) layers[layer] += place(`ledge-${i + 1}`, at, y, flip ? -s : s, s);
+        });
+        continue;
+      }
+      // 淺色擺設：碰到介面就縮小，最多縮到 70%；還是碰到就不畫
+      const base = layer === 0 ? (twoRows ? back(at) : front(at)) + 6 : front(at) + 3;
+      for (let f = 1; f >= 0.7 - 1e-9; f -= 0.05) {
+        if (!hits(boxAt(SCENE_BOX[use], at, base, s * f))) {
+          layers[layer] += place(use, at, base, s * f, s * f);
+          break;
+        }
+      }
+    }
+    sceneArt.setAttribute('transform', `translate(${left} 0) scale(${scale})`);
+    sceneArt.innerHTML = layers[0]
+      + (twoRows ? hill(back, x0, x1, 'hill-back') : '')
+      + layers[1]
+      + hill(front, x0, x1, 'hill-front')
+      + layers[2];
+  };
+
   const fit = () => {
     const scale = Math.min(innerWidth / 1280, innerHeight / 720);
     const left = (innerWidth - 1280 * scale) / 2;
@@ -588,9 +816,12 @@
     root.style.setProperty('--stage-left', `${left}px`);
     root.style.setProperty('--stage-top', `${top}px`);
     drawGarland(scale, left);
+    drawScene(scale, left);
   };
   addEventListener('resize', fit);
   fit();
+  // 字型載入後按鈕寬度會變，雪景要重新量一次介面的位置
+  document.fonts.ready.then(fit);
 </script>
 </body>
 </html>

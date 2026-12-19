@@ -21,6 +21,12 @@
   --color-bg: #6FA06D;
   --color-snow: rgb(255 255 255 / 0.75); /* 雪花線條；遠的雪花再淡一些 */
 
+  /* 主畫面最下緣的雪地：用帶藍的灰色（雪的陰影色），只有雪丘頂端留一道白邊，
+     白色卡片和按鈕才會是畫面上最亮的東西 */
+  --color-scene-ground: #AFBFD2;      /* 前排雪丘 */
+  --color-scene-ground-back: #93A6BF; /* 後排雪丘，深一點 */
+  --color-scene-rim: #F7F9FC;         /* 雪丘頂端的白邊 */
+
   /* 卡片 */
   --color-card: #FFFFFF;
   --color-card-tint: #FFF8F0; /* 卡片裡的次要區塊 */
