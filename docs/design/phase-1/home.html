@@ -146,6 +146,8 @@
     box-shadow: var(--shadow-md);
   }
 
+  /* 設計稿用 hidden 切換版本；錯誤泡泡設了 display，要明確蓋掉 */
+  [hidden] { display: none !important; }
   /* ── 首頁：標題，下面一張卡片放「建立房間」和「房間代碼＋加入」 ── */
   .home-title {
     margin: 0;
@@ -218,6 +220,46 @@
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-md);
   }
+  /* 代碼不是 4 碼：橘色錯誤泡泡（同手機加入頁），尾巴指向輸入框 */
+  .field-error {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 0;
+    padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.4;
+    background: var(--color-warning-soft);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-md);
+  }
+  .field-error::before {
+    content: "";
+    position: absolute;
+    left: 26px;
+    top: -10px;
+    width: 15px;
+    height: 15px;
+    background: var(--color-warning-soft);
+    border-top: var(--stroke-md) solid var(--color-outline);
+    border-left: var(--stroke-md) solid var(--color-outline);
+    transform: rotate(45deg);
+  }
+  .field-error .mark {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--color-warning);
+    border: var(--stroke-sm) solid var(--color-outline);
+    border-radius: var(--radius-pill);
+  }
 
   /* ── 手機寬度（639px 以下）：同一個首頁改成手機版面 ──
      沒有舞台和雪景；燈串是畫面頂端的一條（12 顆燈泡），雪花 20 片、用 fixed 固定在畫面上。
@@ -273,6 +315,10 @@
       font-size: 21px;
       border-radius: var(--radius-md);
     }
+    /* 錯誤泡泡：同手機加入頁的尺寸 */
+    .field-error { margin-top: var(--space-3); padding: var(--space-2) var(--space-3); font-size: 15px; }
+    .field-error::before { left: 24px; }
+    .field-error .mark { width: 22px; height: 22px; font-size: 15px; }
   }
 </style>
 </head>
@@ -407,6 +453,7 @@
         <input class="code-input" id="code-host" type="text" maxlength="4" placeholder="4 碼" autocomplete="off" autocapitalize="characters" spellcheck="false">
         <button class="btn-join" type="button">加入</button>
       </div>
+      <p class="field-error" role="alert" hidden><span class="mark" aria-hidden="true">!</span>請輸入大螢幕上的 4 碼房間代碼</p>
     </div>
   </section>
 </main>
@@ -428,10 +475,21 @@
           <input class="code-input" id="code-phone" type="text" maxlength="4" placeholder="4 碼" autocomplete="off" autocapitalize="characters" spellcheck="false">
           <button class="btn-join" type="button">加入</button>
         </div>
+        <p class="field-error" role="alert" hidden><span class="mark" aria-hidden="true">!</span>請輸入大螢幕上的 4 碼房間代碼</p>
       </div>
     </section>
   </div>
 </div>
+<script>
+  // 設計稿的變化版：網址加 ?v=… 切換；index.html 把每個版本並排顯示。
+  //   （沒有 ?v）首頁
+  //   invalid：房間代碼不到 4 碼就按加入，顯示提示（主畫面和手機寬度用同一份 markup）
+  const variant = new URLSearchParams(location.search).get('v');
+  if (variant === 'invalid') {
+    document.querySelectorAll('.code-input').forEach((input) => { input.value = 'K7P'; });
+    document.querySelectorAll('.home-join .field-error').forEach((el) => { el.hidden = false; });
+  }
+</script>
 <script>
   // 固定種子的亂數（mulberry32）：同一個種子每次得到同一串數字。雪花和燈泡看起來隨機，
   // 但每次打開頁面都一樣，方便比對截圖。

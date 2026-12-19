@@ -426,7 +426,7 @@
     align-items: center;
     gap: var(--space-4);
   }
-  /* 網址含主持人金鑰，很長：整段顯示、任意處換行，方便照著輸入 */
+  /* 網址很長：整段顯示、任意處換行。平常金鑰遮成 ••••；複製失敗時才換成完整網址 */
   .url {
     flex: 1;
     min-width: 0;
@@ -440,6 +440,48 @@
     background: var(--color-card-tint);
     border: var(--stroke-md) solid var(--color-outline);
     border-radius: var(--radius-md);
+  }
+  /* 選取時用黃色螢光筆底（同「已加入 N 人」的數字），投影上也看得出選到哪裡 */
+  .url::selection { color: var(--color-text); background: var(--color-accent); }
+  /* 複製失敗的提示：橘色提醒泡泡（同手機加入頁的錯誤訊息），尾巴指向網址 */
+  .copy-hint {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 0;
+    padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.4;
+    background: var(--color-warning-soft);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-md);
+  }
+  .copy-hint::before {
+    content: "";
+    position: absolute;
+    left: 26px;
+    top: -10px;
+    width: 15px;
+    height: 15px;
+    background: var(--color-warning-soft);
+    border-top: var(--stroke-md) solid var(--color-outline);
+    border-left: var(--stroke-md) solid var(--color-outline);
+    transform: rotate(45deg);
+  }
+  .copy-hint .mark {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    background: var(--color-warning);
+    border: var(--stroke-sm) solid var(--color-outline);
+    border-radius: var(--radius-pill);
   }
   /* 彈窗裡的按鈕：主畫面次要按鈕的規格（高 64、22/900），主要動作用 --color-primary */
   .btn-dialog {
@@ -664,10 +706,13 @@
         <button class="dialog-close" type="button" aria-label="關閉">✕</button>
       </div>
       <p class="field-label">主持人網址</p>
+      <!-- 設定視窗會出現在投影上：金鑰遮成 ••••，完整網址放在 data-url，按「複製」複製完整網址 -->
       <div class="url-row">
-        <p class="url">https://chiumike.github.io/GiftExchangeApp/?room=K7PQ&amp;hostKey=3f6c2a9e-8d41-4b7a-9e52-1c0d7f4a6b38</p>
+        <p class="url" data-url="https://chiumike.github.io/GiftExchangeApp/?room=K7PQ&amp;hostKey=3f6c2a9e-8d41-4b7a-9e52-1c0d7f4a6b38">https://chiumike.github.io/GiftExchangeApp/?room=K7PQ&amp;hostKey=••••</p>
         <button class="btn-dialog btn-dialog-primary" type="button">複製</button>
       </div>
+      <!-- 剪貼簿失敗時：換成完整網址並選取，主持人自己按 ⌘C -->
+      <p class="copy-hint" role="alert" hidden><span class="mark" aria-hidden="true">!</span>請手動複製</p>
     </section>
   </div>
 </div>
@@ -690,7 +735,8 @@
   // 設計稿的變化版：網址加 ?v=… 切換；index.html 把每個版本並排顯示。
   //   （沒有 ?v）16 人，› 可以按
   //   few：只有 2 人，› 停用，泡泡說明「至少 3 人才能開始」
-  //   settings：設定彈窗打開
+  //   settings：設定彈窗打開，主持人網址的金鑰遮成 ••••
+  //   copy-failed：按了「複製」但剪貼簿失敗，換成完整網址並選取，顯示「請手動複製」
   //   kick：按了阿明的 ✕，跳出確認視窗
   const variant = new URLSearchParams(location.search).get('v');
   if (variant === 'few') {
@@ -700,6 +746,16 @@
     document.querySelector('.nav-next').disabled = true;
   }
   if (variant === 'settings' || variant === 'kick') document.getElementById('modal-' + variant).hidden = false;
+  if (variant === 'copy-failed') {
+    document.getElementById('modal-settings').hidden = false;
+    const url = document.querySelector('.url');
+    url.textContent = url.dataset.url;
+    const range = document.createRange();
+    range.selectNodeContents(url);
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    document.querySelector('.copy-hint').hidden = false;
+  }
 </script>
 <script>
   // 固定種子的亂數（mulberry32）：同一個種子每次得到同一串數字。雪花和燈泡看起來隨機，
