@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 0 階段：視覺風格設計稿</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: var(--space-7);
+    font-family: var(--font-body);
+    color: var(--color-text);
+    background: var(--color-bg);
+  }
+  h1 {
+    margin: 0 0 var(--space-4);
+    font-size: 30px;
+    font-weight: 900;
+  }
+  a { color: inherit; }
+
+  /* 頭像說明 */
+  .avatar-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+    max-width: 1100px;
+    margin-bottom: var(--space-7);
+    padding: var(--space-4) var(--space-6);
+    background: var(--color-card);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+  .avatars { display: flex; gap: var(--space-2); }
+  .avatars img { display: block; width: 64px; height: 64px; }
+  .avatar-note p {
+    flex: 1 1 320px;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+
+  /* 預覽 */
+  .previews {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-7);
+  }
+  .host-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+  figure { margin: 0; }
+  figcaption {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin-bottom: var(--space-2);
+    font-size: 18px;
+    font-weight: 900;
+  }
+  figcaption small { font-size: 15px; font-weight: 700; color: var(--color-text-muted); }
+  figcaption a { font-size: 15px; font-weight: 700; }
+  .frame {
+    overflow: hidden;
+    background: var(--color-card);
+    border: var(--stroke-md) solid var(--color-outline);
+    box-shadow: var(--shadow-md);
+  }
+  /* 主畫面：1280×720 縮成 50% */
+  .frame-host {
+    width: calc(640px + 2 * var(--stroke-md));
+    height: calc(360px + 2 * var(--stroke-md));
+    border-radius: var(--radius-md);
+  }
+  .frame-host iframe {
+    display: block;
+    width: 1280px;
+    height: 720px;
+    border: 0;
+    transform: scale(0.5);
+    transform-origin: 0 0;
+  }
+  /* 手機：390×844 原尺寸 */
+  .frame-phone {
+    width: calc(390px + 2 * var(--stroke-md));
+    height: calc(844px + 2 * var(--stroke-md));
+    border-radius: var(--radius-lg);
+  }
+  .frame-phone iframe {
+    display: block;
+    width: 390px;
+    height: 844px;
+    border: 0;
+  }
+</style>
+</head>
+<body>
+<h1>第 0 階段：視覺風格設計稿</h1>
+
+<section class="avatar-note" aria-label="頭像">
+  <div class="avatars">
+    <img src="../assets/avatars/a01.svg" alt="頭像 a01">
+    <img src="../assets/avatars/a02.svg" alt="頭像 a02">
+    <img src="../assets/avatars/a03.svg" alt="頭像 a03">
+    <img src="../assets/avatars/a04.svg" alt="頭像 a04">
+    <img src="../assets/avatars/a05.svg" alt="頭像 a05">
+    <img src="../assets/avatars/a06.svg" alt="頭像 a06">
+    <img src="../assets/avatars/a07.svg" alt="頭像 a07">
+    <img src="../assets/avatars/a08.svg" alt="頭像 a08">
+  </div>
+  <p>頭像先畫 8 個定風格，名單裡會重複出現；第 1 階段補到 24 個，同一房間不會重複</p>
+</section>
+
+<div class="previews">
+  <div class="host-col">
+    <figure>
+      <figcaption>大廳（主畫面）<small>1280×720，縮成 50%</small><a href="lobby-host.html" target="_blank">另開完整畫面</a></figcaption>
+      <div class="frame frame-host"><iframe src="lobby-host.html" title="大廳（主畫面）"></iframe></div>
+    </figure>
+    <figure>
+      <figcaption>出價（主畫面）<small>1280×720，縮成 50%</small><a href="bidding-host.html" target="_blank">另開完整畫面</a></figcaption>
+      <div class="frame frame-host"><iframe src="bidding-host.html" title="出價（主畫面）"></iframe></div>
+    </figure>
+  </div>
+  <figure>
+    <figcaption>出價（手機）<small>390×844，原尺寸</small><a href="bidding-phone.html" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="bidding-phone.html" title="出價（手機）"></iframe></div>
+  </figure>
+</div>
+</body>
+</html>

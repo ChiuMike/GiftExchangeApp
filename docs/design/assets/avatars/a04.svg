@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- a04 薑餅人：舉手打招呼、糖霜笑臉、軟糖鈕扣 -->
+  <defs>
+    <clipPath id="a04-clip"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="#FFEA8F"/>
+  <g clip-path="url(#a04-clip)" stroke="#2D2445" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 舉起的手（深色粗線打底，再疊餅乾色） -->
+    <path d="M82 106 L100 76" fill="none" stroke-width="21"/>
+    <path d="M82 106 L100 76" fill="none" stroke="#D9945A" stroke-width="13"/>
+    <path d="M93 84 l3.5 -2.5 l1.5 4.5 l3.5 -2.5" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
+    <!-- 身體 -->
+    <path d="M28 122 C29 104 42 95 58 95 C74 95 87 104 88 122 Z" fill="#D9945A"/>
+    <circle cx="58" cy="108" r="4.5" fill="#FF5B52" stroke-width="2.5"/>
+    <circle cx="58" cy="119" r="4.5" fill="#3FBF7F" stroke-width="2.5"/>
+    <!-- 頭 -->
+    <circle cx="57" cy="62" r="30" fill="#D9945A"/>
+    <path d="M36 48 Q41.5 42 47 48 T58 48 T69 48 T80 48" fill="none" stroke="#FFFFFF" stroke-width="3.5"/>
+    <!-- 臉 -->
+    <g stroke="none">
+      <ellipse cx="46" cy="62" rx="3.8" ry="4.8" fill="#2D2445"/>
+      <ellipse cx="68" cy="62" rx="3.8" ry="4.8" fill="#2D2445"/>
+      <ellipse cx="39" cy="72" rx="5" ry="3.2" fill="#FF8FA8"/>
+      <ellipse cx="75" cy="72" rx="5" ry="3.2" fill="#FF8FA8"/>
+    </g>
+    <path d="M47 74 Q57 83 67 74" fill="none" stroke-width="8"/>
+    <path d="M47 74 Q57 83 67 74" fill="none" stroke="#FFFFFF" stroke-width="3.5"/>
+    <!-- 領結 -->
+    <path d="M57 94 L45 88 L45 100 Z M57 94 L69 88 L69 100 Z" fill="#FF5B52" stroke-width="3"/>
+    <circle cx="57" cy="94" r="3.5" fill="#FF5B52" stroke-width="2.5"/>
+  </g>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#2D2445" stroke-width="4"/>
+</svg>

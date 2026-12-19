@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大廳（主畫面）｜第 0 階段設計稿</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    overflow: hidden;
+    background: var(--color-bg-dot);
+    font-family: var(--font-body);
+    color: var(--color-text);
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  /* 1280×720 舞台：依視窗等比縮放、置中（投影用）。上方 40px 是燈串。 */
+  .stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1280px;
+    height: 720px;
+    transform: translate(-50%, -50%);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 352px 1fr;
+    grid-template-rows: 1fr auto;
+    gap: var(--space-6);
+    padding: calc(40px + var(--space-4)) var(--space-7) var(--space-7);
+    background-color: var(--color-bg);
+    background-image: radial-gradient(var(--color-bg-dot) 3px, transparent 3.5px);
+    background-size: 36px 36px;
+    background-position: 18px 30px;
+  }
+
+  /* 燈串 */
+  .garland { position: absolute; left: 0; top: 0; width: 1280px; height: 40px; }
+  .garland .wire { fill: none; stroke: var(--color-outline); stroke-width: var(--stroke-md); }
+  /* 燈泡的描邊從 <use> 繼承進去；文件裡的 CSS 選不到 <use> 複製出來的元素 */
+  .garland use { stroke: var(--color-outline); stroke-width: var(--stroke-sm); }
+  .b1 { fill: var(--color-berry); }
+  .b2 { fill: var(--color-accent); }
+  .b3 { fill: var(--color-holly); }
+  .b4 { fill: var(--color-team-a); }
+  .b5 { fill: var(--color-primary); }
+
+  .card {
+    background: var(--color-card);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* ── 左側：房間代碼、QR code、設定 ── */
+  .room {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-6);
+  }
+  .room-label {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--color-text-muted);
+  }
+  .room-code {
+    margin: var(--space-1) 0 0;
+    font-family: var(--font-display);
+    font-size: 96px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-shadow: var(--shadow-text);
+  }
+  .qr {
+    margin-top: var(--space-4);
+    padding: var(--space-2);
+    background: var(--color-card);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-md);
+  }
+  .qr img { display: block; width: 260px; height: 260px; }
+  .qr-hint {
+    margin: var(--space-2) 0 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-text-muted);
+  }
+  .settings {
+    margin-top: auto;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: var(--space-4);
+    border-top: var(--stroke-sm) dashed var(--color-disabled-text);
+  }
+  .setting-chip {
+    padding: var(--space-1) var(--space-4);
+    font-size: 22px;
+    font-weight: 800;
+    background: var(--color-accent-soft);
+    border: var(--stroke-sm) solid var(--color-outline);
+    border-radius: var(--radius-pill);
+  }
+  .btn-settings {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    font-size: 18px;
+    font-weight: 800;
+    background: var(--color-card);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-settings svg { width: 22px; height: 22px; }
+
+  /* ── 右側：已加入的玩家 ── */
+  .players {
+    grid-column: 2;
+    grid-row: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .joined {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 900;
+    line-height: 1.3;
+  }
+  .joined b {
+    padding: 0 var(--space-1);
+    font-family: var(--font-display);
+    font-size: 36px;
+    font-weight: 700;
+    background: linear-gradient(transparent 55%, var(--color-accent) 55%);
+  }
+  .player-grid {
+    flex: 1;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: var(--space-4);
+  }
+  .player {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    background: var(--color-card);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+  .player .avatar { display: block; width: 60px; height: 60px; }
+  /* 暱稱最多 10 字：18px × 10 = 180px，卡片內寬約 192px，一行放得下 */
+  .player .name {
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.25;
+    white-space: nowrap;
+  }
+  .kick {
+    position: absolute;
+    top: var(--space-2);
+    right: var(--space-2);
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--color-text-muted);
+    background: var(--color-card);
+    border: var(--stroke-sm) solid var(--color-text-muted);
+    border-radius: var(--radius-pill);
+  }
+  .player.is-offline {
+    background: var(--color-disabled);
+    border-style: dashed;
+    box-shadow: none;
+  }
+  .player.is-offline .avatar { filter: grayscale(1); opacity: 0.55; }
+  .player.is-offline .name { color: var(--color-text-muted); }
+  .offline-tag {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-2);
+    padding: 0 var(--space-2);
+    font-size: 14px;
+    font-weight: 800;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+    background: var(--color-card);
+    border: var(--stroke-sm) solid var(--color-disabled-text);
+    border-radius: var(--radius-pill);
+  }
+
+  /* ── 下方：銀行和右下角 ‹ › ── */
+  .actions {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+  .btn-bank {
+    height: 84px;
+    padding: 0 var(--space-8);
+    font-size: 36px;
+    font-weight: 900;
+    background: var(--color-accent);
+    border: var(--stroke-lg) solid var(--color-outline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+  }
+  .host-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+  }
+  .nav-hint {
+    position: relative;
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    font-size: 20px;
+    font-weight: 800;
+    background: var(--color-card);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-md);
+  }
+  /* 提示泡泡的尾巴指向 › */
+  .nav-hint::after {
+    content: "";
+    position: absolute;
+    right: -10px;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    background: var(--color-card);
+    border-top: var(--stroke-md) solid var(--color-outline);
+    border-right: var(--stroke-md) solid var(--color-outline);
+    transform: translateY(-50%) rotate(45deg);
+  }
+  .nav-btn {
+    height: 84px;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 900;
+    background: var(--color-card);
+    border: var(--stroke-lg) solid var(--color-outline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+  .nav-btn svg { flex: none; width: 30px; height: 30px; }
+  .nav-next {
+    padding: 0 var(--space-4) 0 var(--space-6);
+    font-size: 30px;
+    background: var(--color-primary);
+  }
+  .nav-btn:disabled {
+    color: var(--color-disabled-text);
+    background: var(--color-disabled);
+    border-color: var(--color-disabled-text);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <svg class="garland" viewBox="0 0 1280 40" aria-hidden="true">
+    <defs>
+      <g id="bulb"><rect x="-4" y="-1" width="8" height="6" rx="1.5" style="fill: var(--color-outline)"/><ellipse cx="0" cy="13" rx="6.5" ry="9"/></g>
+    </defs>
+    <path class="wire" d="M0 4 Q80 24 160 4 Q240 24 320 4 Q400 24 480 4 Q560 24 640 4 Q720 24 800 4 Q880 24 960 4 Q1040 24 1120 4 Q1200 24 1280 4"/>
+    <use href="#bulb" class="b1" transform="translate(40 11.5) rotate(10)"/>
+    <use href="#bulb" class="b2" transform="translate(80 14) rotate(-4)"/>
+    <use href="#bulb" class="b3" transform="translate(120 11.5) rotate(-10)"/>
+    <use href="#bulb" class="b4" transform="translate(200 11.5) rotate(10)"/>
+    <use href="#bulb" class="b5" transform="translate(240 14) rotate(-4)"/>
+    <use href="#bulb" class="b1" transform="translate(280 11.5) rotate(-10)"/>
+    <use href="#bulb" class="b2" transform="translate(360 11.5) rotate(10)"/>
+    <use href="#bulb" class="b3" transform="translate(400 14) rotate(-4)"/>
+    <use href="#bulb" class="b4" transform="translate(440 11.5) rotate(-10)"/>
+    <use href="#bulb" class="b5" transform="translate(520 11.5) rotate(10)"/>
+    <use href="#bulb" class="b1" transform="translate(560 14) rotate(-4)"/>
+    <use href="#bulb" class="b2" transform="translate(600 11.5) rotate(-10)"/>
+    <use href="#bulb" class="b3" transform="translate(680 11.5) rotate(10)"/>
+    <use href="#bulb" class="b4" transform="translate(720 14) rotate(-4)"/>
+    <use href="#bulb" class="b5" transform="translate(760 11.5) rotate(-10)"/>
+    <use href="#bulb" class="b1" transform="translate(840 11.5) rotate(10)"/>
+    <use href="#bulb" class="b2" transform="translate(880 14) rotate(-4)"/>
+    <use href="#bulb" class="b3" transform="translate(920 11.5) rotate(-10)"/>
+    <use href="#bulb" class="b4" transform="translate(1000 11.5) rotate(10)"/>
+    <use href="#bulb" class="b5" transform="translate(1040 14) rotate(-4)"/>
+    <use href="#bulb" class="b1" transform="translate(1080 11.5) rotate(-10)"/>
+    <use href="#bulb" class="b2" transform="translate(1160 11.5) rotate(10)"/>
+    <use href="#bulb" class="b3" transform="translate(1200 14) rotate(-4)"/>
+    <use href="#bulb" class="b4" transform="translate(1240 11.5) rotate(-10)"/>
+  </svg>
+
+  <!-- 左側：房間代碼、QR code、設定摘要 -->
+  <section class="room card" aria-label="房間">
+    <p class="room-label">房間代碼</p>
+    <p class="room-code">K7PQ</p>
+    <div class="qr"><img src="../assets/qr-sample.svg" alt="加入房間的 QR code"></div>
+    <p class="qr-hint">手機掃碼加入</p>
+    <div class="settings">
+      <span class="setting-chip">每人 1,000 元</span>
+      <button class="btn-settings" type="button" aria-label="設定">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8" stroke-width="4" stroke-dasharray="3.14 3.14"/><circle cx="12" cy="12" r="5.5" stroke-width="2.5"/></g></svg>
+        設定
+      </button>
+    </div>
+  </section>
+
+  <!-- 右側：已加入的玩家 -->
+  <section class="players" aria-label="玩家">
+    <h1 class="joined">已加入 <b>16</b> / 20 人</h1>
+    <ul class="player-grid">
+      <li class="player"><img class="avatar" src="../assets/avatars/a01.svg" alt=""><span class="name">阿明</span><button class="kick" type="button" aria-label="移出 阿明">✕</button></li>
+      <li class="player"><img class="avatar" src="../assets/avatars/a02.svg" alt=""><span class="name">小美</span><button class="kick" type="button" aria-label="移出 小美">✕</button></li>
+      <li class="player"><img class="avatar" src="../assets/avatars/a03.svg" alt=""><span class="name">聖誕老公公的頭號粉絲</span><button class="kick" type="button" aria-label="移出 聖誕老公公的頭號粉絲">✕</button></li>
+      <li class="player"><img class="avatar" src="../assets/avatars/a04.svg" alt=""><span class="name">阿傑</span><button class="kick" type="button" aria-label="移出 阿傑">✕</button></li>
+      <li class="player is-offline"><span class="offline-tag">離線</span><img class="avatar" src="../assets/avatars/a05.svg" alt=""><span class="name">小魚</span><button class="kick" type="button" aria-label="移出 小魚">✕</button></li>
+      <li class="player"><img class="avatar" src="../assets/avatars/a06.svg" alt=""><span class="name">佳蓉</span><button class="kick" type="button" aria-label="移出 佳蓉">✕</button></li>
+      <li class="player"><img class="avatar" src="../assets/avatars/a07.svg" alt=""><span class="name">志豪</span><button class="kick" type="button" aria-label="移出 志豪">✕</button></li>
+      <li class="player"><img class="avatar" src="../assets/avatars/a08.svg" alt=""><span class="name">曉晴</span><button class="kick" type="button" aria-label="移出 曉晴">✕</button></li>
+      <li class="player"><img class="avatar" src="../assets/avatars/a01.svg" alt=""><span class="name">阿寶</span><button class="kick" type="button" aria-label="移出 阿寶">✕</button></li>
+      <li class="player"><img class="avatar" src="../assets/avatars/a02.svg" alt=""><span class="name">品妤</span><button class="kick" type="button" aria-label="移出 品妤">✕</button></li>
+      <li class="player"><img class="avatar" src="../assets/avatars/a03.svg" alt=""><span class="name">陳柏翰</span><button class="kick" type="button" aria-label="移出 陳柏翰">✕</button></li>
+      <li class="player"><img class="avatar" src="../assets/avatars/a04.svg" alt=""><span class="name">小葵</span><button class="kick" type="button" aria-label="移出 小葵">✕</button></li>
+      <li class="player"><img class="avatar" src="../assets/avatars/a05.svg" alt=""><span class="name">林宜蓁</span><button class="kick" type="button" aria-label="移出 林宜蓁">✕</button></li>
+      <li class="player"><img class="avatar" src="../assets/avatars/a06.svg" alt=""><span class="name">張冠宇</span><button class="kick" type="button" aria-label="移出 張冠宇">✕</button></li>
+      <li class="player"><img class="avatar" src="../assets/avatars/a07.svg" alt=""><span class="name">大頭</span><button class="kick" type="button" aria-label="移出 大頭">✕</button></li>
+      <li class="player"><img class="avatar" src="../assets/avatars/a08.svg" alt=""><span class="name">怡君</span><button class="kick" type="button" aria-label="移出 怡君">✕</button></li>
+    </ul>
+  </section>
+
+  <!-- 下方：銀行；右下角 ‹ ›（大廳沒有上一步，只顯示 ›） -->
+  <div class="actions">
+    <button class="btn-bank" type="button">🏦 銀行</button>
+    <nav class="host-nav" aria-label="主持人控制">
+      <p class="nav-hint">先按銀行發錢</p>
+      <button class="nav-btn nav-next" type="button" disabled>
+        開始遊戲
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </nav>
+  </div>
+</main>
+<script>
+  // 依視窗等比縮放 1280×720 舞台
+  const stage = document.getElementById('stage');
+  const fit = () => {
+    const scale = Math.min(innerWidth / 1280, innerHeight / 720);
+    stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  };
+  addEventListener('resize', fit);
+  fit();
+</script>
+</body>
+</html>

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>出價（主畫面）｜第 0 階段設計稿</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    overflow: hidden;
+    background: var(--color-bg-dot);
+    font-family: var(--font-body);
+    color: var(--color-text);
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  /* 1280×720 舞台：依視窗等比縮放、置中（投影用）。上方 40px 是燈串。 */
+  .stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1280px;
+    height: 720px;
+    transform: translate(-50%, -50%);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 372px 1fr;
+    grid-template-rows: auto auto 1fr auto;
+    gap: var(--space-5) var(--space-6);
+    padding: calc(40px + var(--space-4)) var(--space-7) var(--space-7);
+    background-color: var(--color-bg);
+    background-image: radial-gradient(var(--color-bg-dot) 3px, transparent 3.5px);
+    background-size: 36px 36px;
+    background-position: 18px 30px;
+  }
+
+  /* 燈串 */
+  .garland { position: absolute; left: 0; top: 0; width: 1280px; height: 40px; }
+  .garland .wire { fill: none; stroke: var(--color-outline); stroke-width: var(--stroke-md); }
+  /* 燈泡的描邊從 <use> 繼承進去；文件裡的 CSS 選不到 <use> 複製出來的元素 */
+  .garland use { stroke: var(--color-outline); stroke-width: var(--stroke-sm); }
+  .b1 { fill: var(--color-berry); }
+  .b2 { fill: var(--color-accent); }
+  .b3 { fill: var(--color-holly); }
+  .b4 { fill: var(--color-team-a); }
+  .b5 { fill: var(--color-primary); }
+
+  .card {
+    background: var(--color-card);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* ── 左側：玩家名單（兩欄） ── */
+  .roster {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    padding: var(--space-3);
+  }
+  .roster ul {
+    height: 100%;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(8, 1fr);
+    gap: var(--space-2);
+  }
+  .member {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0 var(--space-2);
+    background: var(--color-card-tint);
+    border-radius: var(--radius-sm);
+  }
+  .member .avatar { flex: none; display: block; width: 46px; height: 46px; }
+  .who {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+  }
+  /* 10 字的暱稱會折成兩行，下面還放得下狀態標籤 */
+  .member .name {
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+  .tag {
+    padding: 0 var(--space-2);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.5;
+    white-space: nowrap;
+    border: var(--stroke-sm) solid var(--color-outline);
+    border-radius: var(--radius-pill);
+  }
+  .tag-won { background: var(--color-success-soft); }
+  .tag-offline {
+    color: var(--color-text-muted);
+    background: var(--color-card);
+    border-color: var(--color-disabled-text);
+  }
+  .member.is-offline { background: var(--color-disabled); }
+  .member.is-offline .avatar { filter: grayscale(1); opacity: 0.55; }
+  .member.is-offline .name { color: var(--color-text-muted); }
+
+  /* ── 上方：件數 ── */
+  .progress {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: start;
+    margin: 0;
+    padding: var(--space-1) var(--space-5);
+    font-size: 24px;
+    font-weight: 900;
+    background: var(--color-card);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ── 中間：禮物和匿名爆料 ── */
+  .gift-row {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+  }
+  .gift { position: relative; flex: none; width: 164px; }
+  .gift img { display: block; width: 100%; }
+  /* 號碼疊在禮物盒的白色圓牌上：寬 50%、高 68% */
+  .gift-no {
+    position: absolute;
+    left: 50%;
+    top: 68%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .gift-info { min-width: 0; flex: 1; }
+  .gift-title {
+    margin: 0 0 var(--space-6);
+    font-size: 46px;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+  .gift-title .num { font-family: var(--font-display); font-weight: 700; }
+  /* 爆料最多 24 字：24px × 24 = 576px，泡泡內寬約 594px，一行放得下 */
+  .blurb {
+    position: relative;
+    margin: 0;
+    padding: var(--space-4) var(--space-4) var(--space-3);
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-wrap: balance;
+    background: var(--color-card);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+  /* 泡泡尾巴指向禮物盒 */
+  .blurb::before {
+    content: "";
+    position: absolute;
+    left: -10px;
+    top: 50%;
+    width: 15px;
+    height: 15px;
+    background: var(--color-card);
+    border-left: var(--stroke-md) solid var(--color-outline);
+    border-bottom: var(--stroke-md) solid var(--color-outline);
+    transform: translateY(-50%) rotate(45deg);
+  }
+  .blurb-label {
+    position: absolute;
+    left: var(--space-4);
+    top: -15px;
+    padding: 0 var(--space-3);
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.5;
+    background: var(--color-primary-soft);
+    border: var(--stroke-sm) solid var(--color-outline);
+    border-radius: var(--radius-pill);
+  }
+
+  /* ── 價格、出價次數、倒數圈、狀態 ── */
+  .bid {
+    grid-column: 2;
+    grid-row: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--space-7) 0 var(--space-8);
+    border-width: var(--stroke-lg);
+    box-shadow: var(--shadow-lg);
+  }
+  .price {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 150px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.01em;
+  }
+  .price .unit { font-size: 72px; font-weight: 900; }
+  .bid-meta {
+    margin-top: var(--space-4);
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .bid-count {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 900;
+  }
+  .bid-count .num { font-family: var(--font-display); font-weight: 700; }
+  .status {
+    margin: 0;
+    padding: var(--space-1) var(--space-4);
+    font-size: 28px;
+    font-weight: 900;
+    background: var(--color-success);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-sm);
+  }
+  .timer { position: relative; flex: none; width: 200px; height: 200px; }
+  .timer svg { display: block; width: 100%; height: 100%; }
+  .timer .face { fill: var(--color-card); stroke: var(--color-outline); stroke-width: var(--stroke-lg); }
+  .timer .track { fill: none; stroke: var(--color-disabled); stroke-width: 20; }
+  .timer .left {
+    fill: none;
+    stroke: var(--color-success);
+    stroke-width: 20;
+    stroke-linecap: round;
+  }
+  .timer .sec {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: 92px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /* ── 下方：提早成交和右下角 ‹ › ── */
+  .actions {
+    grid-column: 2;
+    grid-row: 4;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .btn-close-now {
+    height: 64px;
+    padding: 0 var(--space-5);
+    font-size: 22px;
+    font-weight: 900;
+    background: var(--color-card);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+  }
+  .host-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+  .nav-btn {
+    height: 84px;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-weight: 900;
+    background: var(--color-card);
+    border: var(--stroke-lg) solid var(--color-outline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+  .nav-btn svg { flex: none; width: 30px; height: 30px; }
+  .nav-back { padding: 0 var(--space-5) 0 var(--space-3); text-align: left; }
+  .nav-back .lines { display: flex; flex-direction: column; }
+  .nav-back .step { font-size: 16px; font-weight: 800; color: var(--color-text-muted); }
+  .nav-back .where { font-size: 22px; }
+  .nav-next {
+    padding: 0 var(--space-4) 0 var(--space-6);
+    font-size: 30px;
+    background: var(--color-primary);
+  }
+  .nav-btn:disabled {
+    color: var(--color-disabled-text);
+    background: var(--color-disabled);
+    border-color: var(--color-disabled-text);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+</style>
+</head>
+<body>
+<main class="stage" id="stage">
+  <svg class="garland" viewBox="0 0 1280 40" aria-hidden="true">
+    <defs>
+      <g id="bulb"><rect x="-4" y="-1" width="8" height="6" rx="1.5" style="fill: var(--color-outline)"/><ellipse cx="0" cy="13" rx="6.5" ry="9"/></g>
+    </defs>
+    <path class="wire" d="M0 4 Q80 24 160 4 Q240 24 320 4 Q400 24 480 4 Q560 24 640 4 Q720 24 800 4 Q880 24 960 4 Q1040 24 1120 4 Q1200 24 1280 4"/>
+    <use href="#bulb" class="b1" transform="translate(40 11.5) rotate(10)"/>
+    <use href="#bulb" class="b2" transform="translate(80 14) rotate(-4)"/>
+    <use href="#bulb" class="b3" transform="translate(120 11.5) rotate(-10)"/>
+    <use href="#bulb" class="b4" transform="translate(200 11.5) rotate(10)"/>
+    <use href="#bulb" class="b5" transform="translate(240 14) rotate(-4)"/>
+    <use href="#bulb" class="b1" transform="translate(280 11.5) rotate(-10)"/>
+    <use href="#bulb" class="b2" transform="translate(360 11.5) rotate(10)"/>
+    <use href="#bulb" class="b3" transform="translate(400 14) rotate(-4)"/>
+    <use href="#bulb" class="b4" transform="translate(440 11.5) rotate(-10)"/>
+    <use href="#bulb" class="b5" transform="translate(520 11.5) rotate(10)"/>
+    <use href="#bulb" class="b1" transform="translate(560 14) rotate(-4)"/>
+    <use href="#bulb" class="b2" transform="translate(600 11.5) rotate(-10)"/>
+    <use href="#bulb" class="b3" transform="translate(680 11.5) rotate(10)"/>
+    <use href="#bulb" class="b4" transform="translate(720 14) rotate(-4)"/>
+    <use href="#bulb" class="b5" transform="translate(760 11.5) rotate(-10)"/>
+    <use href="#bulb" class="b1" transform="translate(840 11.5) rotate(10)"/>
+    <use href="#bulb" class="b2" transform="translate(880 14) rotate(-4)"/>
+    <use href="#bulb" class="b3" transform="translate(920 11.5) rotate(-10)"/>
+    <use href="#bulb" class="b4" transform="translate(1000 11.5) rotate(10)"/>
+    <use href="#bulb" class="b5" transform="translate(1040 14) rotate(-4)"/>
+    <use href="#bulb" class="b1" transform="translate(1080 11.5) rotate(-10)"/>
+    <use href="#bulb" class="b2" transform="translate(1160 11.5) rotate(10)"/>
+    <use href="#bulb" class="b3" transform="translate(1200 14) rotate(-4)"/>
+    <use href="#bulb" class="b4" transform="translate(1240 11.5) rotate(-10)"/>
+  </svg>
+
+  <!-- 左側：玩家名單 -->
+  <section class="roster card" aria-label="玩家名單">
+    <ul>
+      <li class="member"><img class="avatar" src="../assets/avatars/a01.svg" alt=""><div class="who"><span class="name">阿明</span></div></li>
+      <li class="member"><img class="avatar" src="../assets/avatars/a02.svg" alt=""><div class="who"><span class="name">小美</span></div></li>
+      <li class="member"><img class="avatar" src="../assets/avatars/a03.svg" alt=""><div class="who"><span class="name">聖誕老公公的頭號粉絲</span><span class="tag tag-won">11 號禮物</span></div></li>
+      <li class="member"><img class="avatar" src="../assets/avatars/a04.svg" alt=""><div class="who"><span class="name">阿傑</span><span class="tag tag-won">3 號禮物</span></div></li>
+      <li class="member is-offline"><img class="avatar" src="../assets/avatars/a05.svg" alt=""><div class="who"><span class="name">小魚</span><span class="tag tag-offline">離線</span></div></li>
+      <li class="member"><img class="avatar" src="../assets/avatars/a06.svg" alt=""><div class="who"><span class="name">佳蓉</span></div></li>
+      <li class="member"><img class="avatar" src="../assets/avatars/a07.svg" alt=""><div class="who"><span class="name">志豪</span></div></li>
+      <li class="member"><img class="avatar" src="../assets/avatars/a08.svg" alt=""><div class="who"><span class="name">曉晴</span></div></li>
+      <li class="member"><img class="avatar" src="../assets/avatars/a01.svg" alt=""><div class="who"><span class="name">阿寶</span></div></li>
+      <li class="member"><img class="avatar" src="../assets/avatars/a02.svg" alt=""><div class="who"><span class="name">品妤</span></div></li>
+      <li class="member"><img class="avatar" src="../assets/avatars/a03.svg" alt=""><div class="who"><span class="name">陳柏翰</span></div></li>
+      <li class="member"><img class="avatar" src="../assets/avatars/a04.svg" alt=""><div class="who"><span class="name">小葵</span></div></li>
+      <li class="member"><img class="avatar" src="../assets/avatars/a05.svg" alt=""><div class="who"><span class="name">林宜蓁</span></div></li>
+      <li class="member"><img class="avatar" src="../assets/avatars/a06.svg" alt=""><div class="who"><span class="name">張冠宇</span></div></li>
+      <li class="member"><img class="avatar" src="../assets/avatars/a07.svg" alt=""><div class="who"><span class="name">大頭</span></div></li>
+      <li class="member"><img class="avatar" src="../assets/avatars/a08.svg" alt=""><div class="who"><span class="name">怡君</span></div></li>
+    </ul>
+  </section>
+
+  <!-- 上方：件數 -->
+  <p class="progress">第 3 件／共 16 件</p>
+
+  <!-- 中間：禮物和匿名爆料 -->
+  <section class="gift-row" aria-label="這件禮物">
+    <div class="gift"><img src="../assets/gift-box.svg" alt=""><span class="gift-no">7</span></div>
+    <div class="gift-info">
+      <h1 class="gift-title"><span class="num">7</span> 號禮物</h1>
+      <p class="blurb"><span class="blurb-label">匿名爆料</span>適合怕冷又愛賴床、冬天早上總是爬不出被窩的那種人</p>
+    </div>
+  </section>
+
+  <!-- 價格、出價次數、倒數圈、狀態 -->
+  <section class="bid card" aria-label="出價">
+    <div>
+      <p class="price">1,300<span class="unit"> 元</span></p>
+      <div class="bid-meta">
+        <p class="bid-count"><span class="num">6</span> 次出價</p>
+        <p class="status">還可以加價！</p>
+      </div>
+    </div>
+    <div class="timer" role="timer" aria-label="倒數 12 秒">
+      <!-- 15 秒倒數停在 12：剩 12/15 = 80%，圓周 2π×80 ≈ 502.65 -->
+      <svg viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="face" cx="100" cy="100" r="96"/>
+        <circle class="track" cx="100" cy="100" r="80"/>
+        <circle class="left" cx="100" cy="100" r="80" stroke-dasharray="402.12 502.65" transform="rotate(-90 100 100)"/>
+      </svg>
+      <span class="sec">12</span>
+    </div>
+  </section>
+
+  <!-- 下方：提早成交；右下角 ‹ ›（出價進行中，› 不能按） -->
+  <div class="actions">
+    <button class="btn-close-now" type="button">提早成交（目前最高價）</button>
+    <nav class="host-nav" aria-label="主持人控制">
+      <button class="nav-btn nav-back" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4 L7 12 L15 20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="lines"><span class="step">上一步</span><span class="where">回到第 3 件介紹</span></span>
+      </button>
+      <button class="nav-btn nav-next" type="button" disabled>
+        下一件
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </nav>
+  </div>
+</main>
+<script>
+  // 依視窗等比縮放 1280×720 舞台
+  const stage = document.getElementById('stage');
+  const fit = () => {
+    const scale = Math.min(innerWidth / 1280, innerHeight / 720);
+    stage.style.transform = `translate(-50%, -50%) scale(${scale})`;
+  };
+  addEventListener('resize', fit);
+  fit();
+</script>
+</body>
+</html>

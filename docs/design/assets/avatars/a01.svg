@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- a01 馴鹿：分岔鹿角、紅鼻子、鈴鐺項圈 -->
+  <defs>
+    <clipPath id="a01-clip"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="#9FE3CF"/>
+  <g clip-path="url(#a01-clip)" stroke="#2D2445" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 身體與項圈 -->
+    <path d="M26 122 C28 103 42 95 60 95 C78 95 92 103 94 122 Z" fill="#C38A5A"/>
+    <path d="M36 103 Q60 116 84 103" fill="none" stroke-width="10"/>
+    <path d="M36 103 Q60 116 84 103" fill="none" stroke="#FF5B52" stroke-width="5"/>
+    <circle cx="60" cy="113" r="6" fill="#FFC93C"/>
+    <!-- 鹿角（深色粗線打底，再疊奶油色） -->
+    <g fill="none">
+      <path d="M50 44 Q41 30 33 11 M42 31 Q31 31 21 22 M37 20 Q44 16 46 7" stroke-width="12"/>
+      <path d="M70 44 Q79 30 87 11 M78 31 Q89 31 99 22 M83 20 Q76 16 74 7" stroke-width="12"/>
+      <path d="M50 44 Q41 30 33 11 M42 31 Q31 31 21 22 M37 20 Q44 16 46 7" stroke="#F7E2B6" stroke-width="5"/>
+      <path d="M70 44 Q79 30 87 11 M78 31 Q89 31 99 22 M83 20 Q76 16 74 7" stroke="#F7E2B6" stroke-width="5"/>
+    </g>
+    <!-- 耳朵 -->
+    <ellipse cx="29" cy="56" rx="13" ry="7.5" transform="rotate(-24 29 56)" fill="#C38A5A"/>
+    <ellipse cx="91" cy="56" rx="13" ry="7.5" transform="rotate(24 91 56)" fill="#C38A5A"/>
+    <!-- 頭 -->
+    <ellipse cx="60" cy="69" rx="29" ry="30" fill="#C38A5A"/>
+    <ellipse cx="60" cy="85" rx="18" ry="12" fill="#EDCBA0" stroke-width="3"/>
+    <!-- 臉 -->
+    <g stroke="none">
+      <ellipse cx="48" cy="64" rx="3.8" ry="4.8" fill="#2D2445"/>
+      <ellipse cx="72" cy="64" rx="3.8" ry="4.8" fill="#2D2445"/>
+      <ellipse cx="39" cy="75" rx="5" ry="3.2" fill="#FF8FA8"/>
+      <ellipse cx="81" cy="75" rx="5" ry="3.2" fill="#FF8FA8"/>
+    </g>
+    <circle cx="60" cy="78" r="8" fill="#FF5B52" stroke-width="3.5"/>
+    <circle cx="57" cy="75.5" r="2.2" fill="#FFFFFF" stroke="none"/>
+    <path d="M54 89 Q60 94 66 89" fill="none" stroke-width="3"/>
+  </g>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#2D2445" stroke-width="4"/>
+</svg>

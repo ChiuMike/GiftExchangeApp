@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>出價（手機）｜第 0 階段設計稿</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    /* 彈幕輸入列的高度：內容底部要留這麼多空間，才不會被它蓋住 */
+    --danmaku-bar: 72px;
+    min-height: 100vh;
+    font-family: var(--font-body);
+    color: var(--color-text);
+    background-color: var(--color-bg);
+    background-image: radial-gradient(var(--color-bg-dot) 3px, transparent 3.5px);
+    background-size: 30px 30px;
+    background-position: 15px 40px;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  /* 手機以 390 寬為基準；比較寬的螢幕置中 */
+  .app {
+    max-width: 430px;
+    min-height: 100vh;
+    min-height: 100dvh; /* 手機瀏覽器的網址列收合時，高度跟著變 */
+    margin: 0 auto;
+    padding: 0 var(--space-4) calc(var(--danmaku-bar) + var(--space-4));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  /* 出價操作靠下，拇指比較好按；螢幕矮的時候這段空白會自動縮掉 */
+  .controls {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  /* 燈串（滿版） */
+  .garland {
+    display: block;
+    width: calc(100% + 2 * var(--space-4));
+    height: 30px;
+    margin: 0 calc(var(--space-4) * -1) calc(var(--space-1) * -1);
+  }
+  .garland .wire { fill: none; stroke: var(--color-outline); stroke-width: var(--stroke-md); }
+  /* 燈泡的描邊從 <use> 繼承進去；文件裡的 CSS 選不到 <use> 複製出來的元素 */
+  .garland use { stroke: var(--color-outline); stroke-width: var(--stroke-md); }
+  .b1 { fill: var(--color-berry); }
+  .b2 { fill: var(--color-accent); }
+  .b3 { fill: var(--color-holly); }
+  .b4 { fill: var(--color-team-a); }
+  .b5 { fill: var(--color-primary); }
+
+  .card {
+    background: var(--color-card);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* ── 上方：標題和錢包 ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  .app-title {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 900;
+  }
+  .wallet {
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    white-space: nowrap;
+    background: var(--color-accent);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ── 禮物和匿名爆料 ── */
+  .gift-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  }
+  .gift { position: relative; flex: none; width: 104px; }
+  .gift img { display: block; width: 100%; }
+  /* 號碼疊在禮物盒的白色圓牌上：寬 50%、高 68% */
+  .gift-no {
+    position: absolute;
+    left: 50%;
+    top: 68%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .gift-info { min-width: 0; flex: 1; }
+  .gift-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+  .gift-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1.2;
+  }
+  .gift-title .num { font-family: var(--font-display); font-weight: 700; }
+  .blurb-label {
+    padding: 0 var(--space-2);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.6;
+    background: var(--color-primary-soft);
+    border: var(--stroke-sm) solid var(--color-outline);
+    border-radius: var(--radius-pill);
+  }
+  .blurb {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+
+  /* ── 目前價格和倒數 ── */
+  .price-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+  }
+  .price-label {
+    margin: 0 0 var(--space-1);
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--color-text-muted);
+  }
+  .price {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .price .unit { font-size: 28px; font-weight: 900; }
+  .timer { position: relative; flex: none; width: 108px; height: 108px; }
+  .timer svg { display: block; width: 100%; height: 100%; }
+  .timer .face { fill: var(--color-card); stroke: var(--color-outline); stroke-width: var(--stroke-md); }
+  .timer .track { fill: none; stroke: var(--color-disabled); stroke-width: 10; }
+  .timer .left {
+    fill: none;
+    stroke: var(--color-success);
+    stroke-width: 10;
+    stroke-linecap: round;
+  }
+  .timer .sec {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /* ── 你被超過了！ ── */
+  .alert {
+    margin: 0 0 var(--space-1);
+    padding: var(--space-2) var(--space-4);
+    font-size: 24px;
+    font-weight: 900;
+    text-align: center;
+    background: var(--color-warning);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    transform: rotate(-1.5deg);
+  }
+
+  /* ── 出價按鈕：+50、+100、+500 同一排，全押佔一整行 ── */
+  .bids {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+  }
+  .bid-btn, .allin {
+    font-family: var(--font-display);
+    font-weight: 700;
+    border: var(--stroke-lg) solid var(--color-outline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+  }
+  .bid-btn {
+    height: 80px;
+    font-size: 30px;
+    background: var(--color-primary);
+  }
+  .allin {
+    height: 68px;
+    font-size: 26px;
+    background: var(--color-accent);
+  }
+  .bid-btn:disabled, .allin:disabled {
+    color: var(--color-disabled-text);
+    background: var(--color-disabled);
+    border-color: var(--color-disabled-text);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .remaining {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    text-align: center;
+  }
+  .remaining .num { font-family: var(--font-display); font-weight: 700; }
+
+  /* ── 底部：彈幕輸入列 ── */
+  .danmaku {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: var(--space-2) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+    background: var(--color-card);
+    border-top: var(--stroke-md) solid var(--color-outline);
+  }
+  .danmaku form {
+    max-width: 398px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .danmaku-emoji {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    background: var(--color-accent-soft);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-pill);
+  }
+  .danmaku-emoji svg { width: 26px; height: 26px; }
+  .danmaku input {
+    min-width: 0;
+    flex: 1;
+    height: 46px;
+    padding: 0 var(--space-4);
+    font-size: 17px;
+    font-weight: 700;
+    background: var(--color-card-tint);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-pill);
+  }
+  .danmaku input::placeholder { color: var(--color-text-muted); }
+  .danmaku-send {
+    flex: none;
+    height: 46px;
+    padding: 0 var(--space-5);
+    font-size: 17px;
+    font-weight: 900;
+    background: var(--color-primary);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-sm);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <svg class="garland" viewBox="0 0 1280 40" preserveAspectRatio="xMinYMin slice" aria-hidden="true">
+    <defs>
+      <g id="bulb"><rect x="-4" y="-1" width="8" height="6" rx="1.5" style="fill: var(--color-outline)"/><ellipse cx="0" cy="13" rx="6.5" ry="9"/></g>
+    </defs>
+    <path class="wire" d="M0 4 Q80 24 160 4 Q240 24 320 4 Q400 24 480 4 Q560 24 640 4"/>
+    <use href="#bulb" class="b1" transform="translate(40 11.5) rotate(10)"/>
+    <use href="#bulb" class="b2" transform="translate(80 14) rotate(-4)"/>
+    <use href="#bulb" class="b3" transform="translate(120 11.5) rotate(-10)"/>
+    <use href="#bulb" class="b4" transform="translate(200 11.5) rotate(10)"/>
+    <use href="#bulb" class="b5" transform="translate(240 14) rotate(-4)"/>
+    <use href="#bulb" class="b1" transform="translate(280 11.5) rotate(-10)"/>
+    <use href="#bulb" class="b2" transform="translate(360 11.5) rotate(10)"/>
+    <use href="#bulb" class="b3" transform="translate(400 14) rotate(-4)"/>
+    <use href="#bulb" class="b4" transform="translate(440 11.5) rotate(-10)"/>
+    <use href="#bulb" class="b5" transform="translate(520 11.5) rotate(10)"/>
+    <use href="#bulb" class="b1" transform="translate(560 14) rotate(-4)"/>
+    <use href="#bulb" class="b2" transform="translate(600 11.5) rotate(-10)"/>
+  </svg>
+
+  <!-- 上方：標題和錢包 -->
+  <header class="topbar">
+    <h1 class="app-title">交換禮物拍賣會</h1>
+    <p class="wallet">💰 1,600</p>
+  </header>
+
+  <!-- 禮物和匿名爆料 -->
+  <section class="gift-card card" aria-label="這件禮物">
+    <div class="gift"><img src="../assets/gift-box.svg" alt=""><span class="gift-no">7</span></div>
+    <div class="gift-info">
+      <div class="gift-head">
+        <h2 class="gift-title"><span class="num">7</span> 號禮物</h2>
+        <span class="blurb-label">匿名爆料</span>
+      </div>
+      <p class="blurb">適合怕冷又愛賴床、冬天早上總是爬不出被窩的那種人</p>
+    </div>
+  </section>
+
+  <!-- 目前價格和倒數 -->
+  <section class="price-card card" aria-label="出價">
+    <div>
+      <p class="price-label">目前價格</p>
+      <p class="price">1,300<span class="unit"> 元</span></p>
+    </div>
+    <div class="timer" role="timer" aria-label="倒數 12 秒">
+      <!-- 15 秒倒數停在 12：剩 80%，圓周 2π×38 ≈ 238.76 -->
+      <svg viewBox="0 0 96 96" aria-hidden="true">
+        <circle class="face" cx="48" cy="48" r="45"/>
+        <circle class="track" cx="48" cy="48" r="38"/>
+        <circle class="left" cx="48" cy="48" r="38" stroke-dasharray="191.01 238.76" transform="rotate(-90 48 48)"/>
+      </svg>
+      <span class="sec">12</span>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="我的出價">
+    <!-- 被超過的提示 -->
+    <p class="alert" role="status">你被超過了！</p>
+
+    <!-- 出價：+500 會超過 1,600，錢不夠所以變灰 -->
+    <div class="bids">
+      <button class="bid-btn" type="button">+50</button>
+      <button class="bid-btn" type="button">+100</button>
+      <button class="bid-btn" type="button" disabled>+500</button>
+    </div>
+    <button class="allin" type="button">全押 1,600</button>
+    <p class="remaining">你還有 <span class="num">1,600</span> 元</p>
+  </section>
+</div>
+
+<!-- 底部：彈幕輸入列 -->
+<footer class="danmaku">
+  <form onsubmit="return false">
+    <button class="danmaku-emoji" type="button" aria-label="表情">
+      <svg viewBox="0 0 26 26" aria-hidden="true"><g stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="13" cy="13" r="10.5" style="fill: var(--color-accent)"/><path d="M8.5 15.5 Q13 20 17.5 15.5" fill="none"/></g><circle cx="9.5" cy="10.5" r="1.7" fill="currentColor"/><circle cx="16.5" cy="10.5" r="1.7" fill="currentColor"/></svg>
+    </button>
+    <input type="text" maxlength="12" placeholder="發個彈幕…" aria-label="彈幕">
+    <button class="danmaku-send" type="submit">送出</button>
+  </form>
+</footer>
+</body>
+</html>

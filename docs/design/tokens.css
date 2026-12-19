@@ -1,0 +1,100 @@
+/*
+ * 交換禮物拍賣會：設計變數（design tokens）
+ *
+ * 風格：明亮粉彩、粗描邊、卡片陰影、聖誕主題。
+ * 這個檔案是顏色、描邊寬度、圓角、陰影、字體堆疊和間距的唯一來源，
+ * 畫面一律用這裡的變數，不要另外寫死數值。
+ * Task 3 會把整個檔案原樣複製到 src/styles/tokens.css。
+ *
+ * 字體來自 Google Fonts，依 unicode-range 切片，只下載畫面上用到的字：
+ * - Huninn（jf 粉圓）：繁體中文圓體，內文和標題都用它。只有一個字重，
+ *   粗體由瀏覽器合成。選它是因為檔案輕：出價手機畫面約 460 KB；
+ *   有真正 400–900 字重的 Chiron GoRound TC 要約 1.5 MB。
+ * - Fredoka：圓潤的英數字，用在價格、倒數、房間代碼這類大數字。
+ */
+@import url("https://fonts.googleapis.com/css2?family=Huninn&family=Fredoka:wght@500..700&display=swap");
+
+:root {
+  /* ── 色票 ─────────────────────────────── */
+
+  /* 底色：暖奶油色，上面點綴淡淡的雪花圓點 */
+  --color-bg: #FFF5EA;
+  --color-bg-dot: #FFE6CC;
+
+  /* 卡片 */
+  --color-card: #FFFFFF;
+  --color-card-tint: #FFF8F0; /* 卡片裡的次要區塊 */
+
+  /* 主色：莓果粉，用在出價和 › 這類主要按鈕 */
+  --color-primary: #FF6F9C;
+  --color-primary-soft: #FFD8E5;
+
+  /* 強調色：金幣黃，用在錢、銀行和星星 */
+  --color-accent: #FFC93C;
+  --color-accent-soft: #FFF0C4;
+
+  /* 隊伍 */
+  --color-team-a: #4D9DFF; /* A 隊藍 */
+  --color-team-a-soft: #D7E9FF;
+  --color-team-b: #FF5B52; /* B 隊紅 */
+  --color-team-b-soft: #FFDAD6;
+
+  /* 狀態 */
+  --color-success: #34C38F;
+  --color-success-soft: #D3F5E7;
+  --color-warning: #FF8A2A;
+  --color-warning-soft: #FFE4CA;
+
+  /* 文字：深色是主要文字，淺色是說明和標籤；深色底上用 on-dark */
+  --color-text: #2D2445;
+  --color-text-muted: #6E6585;
+  --color-text-on-dark: #FFFFFF;
+
+  /* 描邊：所有粗描邊和實心陰影都用這個顏色 */
+  --color-outline: #2D2445;
+
+  /* 停用、離線 */
+  --color-disabled: #E9E5EF;
+  --color-disabled-text: #8E879E;
+
+  /* 聖誕裝飾（燈串、冬青、漿果） */
+  --color-holly: #3FBF7F;
+  --color-berry: #FF5B52;
+
+  /* ── 描邊寬度 ─────────────────────────── */
+  --stroke-sm: 2px; /* 小標籤、小按鈕 */
+  --stroke-md: 3px; /* 卡片、一般按鈕 */
+  --stroke-lg: 4px; /* 主要按鈕、重點卡片 */
+
+  /* ── 圓角 ─────────────────────────────── */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  /* ── 陰影 ─────────────────────────────── */
+  /* 往下位移的實心陰影，和粗描邊同色，看起來像貼紙。按下時陰影縮短、元素往下移。 */
+  --shadow-sm: 0 3px 0 var(--color-outline);
+  --shadow-md: 0 5px 0 var(--color-outline);
+  --shadow-lg: 0 8px 0 var(--color-outline);
+  /* 浮在畫面上的彈窗、提示 */
+  --shadow-float: 0 12px 28px rgb(45 36 69 / 0.22);
+  /* 大字（例如房間代碼）後面錯開一點的粉色字影 */
+  --shadow-text: 4px 4px 0 var(--color-primary-soft);
+
+  /* ── 字體堆疊 ─────────────────────────── */
+  --font-body: "Huninn", "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+  /* 大數字：英數字用 Fredoka，中文落回內文字體 */
+  --font-display: "Fredoka", var(--font-body);
+
+  /* ── 間距 ─────────────────────────────── */
+  /* 4 的倍數：padding、margin、gap 都從這裡挑 */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 48px;
+}
