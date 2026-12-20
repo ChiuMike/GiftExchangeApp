@@ -20,8 +20,10 @@ function historyToArray(h: unknown): Progress[] {
     .map(([, v]) => v);
 }
 
+// `writer` in full is persistDiff's write fence, not game state.
 export function hydrateState(full: unknown, history: unknown): GameState {
-  const f = full as Partial<GameState> & Pick<GameState, 'code' | 'nextOrder' | 'progress'>;
+  const { writer: _fence, ...f } = full as Partial<GameState> &
+    Pick<GameState, 'code' | 'nextOrder' | 'progress'> & { writer?: unknown };
   return {
     ...f,
     players: f.players ?? {},

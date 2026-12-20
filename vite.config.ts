@@ -8,6 +8,7 @@ export default defineConfig({
   build: { target: ['es2020', 'safari14', 'chrome87', 'edge88', 'firefox78'] },
   test: {
     environment: 'node',
-    exclude: [...configDefaults.exclude, 'e2e/**'],
+    // .superpowers/ holds review workspace files (git-ignored), not tests to run
+    exclude: [...configDefaults.exclude, 'e2e/**', '.superpowers/**'],
   },
 })

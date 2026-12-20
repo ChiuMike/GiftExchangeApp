@@ -3,6 +3,7 @@ import { get, push, ref } from 'firebase/database';
 import { createInitialState } from '../game/reducer';
 import { generateRoomCode } from '../game/roomCode';
 import type { GameState, Intent } from '../game/types';
+import { claimHostLease } from './hostLease';
 import { sendIntent } from './intents';
 import { P } from './paths';
 import { createRoom, persistDiff } from './room';
@@ -24,10 +25,14 @@ const val = async (db: Db, path: string) => (await get(ref(db, path))).val();
 const intentsEmpty = async (db: Db, code: string) => !(await get(ref(db, P.intents(code)))).exists();
 const hasPlayer = async (db: Db, code: string, id: string) => (await val(db, `${P.pub(code)}/players/${id}`)) !== null;
 
+// The referee's lease session: setup claims it, as HostApp does before starting a referee.
+const SESSION = 'test-host-session';
+
 async function setup() {
   const { db } = await testFirebase();
   const code = generateRoomCode();
   await createRoom(db, () => code);
+  await claimHostLease(db, code, SESSION);
   return { db, code, initial: createInitialState(code) };
 }
 
@@ -36,7 +41,7 @@ describe('referee (emulator)', () => {
     const { db, code, initial } = await setup();
     await sendIntent(db, code, joinIntent('p1', '阿明', 'a01', 'p1-try'));
     await sendIntent(db, code, joinIntent('p2', '小美', 'a01', 'p2-try'));
-    const r = startReferee(db, code, initial, () => {});
+    const r = startReferee(db, code, SESSION, initial, () => {});
     try {
       await waitFor(() => intentsEmpty(db, code));
       expect(Object.keys(await val(db, `${P.pub(code)}/players`))).toEqual(['p1']);
@@ -52,7 +57,7 @@ describe('referee (emulator)', () => {
   it('processed intents are deleted', async () => {
     const { db, code, initial } = await setup();
     const states: GameState[] = [];
-    const r = startReferee(db, code, initial, (s) => states.push(s));
+    const r = startReferee(db, code, SESSION, initial, (s) => states.push(s));
     try {
       await sendIntent(db, code, joinIntent('p1', '阿明', 'a01', 't'));
       await waitFor(() => states.length === 1);
@@ -67,7 +72,7 @@ describe('referee (emulator)', () => {
     const { db, code, initial } = await setup();
     const before = await val(db, P.full(code));
     await push(ref(db, P.intents(code)), { type: 'bogus' });
-    const r = startReferee(db, code, initial, () => {});
+    const r = startReferee(db, code, SESSION, initial, () => {});
     try {
       await waitFor(() => intentsEmpty(db, code));
       expect(await val(db, P.full(code))).toEqual(before);
@@ -79,7 +84,7 @@ describe('referee (emulator)', () => {
   it('an empty nickname gets a nickname-empty joinError', async () => {
     const { db, code, initial } = await setup();
     await sendIntent(db, code, joinIntent('p1', '', 'a01', 'e-try'));
-    const r = startReferee(db, code, initial, () => {});
+    const r = startReferee(db, code, SESSION, initial, () => {});
     try {
       await waitFor(() => intentsEmpty(db, code));
       expect(await val(db, P.priv(code, 'p1'))).toEqual({
@@ -93,7 +98,7 @@ describe('referee (emulator)', () => {
 
   it('host next and back are persisted', async () => {
     const { db, code, initial } = await setup();
-    const r = startReferee(db, code, initial, () => {});
+    const r = startReferee(db, code, SESSION, initial, () => {});
     try {
       await sendIntent(db, code, joinIntent('p1', '阿明', 'a01', 't1'));
       await sendIntent(db, code, joinIntent('p2', '小美', 'a02', 't2'));
@@ -117,7 +122,7 @@ describe('referee (emulator)', () => {
     // playerId 'a.b' makes persistDiff write to an invalid RTDB path, so the update rejects.
     await sendIntent(db, code, joinIntent('a.b', '壞人', 'a01', 'bad-try'));
     await sendIntent(db, code, joinIntent('p2', '小美', 'a02', 'ok-try'));
-    const r = startReferee(db, code, initial, (s) => states.push(s));
+    const r = startReferee(db, code, SESSION, initial, (s) => states.push(s));
     try {
       await waitFor(() => hasPlayer(db, code, 'p2'));
       expect(err).toHaveBeenCalled();
@@ -133,7 +138,7 @@ describe('referee (emulator)', () => {
 
   it('dispatchHost rejects when its persist fails, and the queue keeps working', async () => {
     const { db, code, initial } = await setup();
-    const r = startReferee(db, code, initial, () => {});
+    const r = startReferee(db, code, SESSION, initial, () => {});
     try {
       await sendIntent(db, code, joinIntent('p1', '阿明', 'a01', 't1'));
       await sendIntent(db, code, joinIntent('p2', '小美', 'a02', 't2'));
@@ -154,7 +159,7 @@ describe('referee (emulator)', () => {
     const { db, code, initial } = await setup();
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
     let calls = 0;
-    const r = startReferee(db, code, initial, () => {
+    const r = startReferee(db, code, SESSION, initial, () => {
       if (calls++ === 0) throw new Error('boom');
     });
     try {
@@ -173,7 +178,7 @@ describe('referee (emulator)', () => {
 
   it('after stop, new intents are not processed and dispatchHost rejects', async () => {
     const { db, code, initial } = await setup();
-    const r = startReferee(db, code, initial, () => {});
+    const r = startReferee(db, code, SESSION, initial, () => {});
     r.stop();
     await sendIntent(db, code, joinIntent('p1', '阿明', 'a01', 't1'));
     await new Promise((res) => setTimeout(res, 300));

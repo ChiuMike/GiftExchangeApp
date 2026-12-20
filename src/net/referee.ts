@@ -12,9 +12,12 @@ export interface Referee {
 
 // One promise chain serialises player intents and host events. The chain never rejects; each item reports
 // its own outcome. `cur` only advances after persistDiff resolves.
+// hostSession is the lease session this window claimed (meta/hostSession). Every write carries it, and
+// the rules reject them all once another window holds the lease: the item then fails like any persist.
 export function startReferee(
   db: Database,
   code: string,
+  hostSession: string,
   initial: GameState,
   onState: (s: GameState) => void,
 ): Referee {
@@ -52,7 +55,7 @@ export function startReferee(
         return;
       }
       const next = reduce(cur, { from: 'player', intent });
-      await persistDiff(db, cur, next, [`${P.intents(code)}/${key}`]);
+      await persistDiff(db, cur, next, { writer: hostSession, deletePaths: [`${P.intents(code)}/${key}`] });
       cur = next;
       notify(next);
     }).catch((e: unknown) => {
@@ -64,7 +67,7 @@ export function startReferee(
     dispatchHost: (event) =>
       enqueue(async () => {
         const next = reduce(cur, { from: 'host', event });
-        await persistDiff(db, cur, next);
+        await persistDiff(db, cur, next, { writer: hostSession });
         cur = next;
         notify(next);
       }),

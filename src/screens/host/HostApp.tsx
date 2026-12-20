@@ -16,7 +16,7 @@ import { MissingRoom } from './MissingRoom';
 import { NoHostKey } from './NoHostKey';
 
 // After the lease is ours, wait this long before loading the room, so a window that just lost the
-// lease has stopped its referee and persisted its last change.
+// lease has stopped its referee. Any write it still sends is rejected by the rules (see persistDiff).
 const LEASE_SETTLE_MS = 1000;
 
 type Session =
@@ -54,6 +54,9 @@ export function HostApp({ code }: { code: string }) {
       console.error('host: could not start', e);
       if (live) setSession({ kind: 'failed' });
     };
+    // This window's lease session. The referee's writes carry it; the rules reject them once another
+    // window has claimed the lease, even an update this one queued while offline.
+    const sessionId = newId();
 
     // 5–6: load the room and start refereeing, unless the lease was lost meanwhile.
     const begin = async () => {
@@ -63,7 +66,7 @@ export function HostApp({ code }: { code: string }) {
         setSession({ kind: 'missing' });
         return;
       }
-      const started = startReferee(db, code, room.state, (state) => {
+      const started = startReferee(db, code, sessionId, room.state, (state) => {
         // a write already in flight when the referee stopped still reports; it isn't ours to show
         if (live && referee.current === started) setSession({ kind: 'running', state });
       });
@@ -71,8 +74,7 @@ export function HostApp({ code }: { code: string }) {
       setSession({ kind: 'running', state: room.state });
     };
 
-    // 1–2: a new session id claims the lease.
-    const sessionId = newId();
+    // 1–2: the new session id claims the lease.
     claimHostLease(db, code, sessionId).then(() => {
       if (!live) return;
       // 3: wait for the lease to read back as ours.

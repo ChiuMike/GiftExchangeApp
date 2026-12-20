@@ -16,6 +16,11 @@ describe('hydrateState', () => {
     expect(s.joinErrors).toEqual({});
     expect(s.history).toEqual([]);
   });
+  it("leaves out full's writer (persistDiff's write fence)", () => {
+    const s = hydrateState({ ...base, writer: 'host-session' }, null);
+    expect(s).not.toHaveProperty('writer');
+    expect(s).toEqual(hydrateState(base, null));
+  });
   it('converts a history object with numeric keys to an array', () => {
     const a = { phase: 'lobby' };
     const b = { phase: 'started' };

@@ -3,7 +3,10 @@
     "rooms": {
       "$code": {
         ".read": "auth != null",
-        ".write": "auth != null"
+        ".write": "auth != null",
+        "full": {
+          ".validate": "newData.child('writer').val() === root.child('rooms').child($code).child('meta').child('hostSession').val()"
+        }
       }
     }
   }

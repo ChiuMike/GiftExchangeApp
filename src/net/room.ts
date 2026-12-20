@@ -22,7 +22,7 @@ export async function createRoom(
       cur === null ? { createdAt: Date.now(), hostKey, hostSession: null } : undefined,
     );
     if (res.committed) {
-      await persistDiff(db, null, createInitialState(code));
+      await persistDiff(db, null, createInitialState(code), { writer: null }); // no lease yet
       return { code, hostKey };
     }
   }
@@ -46,17 +46,26 @@ export async function loadRoom(
   };
 }
 
+export interface PersistOptions {
+  // The host lease session making the write (meta/hostSession); null only before any lease (createRoom).
+  writer: string | null;
+  deletePaths?: string[];
+}
+
 // One multi-path update: full (no history), public, changed private records, history index diff, deletePaths.
+// The write fence: `full` always goes in, carrying `writer`, and database.rules.json rejects a `full`
+// whose writer is not the current meta/hostSession. A window that has lost the lease (say, an update it
+// queued offline flushing after a takeover) so gets its whole update rejected. loadRoom drops the field.
 export async function persistDiff(
   db: Database,
   prev: GameState | null,
   next: GameState,
-  deletePaths: string[] = [],
+  { writer, deletePaths = [] }: PersistOptions,
 ): Promise<void> {
   const code = next.code;
   const updates: Record<string, unknown> = {};
   const { history, ...rest } = next;
-  updates[P.full(code)] = stripUndefined(rest);
+  updates[P.full(code)] = writer === null ? stripUndefined(rest) : { ...stripUndefined(rest), writer };
   updates[P.pub(code)] = stripUndefined(toPublic(next));
 
   const ids = new Set([...privateIds(next), ...(prev ? privateIds(prev) : [])]);
