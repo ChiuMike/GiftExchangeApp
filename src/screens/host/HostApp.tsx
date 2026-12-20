@@ -93,7 +93,7 @@ export function HostApp({ code }: { code: string }) {
         // 4: give the window that lost the lease a moment to stop.
         timer = setTimeout(() => begin().catch(fail), LEASE_SETTLE_MS);
       });
-    }, fail);
+    }).catch(fail); // a failed claim, or a throw while starting the watch
 
     return () => {
       live = false;
