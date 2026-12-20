@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- a07 聖誕樹：三層樹身、頂端星星、彩球、紅色花盆 -->
+  <defs>
+    <clipPath id="a07-clip"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="#D5C4FF"/>
+  <g clip-path="url(#a07-clip)" stroke="#2D2445" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 花盆 -->
+    <path d="M41 108 L79 108 L75 124 L45 124 Z" fill="#FF5B52"/>
+    <rect x="37" y="102" width="46" height="9" rx="4" fill="#FF5B52"/>
+    <!-- 樹身 -->
+    <path d="M21 101 L60 56 L99 101 Q60 110 21 101 Z" fill="#46BF7C"/>
+    <path d="M29 77 L60 38 L91 77 Q60 85 29 77 Z" fill="#46BF7C"/>
+    <path d="M38 54 L60 24 L82 54 Q60 60 38 54 Z" fill="#46BF7C"/>
+    <!-- 彩球 -->
+    <circle cx="45" cy="70" r="4.5" fill="#FF5B52" stroke-width="2.5"/>
+    <circle cx="77" cy="67" r="4.5" fill="#FFC93C" stroke-width="2.5"/>
+    <circle cx="60" cy="47" r="4" fill="#4D9DFF" stroke-width="2.5"/>
+    <circle cx="32" cy="97" r="4.5" fill="#4D9DFF" stroke-width="2.5"/>
+    <circle cx="88" cy="96" r="4.5" fill="#FF6F9C" stroke-width="2.5"/>
+    <!-- 臉 -->
+    <g stroke="none">
+      <ellipse cx="51" cy="86" rx="3.6" ry="4.5" fill="#2D2445"/>
+      <ellipse cx="69" cy="86" rx="3.6" ry="4.5" fill="#2D2445"/>
+      <ellipse cx="43" cy="93" rx="4.6" ry="3" fill="#FF8FA8"/>
+      <ellipse cx="77" cy="93" rx="4.6" ry="3" fill="#FF8FA8"/>
+    </g>
+    <path d="M55 93 Q60 98 65 93" fill="none" stroke-width="3"/>
+    <!-- 星星 -->
+    <path d="M60 6 L63.8 15.2 L73.3 15.7 L66 22 L68.3 31.3 L60 26.2 L51.7 31.3 L54 22 L46.7 15.7 L56.2 15.2 Z" fill="#FFC93C" stroke-width="3"/>
+  </g>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#2D2445" stroke-width="4"/>
+</svg>

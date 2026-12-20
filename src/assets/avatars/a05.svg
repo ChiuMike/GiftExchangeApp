@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- a05 北極熊：圓耳朵、綠色條紋圍巾 -->
+  <defs>
+    <clipPath id="a05-clip"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="#FFB3A6"/>
+  <g clip-path="url(#a05-clip)" stroke="#2D2445" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 身體 -->
+    <path d="M24 122 C26 102 41 94 60 94 C79 94 94 102 96 122 Z" fill="#FFFDF7"/>
+    <!-- 耳朵 -->
+    <circle cx="34" cy="40" r="12.5" fill="#FFFDF7"/>
+    <circle cx="86" cy="40" r="12.5" fill="#FFFDF7"/>
+    <circle cx="34" cy="41" r="6" fill="#FFB8C8" stroke="none"/>
+    <circle cx="86" cy="41" r="6" fill="#FFB8C8" stroke="none"/>
+    <!-- 頭 -->
+    <ellipse cx="60" cy="66" rx="32" ry="29" fill="#FFFDF7"/>
+    <!-- 圍巾 -->
+    <path d="M38 100 L50 102 L48 122 L36 120 Z" fill="#3FBF7F"/>
+    <path d="M30 94 Q60 108 90 94 L90 104 Q60 118 30 104 Z" fill="#3FBF7F"/>
+    <path d="M45 101 L45 109 M60 104 L60 112 M75 101 L75 109" fill="none" stroke="#FF5B52" stroke-width="3.5"/>
+    <!-- 臉 -->
+    <ellipse cx="60" cy="77" rx="14" ry="10.5" fill="#FFF0DC" stroke-width="3"/>
+    <g stroke="none">
+      <ellipse cx="46" cy="62" rx="3.8" ry="4.8" fill="#2D2445"/>
+      <ellipse cx="74" cy="62" rx="3.8" ry="4.8" fill="#2D2445"/>
+      <ellipse cx="38" cy="74" rx="5" ry="3.2" fill="#FF8FA8"/>
+      <ellipse cx="82" cy="74" rx="5" ry="3.2" fill="#FF8FA8"/>
+      <ellipse cx="60" cy="72" rx="6.5" ry="4.8" fill="#2D2445"/>
+    </g>
+    <path d="M60 76 L60 80 M53 80 Q56.5 84 60 80 Q63.5 84 67 80" fill="none" stroke-width="3"/>
+  </g>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#2D2445" stroke-width="4"/>
+</svg>

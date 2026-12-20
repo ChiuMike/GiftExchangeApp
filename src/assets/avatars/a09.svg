@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- a09 小精靈：往兩邊翹的尖耳朵、綠色尖帽和金鈴鐺、紅色鋸齒領 -->
+  <defs>
+    <clipPath id="a09-clip"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="#EE8773"/>
+  <g clip-path="url(#a09-clip)" stroke="#2D2445" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 身體與鋸齒領 -->
+    <path d="M26 122 C28 104 42 97 60 97 C78 97 92 104 94 122 Z" fill="#3FBF7F"/>
+    <path d="M37 100 L44 112 L52 102 L60 113 L68 102 L76 112 L83 100 Q60 92 37 100 Z" fill="#FF5B52" stroke-width="3"/>
+    <!-- 尖耳朵 -->
+    <path d="M38 66 L8 50 Q12 76 38 82 Z" fill="#FFD8C2"/>
+    <path d="M82 66 L112 50 Q108 76 82 82 Z" fill="#FFD8C2"/>
+    <path d="M33 69 L17 61 Q20 73 33 76 Z" fill="#FFB3A6" stroke="none"/>
+    <path d="M87 69 L103 61 Q100 73 87 76 Z" fill="#FFB3A6" stroke="none"/>
+    <!-- 頭 -->
+    <circle cx="60" cy="74" r="26" fill="#FFD8C2"/>
+    <!-- 尖帽和鈴鐺 -->
+    <path d="M32 56 C42 40 58 24 74 14 C76 28 82 44 88 56 Z" fill="#3FBF7F"/>
+    <rect x="29" y="50" width="62" height="12" rx="6" fill="#FF5B52"/>
+    <circle cx="75" cy="15" r="7" fill="#FFC93C" stroke-width="3"/>
+    <path d="M71.5 17 L78.5 17" fill="none" stroke-width="2.5"/>
+    <!-- 臉 -->
+    <g stroke="none">
+      <ellipse cx="50" cy="75" rx="3.8" ry="4.8" fill="#2D2445"/>
+      <ellipse cx="70" cy="75" rx="3.8" ry="4.8" fill="#2D2445"/>
+      <ellipse cx="42" cy="85" rx="5" ry="3.2" fill="#FF8FA8"/>
+      <ellipse cx="78" cy="85" rx="5" ry="3.2" fill="#FF8FA8"/>
+    </g>
+    <path d="M54 86 Q60 92 66 86" fill="none" stroke-width="3"/>
+  </g>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#2D2445" stroke-width="4"/>
+</svg>

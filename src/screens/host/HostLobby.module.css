@@ -1,0 +1,319 @@
+/* Values from docs/design/phase-1/lobby-host.html: the room card on the left, the players on the
+   right, › in the bottom-right corner; 40px of garland on top. */
+.lobby {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 352px 1fr;
+  grid-template-rows: 1fr auto;
+  gap: var(--space-6);
+  padding: calc(40px + var(--space-4)) var(--space-7) var(--space-7);
+}
+
+/* ── left: room code, QR code, settings ── */
+.room {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-6);
+  background: var(--color-card);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+.roomLabel {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--color-text-muted);
+}
+.roomCode {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-display);
+  font-size: 96px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-shadow: var(--shadow-text);
+}
+.qr {
+  margin-top: var(--space-4);
+  padding: var(--space-2);
+  background: var(--color-card);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-md);
+}
+.qrHint {
+  margin: var(--space-2) 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+/* phase 1 has only the settings button (the host URL inside); game settings come from phase 2 */
+.settings {
+  margin-top: auto;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: var(--space-4);
+  border-top: var(--stroke-sm) dashed var(--color-disabled-text);
+}
+.btnSettings {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  font-size: 18px;
+  font-weight: 800;
+  background: var(--color-card);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+.btnSettings svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ── right: the players who have joined ── */
+.players {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+/* 「已加入 N 人」 with the cap in small type beside it, never 「N / 20」 (it reads as the expected
+   count). Both lines sit on the green backdrop, so both use the main text colour. */
+.joinedRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+}
+.joined {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.3;
+}
+.joined b {
+  padding: 0 var(--space-1);
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 700;
+  background: linear-gradient(transparent 55%, var(--color-accent) 55%);
+}
+.joinedCap {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.grid {
+  flex: 1;
+  min-height: 0;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /* minmax(0, …): a long name must not widen its column */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+/* 17–20 players (the mockup shows 16): a fifth row, smaller avatars and gaps */
+.many {
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+.player {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  background: var(--color-card);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+/* a nickname is at most 10 characters: 18px × 10 = 180px fits the card's ~192px on one line.
+   Ten emoji are wider: those end in an ellipsis. The 2px padding, taken back by the margin, keeps
+   the clip clear of tall glyphs. */
+.name {
+  max-width: 100%;
+  margin: -2px 0;
+  padding: 2px 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.kick {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--color-text-muted);
+  background: var(--color-card);
+  border: var(--stroke-sm) solid var(--color-text-muted);
+  border-radius: var(--radius-pill);
+}
+.offline {
+  background: var(--color-disabled);
+  border-style: dashed;
+  box-shadow: none;
+}
+.offline .name {
+  color: var(--color-text-muted);
+}
+.offlineTag {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: 0 var(--space-2);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  background: var(--color-card);
+  border: var(--stroke-sm) solid var(--color-disabled-text);
+  border-radius: var(--radius-pill);
+}
+
+/* ── bottom right: › (no bank in phase 1; it comes in phase 2) ── */
+.actions {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-6);
+}
+
+/* ── the settings and kick dialogs (Modal supplies the backdrop and the card) ── */
+.fieldLabel {
+  margin: 0 0 var(--space-2);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--color-text-muted);
+}
+.urlRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+/* a long URL, shown whole, broken anywhere. The key is masked as •••• until copying fails. */
+.url {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+  word-break: break-all;
+  background: var(--color-card-tint);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-md);
+}
+/* selected in the yellow marker colour, so the projector shows what is selected */
+.url::selection {
+  color: var(--color-text);
+  background: var(--color-accent);
+}
+/* copying failed: an orange bubble (like the phone join errors) whose tail points at the URL */
+.copyHint {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.4;
+  background: var(--color-warning-soft);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-md);
+}
+.copyHint::before {
+  content: "";
+  position: absolute;
+  left: 26px;
+  top: -10px;
+  width: 15px;
+  height: 15px;
+  background: var(--color-warning-soft);
+  border-top: var(--stroke-md) solid var(--color-outline);
+  border-left: var(--stroke-md) solid var(--color-outline);
+  transform: rotate(45deg);
+}
+.mark {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  background: var(--color-warning);
+  border: var(--stroke-sm) solid var(--color-outline);
+  border-radius: var(--radius-pill);
+}
+/* dialog buttons: the host's secondary button (64 high, 22/900); the main action in --color-primary */
+.btnDialog {
+  flex: none;
+  height: 64px;
+  padding: 0 var(--space-7);
+  font-size: 22px;
+  font-weight: 900;
+  background: var(--color-card);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+.btnPrimary {
+  background: var(--color-primary);
+}
+/* kick confirmation: avatar, question, note, then cancel and confirm */
+.confirm {
+  width: 600px;
+  padding: var(--space-7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.question {
+  margin: var(--space-4) 0 0;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.35;
+}
+.note {
+  margin: var(--space-2) 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-text-muted);
+}
+.confirmActions {
+  display: flex;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}

@@ -1,0 +1,89 @@
+/* Values from docs/design/phase-1/lobby-host.html (host) and join-phone.html (phone). */
+.layer {
+  inset: 0;
+  z-index: 1;
+  pointer-events: auto; /* the host overlay slot lets clicks through */
+}
+
+/* the dark, half-transparent backdrop over the whole window */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--color-outline);
+  opacity: 0.45;
+}
+
+/* Host: in HostStage's overlay slot. The frame is a second 1280×720 stage, placed and scaled with
+   the root's --stage-* vars, so the card is the same size as the stage in any window. */
+.host {
+  position: absolute;
+}
+.host .frame {
+  position: absolute;
+  left: var(--stage-left);
+  top: var(--stage-top);
+  width: 1280px;
+  height: 720px;
+  transform: scale(var(--stage-scale));
+  transform-origin: 0 0;
+  display: grid;
+  place-items: center;
+}
+/* default card sizes, at zero specificity so a className passed to Modal wins */
+:where(.host .card) {
+  width: 680px;
+  padding: var(--space-7);
+}
+
+/* Phone: fixed over the screen, the card centred. */
+.free {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+}
+.free .frame {
+  display: contents;
+}
+:where(.free .card) {
+  width: 100%;
+  max-width: 358px;
+  padding: var(--space-6) var(--space-5) var(--space-5);
+}
+
+/* a card floating over the screen: the sticker shadow plus --shadow-float */
+.card {
+  position: relative;
+  background: var(--color-card);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md), var(--shadow-float);
+}
+.card:focus {
+  outline: none; /* focused only to hold focus inside; its buttons show their own focus */
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-5);
+}
+.title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 900;
+}
+.close {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 900;
+  background: var(--color-card);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-sm);
+}

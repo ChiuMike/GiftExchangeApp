@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- a11 雪兔：長長的直立耳朵（右耳尖往前折）、藍色點點圍巾 -->
+  <defs>
+    <clipPath id="a11-clip"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="#E484B3"/>
+  <g clip-path="url(#a11-clip)" stroke="#2D2445" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 身體 -->
+    <path d="M26 122 C28 102 42 95 60 95 C78 95 92 102 94 122 Z" fill="#FFFFFF"/>
+    <!-- 耳朵 -->
+    <path d="M38 52 C30 36 30 14 40 8 C50 4 54 28 52 50 Z" fill="#FFFFFF"/>
+    <path d="M41 46 C36 34 36 20 41 15 C46 13 48 30 47 45 Z" fill="#FFB8C8" stroke="none"/>
+    <path d="M68 50 C66 30 70 12 82 12 C90 12 92 22 88 30 L80 26 C80 34 80 42 82 52 Z" fill="#FFFFFF"/>
+    <path d="M88 30 C84 34 80 32 80 26 C84 24 88 26 88 30 Z" fill="#FFB8C8" stroke-width="3"/>
+    <!-- 頭 -->
+    <ellipse cx="60" cy="72" rx="29" ry="26" fill="#FFFFFF"/>
+    <!-- 圍巾 -->
+    <path d="M70 100 L83 103 L80 122 L67 119 Z" fill="#4D9DFF"/>
+    <path d="M30 94 Q60 108 90 94 L90 104 Q60 118 30 104 Z" fill="#4D9DFF"/>
+    <g fill="#FFFFFF" stroke="none">
+      <circle cx="42" cy="103" r="2.4"/>
+      <circle cx="56" cy="107" r="2.4"/>
+      <circle cx="78" cy="103" r="2.4"/>
+      <circle cx="74.5" cy="114" r="2.4"/>
+    </g>
+    <!-- 臉 -->
+    <g stroke="none">
+      <ellipse cx="49" cy="70" rx="3.8" ry="4.8" fill="#2D2445"/>
+      <ellipse cx="71" cy="70" rx="3.8" ry="4.8" fill="#2D2445"/>
+      <ellipse cx="40" cy="80" rx="5" ry="3.2" fill="#FF8FA8"/>
+      <ellipse cx="80" cy="80" rx="5" ry="3.2" fill="#FF8FA8"/>
+    </g>
+    <path d="M56 77 L64 77 L60 81.5 Z" fill="#FF8FA8" stroke-width="2.5"/>
+    <path d="M60 81.5 L60 84 M55 84 Q57.5 87.5 60 84 Q62.5 87.5 65 84" fill="none" stroke-width="2.5"/>
+  </g>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#2D2445" stroke-width="4"/>
+</svg>

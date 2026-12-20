@@ -1,0 +1,10 @@
+.avatar {
+  display: block;
+  flex: none;
+}
+
+/* from lobby-host.html: an offline player's avatar */
+.offline {
+  filter: grayscale(1);
+  opacity: 0.55;
+}

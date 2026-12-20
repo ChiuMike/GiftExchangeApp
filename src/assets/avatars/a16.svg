@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- a16 星星：圓角五角星、旁邊兩顆小亮光 -->
+  <defs>
+    <clipPath id="a16-clip"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="#77C1F0"/>
+  <g clip-path="url(#a16-clip)" stroke="#2D2445" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 小亮光 -->
+    <path d="M25 22 Q26.5 29 33 30.5 Q26.5 32 25 39 Q23.5 32 17 30.5 Q23.5 29 25 22 Z" fill="#FFFFFF" stroke-width="2.5"/>
+    <path d="M98 84 Q99 89 104 90 Q99 91 98 96 Q97 91 92 90 Q97 89 98 84 Z" fill="#FFFFFF" stroke-width="2.5"/>
+    <!-- 星星 -->
+    <path d="M60 15 L74.4 42.2 L104.7 47.6 L83.4 69.8 L87.6 100.2 L60 86.8 L32.4 100.2 L36.6 69.8 L15.3 47.6 L45.6 42.2 Z" fill="#FFC93C" stroke-width="5"/>
+    <path d="M47 50 L54 37" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+    <!-- 臉 -->
+    <g stroke="none">
+      <ellipse cx="52" cy="62" rx="3.8" ry="4.8" fill="#2D2445"/>
+      <ellipse cx="68" cy="62" rx="3.8" ry="4.8" fill="#2D2445"/>
+      <ellipse cx="45" cy="71" rx="5" ry="3.2" fill="#FF8FA8"/>
+      <ellipse cx="75" cy="71" rx="5" ry="3.2" fill="#FF8FA8"/>
+    </g>
+    <path d="M55 70 Q60 75 65 70" fill="none" stroke-width="3"/>
+  </g>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#2D2445" stroke-width="4"/>
+</svg>

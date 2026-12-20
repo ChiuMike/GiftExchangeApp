@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- a03 企鵝：毛球毛帽、白色心形臉 -->
+  <defs>
+    <clipPath id="a03-clip"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="#FFC4DD"/>
+  <g clip-path="url(#a03-clip)" stroke="#2D2445" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 身體 -->
+    <ellipse cx="60" cy="124" rx="38" ry="30" fill="#3E5088"/>
+    <ellipse cx="60" cy="122" rx="23" ry="22" fill="#FFFFFF" stroke-width="3"/>
+    <!-- 頭 -->
+    <circle cx="60" cy="70" r="31" fill="#3E5088"/>
+    <path d="M60 60 C52 53 35 57 36 73 C37 88 50 95 60 95 C70 95 83 88 84 73 C85 57 68 53 60 60 Z" fill="#FFFFFF" stroke-width="3"/>
+    <!-- 臉 -->
+    <g stroke="none">
+      <ellipse cx="50" cy="71" rx="3.8" ry="4.8" fill="#2D2445"/>
+      <ellipse cx="70" cy="71" rx="3.8" ry="4.8" fill="#2D2445"/>
+      <ellipse cx="43" cy="82" rx="5" ry="3.2" fill="#FF8FA8"/>
+      <ellipse cx="77" cy="82" rx="5" ry="3.2" fill="#FF8FA8"/>
+    </g>
+    <path d="M53 79 L67 79 L60 87 Z" fill="#FFA43A" stroke-width="3"/>
+    <!-- 毛帽 -->
+    <path d="M31 52 C31 22 89 22 89 52 Z" fill="#FF5B52"/>
+    <path d="M47 50 L49 33 M60 50 L60 31 M73 50 L71 33" fill="none" stroke="#FFB3AE" stroke-width="3"/>
+    <rect x="27" y="45" width="66" height="13" rx="6.5" fill="#FFFFFF"/>
+    <circle cx="60" cy="21" r="10" fill="#FFFFFF"/>
+  </g>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#2D2445" stroke-width="4"/>
+</svg>

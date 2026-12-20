@@ -1,0 +1,146 @@
+import { useEffect, useRef, useState } from 'react';
+import { StatusScreen } from '../../app/StatusScreen';
+import { navLabels } from '../../game/nav';
+import type { GameState, HostEvent } from '../../game/types';
+import { getFirebase } from '../../net/firebase';
+import { claimHostLease, watchHostLease } from '../../net/hostLease';
+import { useMeta, usePresence } from '../../net/hooks';
+import { startReferee, type Referee } from '../../net/referee';
+import { loadRoom } from '../../net/room';
+import { newId } from '../../session/newId';
+import { loadHostKey } from '../../session/storage';
+import { HostElsewhere } from './HostElsewhere';
+import { HostLobby } from './HostLobby';
+import { HostStarted } from './HostStarted';
+import { MissingRoom } from './MissingRoom';
+import { NoHostKey } from './NoHostKey';
+
+// After the lease is ours, wait this long before loading the room, so a window that just lost the
+// lease has stopped its referee and persisted its last change.
+const LEASE_SETTLE_MS = 1000;
+
+type Session =
+  | { kind: 'connecting' } // claiming the lease, waiting, loading the room
+  | { kind: 'running'; state: GameState }
+  | { kind: 'elsewhere' } // another window took the lease
+  | { kind: 'missing' } // the room has meta but no state
+  | { kind: 'failed' };
+
+// The host screen for ?room=CODE&role=host: checks the host key, holds the host lease and runs the
+// referee, then shows the screen for the game's phase. Only a window holding the lease runs a referee.
+export function HostApp({ code }: { code: string }) {
+  const meta = useMeta(code);
+  const online = usePresence(code);
+  const [hostKey] = useState(() => loadHostKey(code));
+  const [attempt, setAttempt] = useState(0); // bumped by 「改在這裡控制」 to claim the lease again
+  const [session, setSession] = useState<Session>({ kind: 'connecting' });
+  const referee = useRef<Referee | null>(null);
+
+  const authorized = meta.status === 'ready' && hostKey !== null && meta.data.hostKey === hostKey;
+
+  useEffect(() => {
+    if (!authorized) return;
+    const { db } = getFirebase();
+    let live = true; // false once this effect is cleaned up
+    let active = false; // the lease is ours
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let unwatch: (() => void) | undefined;
+
+    const stopReferee = () => {
+      referee.current?.stop();
+      referee.current = null;
+    };
+    const fail = (e: unknown) => {
+      console.error('host: could not start', e);
+      if (live) setSession({ kind: 'failed' });
+    };
+
+    // 5–6: load the room and start refereeing, unless the lease was lost meanwhile.
+    const begin = async () => {
+      const room = await loadRoom(db, code);
+      if (!live || !active) return;
+      if (room === null) {
+        setSession({ kind: 'missing' });
+        return;
+      }
+      const started = startReferee(db, code, room.state, (state) => {
+        // a write already in flight when the referee stopped still reports; it isn't ours to show
+        if (live && referee.current === started) setSession({ kind: 'running', state });
+      });
+      referee.current = started;
+      setSession({ kind: 'running', state: room.state });
+    };
+
+    // 1–2: a new session id claims the lease.
+    const sessionId = newId();
+    claimHostLease(db, code, sessionId).then(() => {
+      if (!live) return;
+      // 3: wait for the lease to read back as ours.
+      unwatch = watchHostLease(db, code, sessionId, (isActive) => {
+        if (!live) return;
+        if (!isActive) {
+          // Lost (or taken before it was ever ours): stop handling intents before anything else.
+          active = false;
+          stopReferee();
+          clearTimeout(timer);
+          setSession({ kind: 'elsewhere' });
+          return;
+        }
+        if (active) return;
+        active = true;
+        // 4: give the window that lost the lease a moment to stop.
+        timer = setTimeout(() => begin().catch(fail), LEASE_SETTLE_MS);
+      });
+    }, fail);
+
+    return () => {
+      live = false;
+      active = false;
+      clearTimeout(timer);
+      unwatch?.();
+      stopReferee();
+    };
+  }, [code, authorized, attempt]);
+
+  const retake = () => {
+    setSession({ kind: 'connecting' });
+    setAttempt((n) => n + 1);
+  };
+  const dispatch = (event: HostEvent) => {
+    referee.current?.dispatchHost(event).catch((e: unknown) => console.error(`host: ${event.type} failed`, e));
+  };
+
+  if (meta.status === 'loading') return <StatusScreen text="連線中…" />;
+  if (meta.status === 'missing') return <MissingRoom />;
+  if (!authorized || hostKey === null) return <NoHostKey />;
+  switch (session.kind) {
+    case 'connecting':
+      return <StatusScreen text="連線中…" />;
+    case 'failed':
+      return <StatusScreen text="連不上伺服器，請檢查網路後重新整理" />;
+    case 'missing':
+      return <MissingRoom />;
+    case 'elsewhere':
+      return <HostElsewhere onRetake={retake} />;
+    case 'running': {
+      const { state } = session;
+      const labels = navLabels(state);
+      const onBack = () => dispatch({ type: 'back' });
+      const onNext = () => dispatch({ type: 'next' });
+      if (state.progress.phase === 'lobby') {
+        return (
+          <HostLobby
+            state={state}
+            online={online}
+            hostKey={hostKey}
+            labels={labels}
+            onBack={onBack}
+            onNext={onNext}
+            onKick={(playerId) => dispatch({ type: 'kick', playerId })}
+          />
+        );
+      }
+      return <HostStarted count={Object.keys(state.players).length} labels={labels} onBack={onBack} onNext={onNext} />;
+    }
+  }
+}

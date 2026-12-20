@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- a14 聖誕襪：腳尖朝右的紅襪子、白色襪口、探出頭的拐杖糖 -->
+  <defs>
+    <clipPath id="a14-clip"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="#8FE1A1"/>
+  <g clip-path="url(#a14-clip)" stroke="#2D2445" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 拐杖糖（深色粗線打底，再疊白色和紅色條紋） -->
+    <path d="M68 40 L68 22 Q68 12 59 12 Q50 12 50 21" fill="none" stroke-width="11"/>
+    <path d="M68 40 L68 22 Q68 12 59 12 Q50 12 50 21" fill="none" stroke="#FFFFFF" stroke-width="5.5"/>
+    <path d="M68 40 L68 22 Q68 12 59 12 Q50 12 50 21" fill="none" stroke="#FF5B52" stroke-width="5.5" stroke-dasharray="3.5 3.5" stroke-linecap="butt"/>
+    <!-- 襪身 -->
+    <path d="M36 40 L76 40 L76 74 C76 78 78 80 82 80 L90 80 C102 80 108 90 106 99 C104 108 96 112 88 112 L52 112 C42 112 36 104 36 94 Z" fill="#FF5B52"/>
+    <path d="M90 80 C102 80 108 90 106 99 C104 108 96 112 88 112 C92 102 93 90 90 80 Z" fill="#FFFFFF" stroke-width="3"/>
+    <path d="M36 94 C36 104 42 112 52 112 C52 104 46 97 36 96 Z" fill="#FFFFFF" stroke-width="3"/>
+    <!-- 白色襪口 -->
+    <rect x="31" y="30" width="50" height="18" rx="8" fill="#FFFFFF"/>
+    <!-- 臉 -->
+    <g stroke="none">
+      <ellipse cx="48" cy="62" rx="3.6" ry="4.5" fill="#2D2445"/>
+      <ellipse cx="66" cy="62" rx="3.6" ry="4.5" fill="#2D2445"/>
+      <ellipse cx="42" cy="71" rx="4.6" ry="3" fill="#FF8FA8"/>
+      <ellipse cx="72" cy="71" rx="4.6" ry="3" fill="#FF8FA8"/>
+    </g>
+    <path d="M52 71 Q57 76 62 71" fill="none" stroke-width="3"/>
+  </g>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#2D2445" stroke-width="4"/>
+</svg>

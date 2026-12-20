@@ -1,0 +1,78 @@
+/* Values from docs/design/phase-1/lobby-host.html and host-started.html. */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+/* why › is disabled, in a bubble whose tail points at it */
+.hint {
+  position: relative;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  font-size: 20px;
+  font-weight: 800;
+  background: var(--color-card);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-md);
+}
+.hint::after {
+  content: "";
+  position: absolute;
+  right: -10px;
+  top: 50%;
+  width: 15px;
+  height: 15px;
+  background: var(--color-card);
+  border-top: var(--stroke-md) solid var(--color-outline);
+  border-right: var(--stroke-md) solid var(--color-outline);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.btn {
+  height: 84px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 900;
+  background: var(--color-card);
+  border: var(--stroke-lg) solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+.btn svg {
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+
+.back {
+  padding: 0 var(--space-5) 0 var(--space-3);
+  text-align: left;
+}
+.lines {
+  display: flex;
+  flex-direction: column;
+}
+.step {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--color-text-muted);
+}
+.where {
+  font-size: 22px;
+}
+
+.next {
+  padding: 0 var(--space-4) 0 var(--space-6);
+  font-size: 30px;
+  background: var(--color-primary);
+}
+
+.btn:disabled {
+  color: var(--color-disabled-text);
+  background: var(--color-disabled);
+  border-color: var(--color-disabled-text);
+  box-shadow: none;
+  cursor: not-allowed;
+}

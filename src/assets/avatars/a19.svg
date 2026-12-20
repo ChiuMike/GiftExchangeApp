@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <!-- a19 手套：藍色毛線手套、左邊的大拇指、白色鋸齒花紋和羅紋袖口 -->
+  <defs>
+    <clipPath id="a19-clip"><circle cx="60" cy="60" r="56"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="#F8AA6D"/>
+  <g clip-path="url(#a19-clip)" stroke="#2D2445" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- 大拇指 -->
+    <path d="M44 76 C30 78 20 68 22 56 C24 46 34 44 42 52 Z" fill="#4D9DFF"/>
+    <!-- 手套 -->
+    <path d="M40 94 L40 48 C40 28 52 18 66 18 C80 18 90 30 90 48 L90 94 Z" fill="#4D9DFF"/>
+    <path d="M41 82 L47 77 L53 82 L59 77 L65 82 L71 77 L77 82 L83 77 L89 82" fill="none" stroke="#FFFFFF" stroke-width="3.5"/>
+    <!-- 袖口 -->
+    <rect x="35" y="90" width="60" height="22" rx="6" fill="#FFFFFF"/>
+    <path d="M45 94 L45 108 M55 94 L55 108 M65 94 L65 108 M75 94 L75 108 M85 94 L85 108" fill="none" stroke="#C5D3E1" stroke-width="3"/>
+    <!-- 臉 -->
+    <g stroke="none">
+      <ellipse cx="57" cy="55" rx="3.8" ry="4.8" fill="#2D2445"/>
+      <ellipse cx="75" cy="55" rx="3.8" ry="4.8" fill="#2D2445"/>
+      <ellipse cx="50" cy="65" rx="5" ry="3.2" fill="#FF8FA8"/>
+      <ellipse cx="82" cy="65" rx="5" ry="3.2" fill="#FF8FA8"/>
+    </g>
+    <path d="M61 64 Q66 69 71 64" fill="none" stroke-width="3"/>
+  </g>
+  <circle cx="60" cy="60" r="56" fill="none" stroke="#2D2445" stroke-width="4"/>
+</svg>
