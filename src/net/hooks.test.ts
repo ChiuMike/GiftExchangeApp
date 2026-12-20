@@ -1,0 +1,28 @@
+import { describe, it, expect } from 'vitest';
+import { normalizeMeta, normalizePrivate, normalizePublic } from './hooks';
+
+describe('hook normalizers', () => {
+  it('public: missing players becomes {}; missing node is missing', () => {
+    expect(normalizePublic({ code: 'ABCD', phase: 'lobby', joinOpen: true })).toEqual({
+      status: 'ready',
+      data: { code: 'ABCD', phase: 'lobby', joinOpen: true, players: {} },
+    });
+    expect(normalizePublic(null)).toEqual({ status: 'missing' });
+  });
+
+  it('private: missing joinError becomes null; missing node is missing', () => {
+    expect(normalizePrivate({ status: 'joined' })).toEqual({
+      status: 'ready',
+      data: { status: 'joined', joinError: null },
+    });
+    expect(normalizePrivate(null)).toEqual({ status: 'missing' });
+  });
+
+  it('meta: missing hostSession becomes null; missing node is missing', () => {
+    expect(normalizeMeta({ createdAt: 1, hostKey: 'k' })).toEqual({
+      status: 'ready',
+      data: { createdAt: 1, hostKey: 'k', hostSession: null },
+    });
+    expect(normalizeMeta(null)).toEqual({ status: 'missing' });
+  });
+});
