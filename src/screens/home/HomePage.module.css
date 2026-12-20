@@ -1,0 +1,157 @@
+/* Values from docs/design/phase-1/home.html. Host layout by default; phone layout up to 639px. */
+.home {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+  /* centred above the 200px scene; 40px of garland on top */
+  padding: calc(40px + var(--space-4)) var(--space-7) 200px;
+}
+
+.title {
+  margin: 0;
+  font-size: 52px;
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+.card {
+  width: 600px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-6) var(--space-7) var(--space-7);
+  background: var(--color-card);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.create {
+  height: 84px;
+  font-size: 36px;
+  font-weight: 900;
+  background: var(--color-primary);
+  border: var(--stroke-lg) solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+
+.join {
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: var(--stroke-sm) dashed var(--color-disabled-text);
+}
+
+.label {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--color-text-muted);
+}
+
+.row {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 84px;
+  padding: 0 var(--space-4);
+  font-family: var(--font-display);
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-align: center;
+  text-transform: uppercase;
+  background: var(--color-card-tint);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-lg);
+}
+.input::placeholder {
+  font-family: var(--font-body);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0;
+  color: var(--color-text-muted);
+}
+
+.joinBtn {
+  flex: none;
+  height: 84px;
+  padding: 0 var(--space-7);
+  font-size: 30px;
+  font-weight: 900;
+  background: var(--color-card);
+  border: var(--stroke-lg) solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.error {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.4;
+  background: var(--color-warning-soft);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-md);
+}
+.error::before {
+  content: "";
+  position: absolute;
+  left: 26px;
+  top: -10px;
+  width: 15px;
+  height: 15px;
+  background: var(--color-warning-soft);
+  border-top: var(--stroke-md) solid var(--color-outline);
+  border-left: var(--stroke-md) solid var(--color-outline);
+  transform: rotate(45deg);
+}
+.mark {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  background: var(--color-warning);
+  border: var(--stroke-sm) solid var(--color-outline);
+  border-radius: var(--radius-pill);
+}
+
+@media (max-width: 639px) {
+  /* in the phone column, vertically centred below the garland */
+  .home {
+    height: auto;
+    margin: auto 0;
+    padding: 0;
+    gap: var(--space-5);
+    justify-content: flex-start;
+    align-items: stretch;
+  }
+  .title { font-size: 24px; text-align: center; }
+  .card { width: auto; padding: var(--space-5); }
+  .create { height: 64px; font-size: 24px; border-radius: var(--radius-md); box-shadow: var(--shadow-md); }
+  .join { margin-top: var(--space-5); padding-top: var(--space-4); }
+  .label { font-size: 15px; }
+  .row { gap: var(--space-3); }
+  .input { height: 60px; font-size: 30px; border-radius: var(--radius-md); }
+  .input::placeholder { font-size: 20px; }
+  .joinBtn { height: 60px; padding: 0 var(--space-5); font-size: 21px; border-radius: var(--radius-md); }
+  .error { margin-top: var(--space-3); padding: var(--space-2) var(--space-3); font-size: 15px; }
+  .error::before { left: 24px; }
+  .mark { width: 22px; height: 22px; font-size: 15px; }
+}

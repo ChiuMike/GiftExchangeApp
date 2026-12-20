@@ -1,68 +1,43 @@
-import { useSyncExternalStore, type CSSProperties } from 'react';
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { HostStage } from './components/HostStage';
 import { PhoneBackdrop } from './components/PhoneBackdrop';
+import { useRoute, type Route } from './app/route';
+import { StatusScreen } from './app/StatusScreen';
+import { isPhoneWidth, subscribePhoneWidth } from './app/useIsPhone';
+import { ensureSignedIn, getFirebase } from './net/firebase';
+import { HomePage } from './screens/home/HomePage';
 
-// Temporary demo of the backdrops (Task 9 replaces this with the real home page): the title and a
-// white card about where the home mockup has them. Up to 639px wide it is the phone layout.
+type Auth = 'connecting' | 'ready' | 'failed';
 
-const PHONE_QUERY = '(max-width: 639px)';
-const subscribe = (onChange: () => void) => {
-  const query = window.matchMedia(PHONE_QUERY);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-};
-const isPhone = () => window.matchMedia(PHONE_QUERY).matches;
-
-const card: CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  background: 'var(--color-card)',
-  border: 'var(--stroke-md) solid var(--color-outline)',
-  borderRadius: 'var(--radius-lg)',
-  boxShadow: 'var(--shadow-md)',
-};
-const button: CSSProperties = {
-  fontWeight: 900,
-  background: 'var(--color-primary)',
-  border: 'var(--stroke-lg) solid var(--color-outline)',
-};
+// The route seam: Tasks 10 (host, hostTakeover) and 11 (player) fill in their screens here.
+function routeScreen(route: Route): ReactNode {
+  switch (route.kind) {
+    case 'home': return <HomePage />;
+    case 'host':
+    case 'hostTakeover':
+    case 'player': return null;
+  }
+}
 
 export default function App() {
-  const phone = useSyncExternalStore(subscribe, isPhone);
-  if (phone) {
-    return (
-      <PhoneBackdrop>
-        <div style={{ margin: 'auto 0', display: 'flex', flexDirection: 'column', gap: 'var(--space-5)' }}>
-          <h1 style={{ margin: 0, fontSize: 24, fontWeight: 900, lineHeight: 1.3, textAlign: 'center' }}>交換禮物拍賣會</h1>
-          <section data-light-ui style={{ ...card, height: 233, padding: 'var(--space-5)' }}>
-            <button type="button" style={{ ...button, height: 64, fontSize: 24, borderRadius: 'var(--radius-md)', boxShadow: 'var(--shadow-md)' }}>
-              建立房間
-            </button>
-          </section>
-        </div>
-      </PhoneBackdrop>
+  const route = useRoute();
+  const phoneWidth = useSyncExternalStore(subscribePhoneWidth, isPhoneWidth);
+  const [auth, setAuth] = useState<Auth>('connecting');
+
+  useEffect(() => {
+    let live = true;
+    ensureSignedIn(getFirebase().auth).then(
+      () => { if (live) setAuth('ready'); },
+      () => { if (live) setAuth('failed'); },
     );
-  }
-  return (
-    <HostStage>
-      <div
-        style={{
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 'var(--space-6)',
-          padding: 'calc(40px + var(--space-4)) var(--space-7) 200px',
-        }}
-      >
-        <h1 style={{ margin: 0, fontSize: 52, fontWeight: 900, lineHeight: 1.3 }}>交換禮物拍賣會</h1>
-        <section data-light-ui style={{ ...card, width: 600, height: 307, padding: 'var(--space-6) var(--space-7) var(--space-7)' }}>
-          <button type="button" style={{ ...button, height: 84, fontSize: 36, borderRadius: 'var(--radius-lg)', boxShadow: 'var(--shadow-lg)' }}>
-            建立房間
-          </button>
-        </section>
-      </div>
-    </HostStage>
-  );
+    return () => { live = false; };
+  }, []);
+
+  const content = auth === 'ready'
+    ? routeScreen(route)
+    : <StatusScreen text={auth === 'failed' ? '連不上伺服器，請檢查網路後重新整理' : '連線中…'} />;
+
+  // One backdrop for the whole app, so the snow keeps running when the screen changes.
+  const hostBackdrop = route.kind === 'player' ? false : route.kind === 'home' ? !phoneWidth : true;
+  return hostBackdrop ? <HostStage>{content}</HostStage> : <PhoneBackdrop>{content}</PhoneBackdrop>;
 }
