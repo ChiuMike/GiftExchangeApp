@@ -27,3 +27,27 @@ button {
 [hidden] {
   display: none !important;
 }
+
+/* Press feedback (style guide §3 「按下和滑過」). Each button opts in with data-press:
+   "sink" = it has a solid shadow, and its CSS sets --sink to that shadow's length;
+   "shrink" = no shadow. [data-pressed] is set by components/pressFeedback.ts (held at least
+   100 ms, so a quick tap shows) and by the host's arrow keys. Disabled buttons never move. */
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+[data-press] {
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out;
+}
+[data-press="sink"]:not(:disabled):is(:active, [data-pressed]) {
+  transform: translateY(var(--sink));
+  box-shadow: 0 0 0 var(--color-outline);
+}
+[data-press="shrink"]:not(:disabled):is(:active, [data-pressed]) {
+  transform: scale(0.94);
+}
+@media (hover: hover) {
+  [data-press="sink"]:not(:disabled):not(:active):not([data-pressed]):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 calc(var(--sink) + 2px) 0 var(--color-outline);
+  }
+}

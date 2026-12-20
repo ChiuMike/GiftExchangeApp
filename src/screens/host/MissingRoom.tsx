@@ -6,7 +6,7 @@ import styles from './HostNotice.module.css';
 export function MissingRoom() {
   return (
     <HostNotice title="找不到這個房間">
-      <button className={styles.btnMain} type="button" onClick={() => navigate('')}>回首頁</button>
+      <button data-press="sink" className={styles.btnMain} type="button" onClick={() => navigate('')}>回首頁</button>
     </HostNotice>
   );
 }

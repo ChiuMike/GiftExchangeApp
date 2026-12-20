@@ -80,7 +80,7 @@ export function Modal({ title, onClose, headless = false, alert = false, describ
           {!headless && (
             <div className={styles.head}>
               <h2 className={styles.title} id={titleId}>{title}</h2>
-              <button className={styles.close} type="button" aria-label="關閉" onClick={onClose}>✕</button>
+              <button data-press="sink" className={styles.close} type="button" aria-label="關閉" onClick={onClose}>✕</button>
             </div>
           )}
           {children}

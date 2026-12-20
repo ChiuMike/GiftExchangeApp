@@ -28,7 +28,7 @@ export function ClaimList({ players, onClaim }: ClaimListProps) {
       <ul className={styles.claimList}>
         {players.map((p) => (
           <li key={p.id}>
-            <button className={styles.claimBtn} type="button" aria-label={`我是 ${p.nickname}`} onClick={() => setPicked(p.id)}>
+            <button data-press="sink" className={styles.claimBtn} type="button" aria-label={`我是 ${p.nickname}`} onClick={() => setPicked(p.id)}>
               <Avatar id={p.avatar} size={38} />
               <span className={styles.claimName}>{p.nickname}</span>
             </button>
@@ -59,8 +59,8 @@ function ClaimConfirm({ player, onCancel, onConfirm }: { player: Player; onCance
         <h2 className={styles.dialogQ}>{question}</h2>
       </div>
       <div className={styles.dialogActions}>
-        <button className={styles.btnCancel} type="button" onClick={onCancel}>取消</button>
-        <button className={styles.btnPrimary} type="button" onClick={onConfirm}>是我</button>
+        <button data-press="sink" className={styles.btnCancel} type="button" onClick={onCancel}>取消</button>
+        <button data-press="sink" className={styles.btnPrimary} type="button" onClick={onConfirm}>是我</button>
       </div>
     </Modal>
   );

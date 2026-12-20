@@ -49,7 +49,7 @@ export function SettingsModal({ code, hostKey, onClose }: SettingsModalProps) {
         <p ref={urlBox} className={styles.url} data-testid="takeover-url" data-url={url}>
           {failures > 0 ? url : masked}
         </p>
-        <button className={`${styles.btnDialog} ${styles.btnPrimary}`} type="button" onClick={() => void copy()}>
+        <button data-press="sink" className={`${styles.btnDialog} ${styles.btnPrimary}`} type="button" onClick={() => void copy()}>
           複製
         </button>
       </div>

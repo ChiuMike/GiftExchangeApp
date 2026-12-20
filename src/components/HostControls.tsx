@@ -40,7 +40,7 @@ export function HostControls({ labels, onBack, onNext }: HostControlsProps) {
   return (
     <nav className={styles.nav} aria-label="主持人控制">
       {labels.back !== null && (
-        <button className={`${styles.btn} ${styles.back}`} type="button" onClick={onBack}>
+        <button data-press="sink" className={`${styles.btn} ${styles.back}`} type="button" onClick={onBack}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M15 4 L7 12 L15 20" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -57,6 +57,7 @@ export function HostControls({ labels, onBack, onNext }: HostControlsProps) {
       )}
       {labels.next !== null && (
         <button
+          data-press="sink"
           className={`${styles.btn} ${styles.next}`}
           type="button"
           onClick={onNext}

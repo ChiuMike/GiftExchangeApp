@@ -86,4 +86,5 @@
   border: var(--stroke-md) solid var(--color-outline);
   border-radius: var(--radius-pill);
   box-shadow: var(--shadow-sm);
+  --sink: 3px; /* = the shadow's length: how far a press moves it (global.css) */
 }

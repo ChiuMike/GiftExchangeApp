@@ -12,7 +12,7 @@ export function KickedPage({ reason, onHome }: { reason: keyof typeof TEXT; onHo
     <PhoneShell testId={`screen-${reason}`}>
       <section className={`${styles.message} ${styles.card} ${styles.centered}`} aria-live="polite">
         <p className={styles.messageText}>{TEXT[reason]}</p>
-        <button className={styles.btnPrimary} type="button" onClick={onHome}>回首頁</button>
+        <button data-press="sink" className={styles.btnPrimary} type="button" onClick={onHome}>回首頁</button>
       </section>
     </PhoneShell>
   );

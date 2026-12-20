@@ -68,7 +68,7 @@ export function HomePage() {
     <div className={styles.home}>
       <h1 className={styles.title}>交換禮物拍賣會</h1>
       <section className={styles.card} aria-label="開始" data-light-ui>
-        <button className={styles.create} type="button" onClick={create} disabled={busy}>建立房間</button>
+        <button data-press="sink" className={styles.create} type="button" onClick={create} disabled={busy}>建立房間</button>
         {createFailed && (
           <p className={`${styles.error} ${styles.createError}`} role="alert" data-light-ui>
             <span className={styles.mark} aria-hidden="true">!</span>連不上伺服器，請檢查網路後重新整理
@@ -90,7 +90,7 @@ export function HomePage() {
               value={code}
               onChange={onChange}
             />
-            <button className={styles.joinBtn} type="submit">加入</button>
+            <button data-press="sink" className={styles.joinBtn} type="submit">加入</button>
           </div>
           {invalid && (
             <p className={styles.error} role="alert" data-light-ui>

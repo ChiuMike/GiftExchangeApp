@@ -6,7 +6,7 @@ export function ResumeBanner({ nickname, onLeave }: { nickname: string; onLeave:
   return (
     <section className={styles.welcome} aria-label="歡迎回來">
       <p className={styles.welcomeText}>歡迎回來，{nickname}</p>
-      <button className={styles.btnSmall} type="button" onClick={onLeave}>不是我／離開房間</button>
+      <button data-press="sink" className={styles.btnSmall} type="button" onClick={onLeave}>不是我／離開房間</button>
     </section>
   );
 }

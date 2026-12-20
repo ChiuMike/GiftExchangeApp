@@ -37,6 +37,40 @@ export async function joinAs(page: Page, code: string, nickname: string, avatar:
   await expect(page.getByTestId('screen-waiting')).toBeVisible();
 }
 
+// Button presses: from now on, log when each element gets and loses data-pressed (the press
+// feedback), with the element's text at the moment it was pressed. Read it with pressRecords().
+export interface PressRecord { name: string; on: number; off?: number }
+
+export async function recordPresses(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const log: { name: string; on: number; off?: number }[] = [];
+    const open = new Map<Element, { name: string; on: number; off?: number }>();
+    (window as unknown as { __presses: typeof log }).__presses = log;
+    new MutationObserver((records) => {
+      for (const r of records) {
+        const el = r.target as Element;
+        if (el.hasAttribute('data-pressed')) {
+          if (!open.has(el)) {
+            const rec = { name: (el.textContent ?? '').trim(), on: performance.now() };
+            open.set(el, rec);
+            log.push(rec);
+          }
+        } else {
+          const rec = open.get(el);
+          if (rec) {
+            rec.off = performance.now();
+            open.delete(el);
+          }
+        }
+      }
+    }).observe(document, { attributes: true, subtree: true, attributeFilter: ['data-pressed'] });
+  });
+}
+
+export async function pressRecords(page: Page): Promise<PressRecord[]> {
+  return page.evaluate(() => (window as unknown as { __presses?: { name: string; on: number; off?: number }[] }).__presses ?? []);
+}
+
 // This phone's saved player id (localStorage `gift-auction:player`).
 export async function playerIdOf(page: Page): Promise<string> {
   const raw = await page.evaluate(() => localStorage.getItem('gift-auction:player'));

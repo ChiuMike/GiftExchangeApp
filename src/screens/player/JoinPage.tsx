@@ -59,6 +59,7 @@ export function JoinPage({ players, online, joinOpen, ownId, status, onJoin, onE
             {AVATAR_IDS.map((id) => (
               <li key={id}>
                 <button
+                  data-press="shrink"
                   className={styles.pick}
                   type="button"
                   aria-label={`頭像 ${id}`}
@@ -101,7 +102,7 @@ export function JoinPage({ players, online, joinOpen, ownId, status, onJoin, onE
               {joinErrorMessage(error)}
             </p>
           )}
-          <button className={styles.btnPrimary} type="submit" disabled={pending || problem !== null}>
+          <button data-press="sink" className={styles.btnPrimary} type="submit" disabled={pending || problem !== null}>
             {pending ? '加入中…' : '加入'}
           </button>
         </form>

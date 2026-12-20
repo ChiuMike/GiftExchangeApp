@@ -41,7 +41,7 @@ export function HostLobby({ state, online, hostKey, labels, onBack, onNext, onKi
         </div>
         <p className={styles.qrHint}>手機掃碼加入</p>
         <div className={styles.settings}>
-          <button className={styles.btnSettings} type="button" aria-label="設定" onClick={() => setSettingsOpen(true)}>
+          <button data-press="sink" className={styles.btnSettings} type="button" aria-label="設定" onClick={() => setSettingsOpen(true)}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <g fill="none" stroke="currentColor">
                 <circle cx="12" cy="12" r="8" strokeWidth="4" strokeDasharray="3.14 3.14" />
@@ -72,7 +72,7 @@ export function HostLobby({ state, online, hostKey, labels, onBack, onNext, onKi
                 {offline && <span className={styles.offlineTag}>離線</span>}
                 <Avatar id={p.avatar} size={many ? 48 : 60} offline={offline} />
                 <span className={styles.name}>{p.nickname}</span>
-                <button className={styles.kick} type="button" aria-label={`移出 ${p.nickname}`} onClick={() => setKicking(p)}>
+                <button data-press="shrink" className={styles.kick} type="button" aria-label={`移出 ${p.nickname}`} onClick={() => setKicking(p)}>
                   ✕
                 </button>
               </li>
@@ -110,8 +110,8 @@ function KickConfirm({ player, onCancel, onConfirm }: { player: Player; onCancel
       <h2 className={styles.question}>{question}</h2>
       <p className={styles.note} id={noteId}>他可以重新掃碼加入。</p>
       <div className={styles.confirmActions}>
-        <button className={styles.btnDialog} type="button" onClick={onCancel}>取消</button>
-        <button className={`${styles.btnDialog} ${styles.btnPrimary}`} type="button" onClick={onConfirm}>確定</button>
+        <button data-press="sink" className={styles.btnDialog} type="button" onClick={onCancel}>取消</button>
+        <button data-press="sink" className={`${styles.btnDialog} ${styles.btnPrimary}`} type="button" onClick={onConfirm}>確定</button>
       </div>
     </Modal>
   );

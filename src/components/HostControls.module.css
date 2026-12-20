@@ -39,6 +39,7 @@
   border: var(--stroke-lg) solid var(--color-outline);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
+  --sink: 5px; /* = the shadow's length: how far a press moves it (global.css) */
 }
 .btn svg {
   flex: none;
