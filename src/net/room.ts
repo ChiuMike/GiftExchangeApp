@@ -1,0 +1,77 @@
+import { ref, runTransaction, update, get, type Database } from 'firebase/database';
+import { createInitialState } from '../game/reducer';
+import { generateRoomCode } from '../game/roomCode';
+import { privateIds, toPrivate, toPublic } from '../game/projections';
+import type { GameState } from '../game/types';
+import { newId } from '../session/newId';
+import { P } from './paths';
+import { hydrateState, stripUndefined } from './rtdb';
+
+export interface RoomMeta { createdAt: number; hostKey: string; hostSession: string | null } // a missing hostSession reads back as null
+
+const MAX_ATTEMPTS = 10;
+
+export async function createRoom(
+  db: Database,
+  gen: () => string = generateRoomCode,
+): Promise<{ code: string; hostKey: string }> {
+  for (let i = 0; i < MAX_ATTEMPTS; i++) {
+    const code = gen();
+    const hostKey = newId();
+    const res = await runTransaction(ref(db, P.meta(code)), (cur) =>
+      cur === null ? { createdAt: Date.now(), hostKey, hostSession: null } : undefined,
+    );
+    if (res.committed) {
+      await persistDiff(db, null, createInitialState(code));
+      return { code, hostKey };
+    }
+  }
+  throw new Error('could not allocate a room code');
+}
+
+export async function loadRoom(
+  db: Database,
+  code: string,
+): Promise<{ state: GameState; meta: RoomMeta } | null> {
+  const [metaSnap, fullSnap, histSnap] = await Promise.all([
+    get(ref(db, P.meta(code))),
+    get(ref(db, P.full(code))),
+    get(ref(db, P.history(code))),
+  ]);
+  if (!metaSnap.exists() || !fullSnap.exists()) return null;
+  const m = metaSnap.val() as Omit<RoomMeta, 'hostSession'> & { hostSession?: string | null };
+  return {
+    state: hydrateState(fullSnap.val(), histSnap.val()),
+    meta: { createdAt: m.createdAt, hostKey: m.hostKey, hostSession: m.hostSession ?? null },
+  };
+}
+
+// One multi-path update: full (no history), public, changed private records, history index diff, deletePaths.
+export async function persistDiff(
+  db: Database,
+  prev: GameState | null,
+  next: GameState,
+  deletePaths: string[] = [],
+): Promise<void> {
+  const code = next.code;
+  const updates: Record<string, unknown> = {};
+  const { history, ...rest } = next;
+  updates[P.full(code)] = stripUndefined(rest);
+  updates[P.pub(code)] = stripUndefined(toPublic(next));
+
+  const ids = new Set([...privateIds(next), ...(prev ? privateIds(prev) : [])]);
+  for (const id of ids) {
+    const now = stripUndefined(toPrivate(next, id));
+    if (prev && JSON.stringify(stripUndefined(toPrivate(prev, id))) === JSON.stringify(now)) continue;
+    updates[P.priv(code, id)] = now;
+  }
+
+  const prevHistory = prev?.history ?? [];
+  history.forEach((h, i) => {
+    if (JSON.stringify(prevHistory[i]) !== JSON.stringify(h)) updates[`${P.history(code)}/${i}`] = stripUndefined(h);
+  });
+  for (let i = history.length; i < prevHistory.length; i++) updates[`${P.history(code)}/${i}`] = null;
+
+  for (const path of deletePaths) updates[path] = null;
+  await update(ref(db), updates);
+}
