@@ -2,12 +2,14 @@ import { describe, it, expect } from 'vitest';
 import { goOffline, goOnline, onValue, ref } from 'firebase/database';
 import { generateRoomCode } from '../game/roomCode';
 import { trackPresence, watchPresence } from './presence';
+import { createRoom } from './room';
 import { testFirebase, waitFor } from './testing';
 
 describe('presence (emulator)', () => {
   it('online mark appears and disappears with the connection', async () => {
     const [A, B] = [await testFirebase(), await testFirebase()];
     const code = generateRoomCode();
+    await createRoom(A.db, () => code); // the rules refuse writes under a code with no room
     let latest: Record<string, true> | null = null;
     const stopWatch = watchPresence(B.db, code, (o) => { latest = o; });
     const stopTrack = trackPresence(A.db, code, 'p1');
@@ -32,6 +34,7 @@ describe('presence (emulator)', () => {
   it('stopping right after tracking never leaves a late mark', async () => {
     const [A, B] = [await testFirebase(), await testFirebase()];
     const code = generateRoomCode();
+    await createRoom(A.db, () => code); // the rules refuse writes under a code with no room
     let latest: Record<string, true> | null = null;
     const stopWatch = watchPresence(B.db, code, (o) => { latest = o; });
     try {
@@ -51,6 +54,7 @@ describe('presence (emulator)', () => {
   it('two tabs: closing one keeps the player online', async () => {
     const [A, B, C] = [await testFirebase(), await testFirebase(), await testFirebase()];
     const code = generateRoomCode();
+    await createRoom(A.db, () => code); // the rules refuse writes under a code with no room
     let latest: Record<string, true> | null = null;
     const stopWatch = watchPresence(B.db, code, (o) => { latest = o; });
     const stopA = trackPresence(A.db, code, 'p1');

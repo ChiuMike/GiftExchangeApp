@@ -49,6 +49,7 @@ describe('room persistence (emulator)', () => {
   it('back removes the history entry', async () => {
     const { db } = await testFirebase();
     const code = generateRoomCode();
+    await createRoom(db, () => code); // the rules refuse writes under a code with no room
     let s0 = join(createInitialState(code), 'p1', '阿明', 'a01');
     s0 = join(s0, 'p2', '小美', 'a02');
     s0 = join(s0, 'p3', '大華', 'a03');
@@ -78,6 +79,7 @@ describe('room persistence (emulator)', () => {
   it('unchanged private records are not rewritten', async () => {
     const { db } = await testFirebase();
     const code = generateRoomCode();
+    await createRoom(db, () => code); // the rules refuse writes under a code with no room
     const s1 = join(createInitialState(code), 'p1', '阿明', 'a01');
     const s2 = join(s1, 'p2', '小美', 'a02');
     await persistDiff(db, null, s1, { writer: null });

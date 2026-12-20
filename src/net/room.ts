@@ -1,4 +1,4 @@
-import { ref, runTransaction, update, get, type Database } from 'firebase/database';
+import { ref, runTransaction, serverTimestamp, update, get, type Database } from 'firebase/database';
 import { createInitialState } from '../game/reducer';
 import { generateRoomCode } from '../game/roomCode';
 import { privateIds, toPrivate, toPublic } from '../game/projections';
@@ -52,7 +52,8 @@ export interface PersistOptions {
   deletePaths?: string[];
 }
 
-// One multi-path update: full (no history), public, changed private records, history index diff, deletePaths.
+// One multi-path update: full (no history), public, changed private records, history index diff, deletePaths,
+// and activity/{code} stamped with the server time (the room's last activity, which the sweep reads).
 // The write fence: `full` always goes in, carrying `writer`, and database.rules.json rejects a `full`
 // whose writer is not the current meta/hostSession. A window that has lost the lease (say, an update it
 // queued offline flushing after a takeover) so gets its whole update rejected. loadRoom drops the field.
@@ -67,6 +68,7 @@ export async function persistDiff(
   const { history, ...rest } = next;
   updates[P.full(code)] = writer === null ? stripUndefined(rest) : { ...stripUndefined(rest), writer };
   updates[P.pub(code)] = stripUndefined(toPublic(next));
+  updates[P.activity(code)] = serverTimestamp();
 
   const ids = new Set([...privateIds(next), ...(prev ? privateIds(prev) : [])]);
   for (const id of ids) {
@@ -83,4 +85,10 @@ export async function persistDiff(
 
   for (const path of deletePaths) updates[path] = null;
   await update(ref(db), updates);
+}
+
+// 結束派對: the room and its activity go in one update. Phones then read the
+// room as missing; database.rules.json refuses any later write under the code except a new createRoom.
+export async function deleteRoom(db: Database, code: string): Promise<void> {
+  await update(ref(db), { [P.room(code)]: null, [P.activity(code)]: null });
 }

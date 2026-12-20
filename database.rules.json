@@ -3,10 +3,18 @@
     "rooms": {
       "$code": {
         ".read": "auth != null",
-        ".write": "auth != null",
+        ".write": "auth != null && (data.child('meta').exists() || newData.child('meta/hostKey').exists() || !newData.exists())",
         "full": {
           ".validate": "newData.child('writer').val() === root.child('rooms').child($code).child('meta').child('hostSession').val()"
         }
+      }
+    },
+    "activity": {
+      ".read": "auth != null",
+      ".indexOn": ".value",
+      "$code": {
+        ".write": "auth != null",
+        ".validate": "newData.isNumber() && newData.parent().parent().child('rooms').child($code).child('meta').exists()"
       }
     }
   }
