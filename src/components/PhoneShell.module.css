@@ -1,0 +1,36 @@
+/* From docs/design/phase-1/waiting-phone.html (.topbar, .app-title, .wallet). The mockups put these
+   straight in the .app column; here they sit in a column of their own with the same gap, grown to
+   fill the height below the garland. */
+.shell {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 40px;
+}
+
+.title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 900;
+}
+
+.wallet {
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--color-accent);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-sm);
+}

@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+import type { PrivateState, PublicState } from '../../game/projections';
+import type { Phase } from '../../game/types';
+import type { Loadable } from '../../net/hooks';
+import { playerScreen } from './playerScreen';
+
+const loading = { status: 'loading' } as const;
+const missing = { status: 'missing' } as const;
+const pub = (phase: Phase): Loadable<PublicState> => ({
+  status: 'ready',
+  data: { code: 'K7PQ', phase, players: {}, joinOpen: phase === 'lobby' },
+});
+const priv = (status: PrivateState['status']): Loadable<PrivateState> => ({
+  status: 'ready',
+  data: { status, joinError: null },
+});
+
+describe('playerScreen', () => {
+  it.each([
+    ['loading', 'missing', loading, missing, 'loading'],
+    ['missing', 'missing', missing, missing, 'missing-room'],
+    ['ready (lobby)', 'loading', pub('lobby'), loading, 'loading'],
+    ['ready (lobby)', 'missing', pub('lobby'), missing, 'join'],
+    ['ready (started)', 'missing', pub('started'), missing, 'join'],
+    ['ready (lobby)', 'ready, status none', pub('lobby'), priv('none'), 'join'],
+    ['ready (lobby)', 'ready, status joined', pub('lobby'), priv('joined'), 'waiting'],
+    ['ready (started)', 'ready, status joined', pub('started'), priv('joined'), 'started'],
+    ['ready (lobby)', 'ready, status kicked', pub('lobby'), priv('kicked'), 'kicked'],
+  ] as const)('pub %s, priv %s', (_p, _q, p, q, expected) => {
+    expect(playerScreen(p, q)).toBe(expected);
+  });
+});

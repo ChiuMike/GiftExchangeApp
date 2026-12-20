@@ -1,0 +1,116 @@
+import { useId, useState, type FormEvent } from 'react';
+import { Avatar } from '../../components/Avatar';
+import { PhoneShell } from '../../components/PhoneShell';
+import { AVATAR_IDS, NICKNAME_MAX } from '../../game/constants';
+import { joinProblem } from '../../game/join';
+import { nicknameLength, normalizeNickname } from '../../game/nickname';
+import type { AvatarId, JoinRequest, Player, PlayerId } from '../../game/types';
+import { ClaimList } from './ClaimList';
+import { joinErrorMessage } from './joinErrorMessage';
+import type { JoinStatus } from './joinStatus';
+import styles from './player.module.css';
+
+interface JoinPageProps {
+  players: Record<PlayerId, Player>;
+  online: Record<PlayerId, true>;
+  joinOpen: boolean;
+  ownId: PlayerId | null; // this phone's saved player id, if any
+  status: JoinStatus;
+  onJoin: (form: Pick<JoinRequest, 'nickname' | 'avatar'>) => void;
+  onEdit: () => void; // the form changed
+  onClaim: (playerId: PlayerId) => void;
+}
+
+// join-phone.html: pick an avatar and a nickname, then 加入; below, the offline players to claim.
+export function JoinPage({ players, online, joinOpen, ownId, status, onJoin, onEdit, onClaim }: JoinPageProps) {
+  const [avatar, setAvatar] = useState<AvatarId>('');
+  const [nickname, setNickname] = useState('');
+  const avatarLabel = useId();
+  const nickId = useId();
+
+  // Checked against the other players: while this phone's own join lands, the first of the two
+  // updates can already list it.
+  const others = Object.fromEntries(Object.entries(players).filter(([id]) => id !== ownId));
+  const taken = new Set(Object.values(others).map((p) => p.avatar));
+  const problem = joinProblem(others, joinOpen, { nickname, avatar });
+  const pending = status.kind === 'pending';
+  // the host's answer to the last 加入, otherwise what's wrong with the form now (but not just an
+  // unfinished one); nothing while waiting for the host
+  const error =
+    status.kind === 'failed' ? status.error
+    : status.kind === 'idle' && problem !== 'nickname-empty' && problem !== 'avatar-invalid' ? problem
+    : null;
+
+  const offline = Object.values(players)
+    .filter((p) => !online[p.id])
+    .sort((a, b) => a.order - b.order);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (problem === null && !pending) onJoin({ nickname, avatar });
+  };
+
+  return (
+    <PhoneShell testId="screen-join">
+      {joinOpen ? (
+        <form className={`${styles.join} ${styles.card}`} aria-label="加入房間" onSubmit={submit} noValidate>
+          <p className={styles.fieldLabel} id={avatarLabel}>頭像</p>
+          <ul className={styles.avatarGrid} aria-labelledby={avatarLabel}>
+            {AVATAR_IDS.map((id) => (
+              <li key={id}>
+                <button
+                  className={styles.pick}
+                  type="button"
+                  aria-label={`頭像 ${id}`}
+                  aria-pressed={id === avatar}
+                  disabled={taken.has(id)}
+                  onClick={() => {
+                    setAvatar(id);
+                    onEdit();
+                  }}
+                >
+                  <Avatar id={id} size={46} className={styles.pickImg} />
+                </button>
+              </li>
+            ))}
+          </ul>
+          <div className={styles.nickHead}>
+            <label className={styles.fieldLabel} htmlFor={nickId}>暱稱</label>
+            <span className={styles.count}>
+              <span className={styles.num}>{nicknameLength(normalizeNickname(nickname))}</span>
+              {' / '}
+              <span className={styles.num}>{NICKNAME_MAX}</span>
+            </span>
+          </div>
+          <input
+            className={styles.nick}
+            id={nickId}
+            type="text"
+            aria-label="暱稱"
+            autoComplete="off"
+            spellCheck={false}
+            value={nickname}
+            onChange={(e) => {
+              setNickname(e.target.value);
+              onEdit();
+            }}
+          />
+          {error !== null && (
+            <p className={styles.fieldError} role="alert">
+              <span className={styles.mark} aria-hidden="true">!</span>
+              {joinErrorMessage(error)}
+            </p>
+          )}
+          <button className={styles.btnPrimary} type="submit" disabled={pending || problem !== null}>
+            {pending ? '加入中…' : '加入'}
+          </button>
+        </form>
+      ) : (
+        <section className={`${styles.message} ${styles.card}`} aria-live="polite">
+          <p className={styles.messageText}>{joinErrorMessage('game-started')}</p>
+        </section>
+      )}
+      <ClaimList players={offline} onClaim={onClaim} />
+    </PhoneShell>
+  );
+}

@@ -1,0 +1,114 @@
+import { useEffect, useState } from 'react';
+import { navigate } from '../../app/route';
+import type { JoinRequest, PlayerId } from '../../game/types';
+import { getFirebase } from '../../net/firebase';
+import { usePresence, usePrivate, usePublic } from '../../net/hooks';
+import { sendIntent } from '../../net/intents';
+import { trackPresence } from '../../net/presence';
+import { newId } from '../../session/newId';
+import { clearPlayerSession, loadPlayerSession, savePlayerSession, type PlayerSession } from '../../session/storage';
+import { joinStatus } from './joinStatus';
+import { JoinPage } from './JoinPage';
+import { KickedPage, LoadingPage } from './KickedPage';
+import { playerScreen } from './playerScreen';
+import { ResumeBanner } from './ResumeBanner';
+import { StartedPage } from './StartedPage';
+import { WaitingPage } from './WaitingPage';
+
+// The saved player, if it is for this room; one for another room counts as none.
+function sessionFor(code: string): PlayerSession | null {
+  const s = loadPlayerSession();
+  return s !== null && s.room === code ? s : null;
+}
+
+interface PlayerAppProps {
+  code: string;
+  resumed: boolean; // the home page brought this phone back (resumed=1)
+}
+
+// The phone for ?room=CODE: holds this phone's saved player, marks it online while there is one,
+// and follows the room's public state and the player's private state to pick the screen. The phone
+// only sends intents; the host answers them.
+export function PlayerApp({ code, resumed }: PlayerAppProps) {
+  const [session, setSession] = useState(() => sessionFor(code));
+  const [pendingAttempt, setPendingAttempt] = useState<string | null>(null); // the last 加入, until a reload
+  const playerId = session?.playerId ?? null;
+  const pub = usePublic(code);
+  const priv = usePrivate(code, playerId);
+  const online = usePresence(code);
+
+  // Online while there is a saved player; the cleanup takes the mark away on unmount and whenever
+  // the player changes (a claim, 不是我／離開房間, 回首頁).
+  useEffect(() => {
+    if (playerId === null) return;
+    return trackPresence(getFirebase().db, code, playerId);
+  }, [code, playerId]);
+
+  const remember = (id: PlayerId) => {
+    const s: PlayerSession = { room: code, playerId: id };
+    savePlayerSession(s);
+    setSession(s);
+  };
+  const forget = () => {
+    if (sessionFor(code) !== null) clearPlayerSession(); // never another room's player
+    setSession(null);
+    setPendingAttempt(null);
+  };
+
+  const status = joinStatus(pendingAttempt, priv);
+
+  const join = (form: Pick<JoinRequest, 'nickname' | 'avatar'>) => {
+    const id = playerId ?? newId();
+    const attempt = newId();
+    remember(id);
+    setPendingAttempt(attempt);
+    sendIntent(getFirebase().db, code, { type: 'join', attempt, playerId: id, ...form }).catch((e: unknown) => {
+      console.error('join: could not send', e);
+      setPendingAttempt((a) => (a === attempt ? null : a)); // let them press 加入 again
+    });
+  };
+  const onEdit = () => {
+    if (status.kind === 'failed') setPendingAttempt(null); // the answer was for the old form
+  };
+  const claim = (id: PlayerId) => {
+    setPendingAttempt(null);
+    remember(id);
+  };
+  const leave = () => {
+    forget();
+    navigate('?room=' + code, true);
+  };
+  const home = () => {
+    forget();
+    navigate('');
+  };
+
+  let screen = playerScreen(pub, priv);
+  // The first 加入 saves a new player id, so its private state loads from scratch for a moment:
+  // keep the join page (showing 加入中…) rather than flash 連線中….
+  if (screen === 'loading' && pub.status === 'ready' && pendingAttempt !== null) screen = 'join';
+
+  if (screen === 'missing-room' || screen === 'kicked') return <KickedPage reason={screen} onHome={home} />;
+  if (screen === 'loading' || pub.status !== 'ready') return <LoadingPage />;
+  const { players, joinOpen } = pub.data;
+  if (screen === 'join') {
+    return (
+      <JoinPage
+        players={players}
+        online={online}
+        joinOpen={joinOpen}
+        ownId={playerId}
+        status={status}
+        onJoin={join}
+        onEdit={onEdit}
+        onClaim={claim}
+      />
+    );
+  }
+  // Joined. The public list and the private state arrive separately; wait for both.
+  const me = playerId !== null ? players[playerId] : undefined;
+  if (me === undefined) return <LoadingPage />;
+  const banner = resumed ? <ResumeBanner nickname={me.nickname} onLeave={leave} /> : undefined;
+  if (screen === 'waiting') return <WaitingPage me={me} count={Object.keys(players).length} banner={banner} />;
+  return <StartedPage me={me} banner={banner} />;
+}

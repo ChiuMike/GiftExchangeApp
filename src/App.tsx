@@ -8,16 +8,17 @@ import { ensureSignedIn, getFirebase } from './net/firebase';
 import { HomePage } from './screens/home/HomePage';
 import { HostApp } from './screens/host/HostApp';
 import { HostTakeover } from './screens/host/HostTakeover';
+import { PlayerApp } from './screens/player/PlayerApp';
 
 type Auth = 'connecting' | 'ready' | 'failed';
 
-// The route seam: Task 11 (player) fills in its screen here.
+// The screen for each route, inside the backdrop App picks for it.
 function routeScreen(route: Route): ReactNode {
   switch (route.kind) {
     case 'home': return <HomePage />;
     case 'host': return <HostApp key={route.code} code={route.code} />;
     case 'hostTakeover': return <HostTakeover key={route.code} code={route.code} hostKey={route.hostKey} />;
-    case 'player': return null;
+    case 'player': return <PlayerApp key={route.code} code={route.code} resumed={route.resumed} />;
   }
 }
 

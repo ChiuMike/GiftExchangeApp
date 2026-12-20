@@ -1,0 +1,319 @@
+/* The phone screens' values, from docs/design/phase-1/join-phone.html, waiting-phone.html,
+   kicked-phone.html and status-phone.html. The top bar is PhoneShell's. */
+
+.card {
+  background: var(--color-card);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+/* the primary button (加入, 回首頁, 是我): the phone bid button's size; Chinese text, so Huninn 24/900 */
+.btnPrimary {
+  width: 100%;
+  height: 64px;
+  font-size: 24px;
+  font-weight: 900;
+  background: var(--color-primary);
+  border: var(--stroke-lg) solid var(--color-outline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+.btnPrimary:disabled {
+  color: var(--color-disabled-text);
+  background: var(--color-disabled);
+  border-color: var(--color-disabled-text);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ── a screen with one sentence (and one button): a white card, the text centred ── */
+.message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-7) var(--space-5) var(--space-6);
+  text-align: center;
+}
+.messageText {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.35;
+}
+/* kicked, missing room, loading: centred in the height below the garland and the title */
+.centered {
+  margin: auto 0;
+}
+/* status-phone.html: a Chinese sentence breaks only after punctuation */
+.keepAll {
+  word-break: keep-all;
+}
+
+/* ── the join form: avatar, nickname, 加入 ── */
+.join {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4) var(--space-3) var(--space-5);
+}
+.fieldLabel {
+  margin: 0 var(--space-1) var(--space-2);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--color-text-muted);
+}
+/* 24 avatars, 6 a row (about 46px). Taken ones are grey and can't be pressed; the chosen one has a
+   berry-pink ring with an outline round it */
+.avatarGrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: var(--space-3) 10px;
+}
+.pick {
+  display: block;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-pill);
+}
+.pickImg {
+  width: 100%;
+  height: auto;
+}
+.pick[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px var(--color-primary), 0 0 0 5px var(--color-outline);
+}
+.pick:disabled {
+  cursor: not-allowed;
+}
+.pick:disabled .pickImg {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+.nickHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: var(--space-5);
+}
+.count {
+  margin-right: var(--space-1);
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--color-text-muted);
+}
+.num {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+/* 20px: at 16px or more iOS Safari doesn't zoom in on focus */
+.nick {
+  width: 100%;
+  height: 52px;
+  padding: 0 var(--space-4);
+  font-size: 20px;
+  font-weight: 800;
+  background: var(--color-card-tint);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-md);
+}
+/* the error: a bubble whose tail points at the field. Warning colours: pale orange, an orange 「!」 */
+.fieldError {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: var(--space-2) var(--space-3);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+  background: var(--color-warning-soft);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-md);
+}
+.fieldError::before {
+  content: "";
+  position: absolute;
+  left: 24px;
+  top: -10px;
+  width: 15px;
+  height: 15px;
+  background: var(--color-warning-soft);
+  border-top: var(--stroke-md) solid var(--color-outline);
+  border-left: var(--stroke-md) solid var(--color-outline);
+  transform: rotate(45deg);
+}
+.mark {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  background: var(--color-warning);
+  border: var(--stroke-sm) solid var(--color-outline);
+  border-radius: var(--radius-pill);
+}
+.join .btnPrimary {
+  margin-top: var(--space-5);
+}
+
+/* ── already joined: tap your name to claim it (offline players only). The title sits straight on
+   the green, so it uses the main text colour ── */
+.claim {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+.claimTitle {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+.claimList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-3);
+}
+.claimBtn {
+  width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-2);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: left;
+  background: var(--color-card);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+.claimName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ── claim confirmation, in Modal's phone card: the avatar left of the question ── */
+.dialogWho {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+.dialogQ {
+  margin: 0;
+  min-width: 0;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+/* two buttons side by side, sized like 加入; 取消 is white */
+.dialogActions {
+  width: 100%;
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+.dialogActions .btnPrimary {
+  flex: 1;
+  width: auto;
+}
+.btnCancel {
+  flex: 1;
+  height: 64px;
+  font-size: 24px;
+  font-weight: 900;
+  background: var(--color-card);
+  border: var(--stroke-lg) solid var(--color-outline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+/* ── welcome back, after a reopen: a pale yellow strip with a small button on the right ── */
+.welcome {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  background: var(--color-accent-soft);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+.welcomeText {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 900;
+}
+.btnSmall {
+  height: 40px;
+  padding: 0 var(--space-3);
+  font-size: 16px;
+  font-weight: 800;
+  background: var(--color-card);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── waiting: your avatar and name, the status, then the head count; centred in the height left ── */
+.waiting {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+}
+.me {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-6) var(--space-5) var(--space-5);
+}
+.meName {
+  margin: var(--space-3) 0 0;
+  font-size: 24px;
+  font-weight: 900;
+}
+.meStatus {
+  width: 100%;
+  margin: var(--space-5) 0 0;
+  padding-top: var(--space-4);
+  font-size: 21px;
+  font-weight: 900;
+  text-align: center;
+  border-top: var(--stroke-sm) dashed var(--color-disabled-text);
+}
+/* the count sits straight on the green, in the main text colour; the number in Fredoka with a
+   yellow highlighter underline (as in the lobby) */
+.joined {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 900;
+}
+.joined b {
+  padding: 0 var(--space-1);
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  background: linear-gradient(transparent 55%, var(--color-accent) 55%);
+}
