@@ -5,31 +5,40 @@ export interface PlayerSession { room: string; playerId: PlayerId }
 const PLAYER_KEY = 'gift-auction:player';
 const hostKeyName = (code: string) => `gift-auction:host:${code}`;
 
-export function loadPlayerSession(st: Storage = localStorage): PlayerSession | null {
+// Every access goes through this, inside a try: with storage blocked (Safari's "Block All Cookies"),
+// reading the localStorage global itself throws, and a full or old private-mode storage refuses writes.
+// Then nothing is saved and nothing reads back: no saved player, no host key.
+function attempt<T>(fallback: T, use: (st: Storage) => T, st?: Storage): T {
   try {
-    const raw = st.getItem(PLAYER_KEY);
+    return use(st ?? localStorage);
+  } catch {
+    return fallback;
+  }
+}
+
+export function loadPlayerSession(st?: Storage): PlayerSession | null {
+  return attempt(null, (s) => {
+    const raw = s.getItem(PLAYER_KEY);
     if (raw === null) return null;
     const v: unknown = JSON.parse(raw);
     if (typeof v !== 'object' || v === null) return null;
     const { room, playerId } = v as Record<string, unknown>;
     return typeof room === 'string' && typeof playerId === 'string' ? { room, playerId } : null;
-  } catch {
-    return null;
-  }
+  }, st);
 }
 
-export function savePlayerSession(s: PlayerSession, st: Storage = localStorage): void {
-  st.setItem(PLAYER_KEY, JSON.stringify(s));
+export function savePlayerSession(session: PlayerSession, st?: Storage): void {
+  attempt(undefined, (s) => s.setItem(PLAYER_KEY, JSON.stringify(session)), st);
 }
 
-export function clearPlayerSession(st: Storage = localStorage): void {
-  st.removeItem(PLAYER_KEY);
+export function clearPlayerSession(st?: Storage): void {
+  attempt(undefined, (s) => s.removeItem(PLAYER_KEY), st);
 }
 
-export function loadHostKey(code: string, st: Storage = localStorage): string | null {
-  return st.getItem(hostKeyName(code));
+export function loadHostKey(code: string, st?: Storage): string | null {
+  return attempt(null, (s) => s.getItem(hostKeyName(code)), st);
 }
 
-export function saveHostKey(code: string, key: string, st: Storage = localStorage): void {
-  st.setItem(hostKeyName(code), key);
+export function saveHostKey(code: string, key: string, st?: Storage): void {
+  attempt(undefined, (s) => s.setItem(hostKeyName(code), key), st);
 }

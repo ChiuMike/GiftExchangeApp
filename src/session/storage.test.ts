@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   clearPlayerSession, loadHostKey, loadPlayerSession, saveHostKey, savePlayerSession,
 } from './storage';
@@ -41,5 +41,37 @@ describe('host key', () => {
     expect(loadHostKey('K7PQ', st)).toBe('a');
     expect(loadHostKey('M2XA', st)).toBe('b');
     expect(loadHostKey('ZZZZ', st)).toBeNull();
+  });
+});
+
+// Safari with "Block All Cookies": reading the localStorage global itself throws SecurityError.
+describe('blocked storage', () => {
+  let saved: PropertyDescriptor | undefined;
+  beforeEach(() => {
+    saved = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get() { throw new DOMException('The operation is insecure.', 'SecurityError'); },
+    });
+  });
+  afterEach(() => {
+    if (saved) Object.defineProperty(globalThis, 'localStorage', saved);
+    else delete (globalThis as { localStorage?: Storage }).localStorage;
+  });
+
+  it('acts as no saved session or host key, and never throws', () => {
+    expect(() => localStorage).toThrow('insecure'); // the simulation holds
+    expect(loadPlayerSession()).toBeNull();
+    expect(() => savePlayerSession({ room: 'K7PQ', playerId: 'p1' })).not.toThrow();
+    expect(() => clearPlayerSession()).not.toThrow();
+    expect(loadHostKey('K7PQ')).toBeNull();
+    expect(() => saveHostKey('K7PQ', 'k')).not.toThrow();
+  });
+
+  it('a storage that refuses writes (full, or an old private mode) does not throw either', () => {
+    const st = { ...memoryStorage(), setItem: () => { throw new DOMException('full', 'QuotaExceededError'); } };
+    expect(() => savePlayerSession({ room: 'K7PQ', playerId: 'p1' }, st)).not.toThrow();
+    expect(() => saveHostKey('K7PQ', 'k', st)).not.toThrow();
+    expect(loadPlayerSession(st)).toBeNull();
   });
 });
