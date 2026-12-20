@@ -16,6 +16,7 @@ export function HomePage() {
   const [code, setCode] = useState('');
   const [invalid, setInvalid] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [createFailed, setCreateFailed] = useState(false); // the last 建立房間 failed
 
   // A saved player session: go back into that room if it still lists the player, otherwise forget it.
   useEffect(() => {
@@ -38,11 +39,15 @@ export function HomePage() {
   const create = async () => {
     if (busy) return;
     setBusy(true);
+    setCreateFailed(false);
     try {
       const { code: room, hostKey } = await createRoom(getFirebase().db);
       saveHostKey(room, hostKey);
       navigate('?room=' + room + '&role=host');
-    } catch {
+    } catch (e) {
+      // the database refused (as with rules never deployed) or could not be reached
+      console.error('home: could not create a room', e);
+      setCreateFailed(true);
       setBusy(false);
     }
   };
@@ -63,6 +68,11 @@ export function HomePage() {
       <h1 className={styles.title}>交換禮物拍賣會</h1>
       <section className={styles.card} aria-label="開始" data-light-ui>
         <button className={styles.create} type="button" onClick={create} disabled={busy}>建立房間</button>
+        {createFailed && (
+          <p className={styles.error} role="alert" data-light-ui>
+            <span className={styles.mark} aria-hidden="true">!</span>連不上伺服器，請檢查網路後重新整理
+          </p>
+        )}
         <form className={styles.join} onSubmit={join} noValidate>
           <label className={styles.label} htmlFor="room-code">房間代碼</label>
           <div className={styles.row}>
