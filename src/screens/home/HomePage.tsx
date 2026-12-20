@@ -3,9 +3,11 @@ import { get, ref } from 'firebase/database';
 import { navigate } from '../../app/route';
 import { isRoomCode } from '../../game/roomCode';
 import { getFirebase } from '../../net/firebase';
+import { normalizePublic } from '../../net/hooks';
 import { P } from '../../net/paths';
 import { createRoom } from '../../net/room';
 import { clearPlayerSession, loadPlayerSession, saveHostKey } from '../../session/storage';
+import { homeResume } from './homeResume';
 import styles from './HomePage.module.css';
 
 // The home screen's content only: App supplies the backdrop. Same markup for the host (>639px)
@@ -15,7 +17,7 @@ export function HomePage() {
   const [invalid, setInvalid] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  // A saved player session: go back into that room if it still exists, otherwise forget it.
+  // A saved player session: go back into that room if it still lists the player, otherwise forget it.
   useEffect(() => {
     const session = loadPlayerSession();
     if (!session) return;
@@ -23,8 +25,11 @@ export function HomePage() {
     get(ref(getFirebase().db, P.pub(session.room)))
       .then((snap) => {
         if (!live) return;
-        if (snap.exists()) navigate('?room=' + session.room + '&resumed=1', true);
-        else clearPlayerSession();
+        if (homeResume(session, normalizePublic(snap.val())) === 'resume') {
+          navigate('?room=' + session.room + '&resumed=1', true);
+        } else {
+          clearPlayerSession();
+        }
       })
       .catch(() => { /* offline: stay on the home page */ });
     return () => { live = false; };
