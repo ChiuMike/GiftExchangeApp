@@ -117,7 +117,10 @@ function hillPath(ground: (x: number) => number, x0: number, x1: number): string
 const clamp01 = (n: number) => Math.min(1, Math.max(0, n));
 
 // keepOut: the light UI in viewport px, solid drop shadows included. Same input, same output.
+// Nothing in a window of zero width or height (scale 0), where the hill outline would have no
+// points (zero width) or never end (zero height).
 export function layoutScene(fit: StageFit, viewW: number, viewH: number, keepOut: Box[]): SceneLayout {
+  if (!(fit.scale > 0)) return { back: null, front: '', layers: [[], [], []] };
   const { scale, left } = fit;
   const x0 = -left / scale; // window left edge, scene units
   const x1 = (viewW - left) / scale; // window right edge

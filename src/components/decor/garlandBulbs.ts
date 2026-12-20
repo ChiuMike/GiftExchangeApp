@@ -57,7 +57,9 @@ export function garlandWire(first: number, last: number): string {
 }
 
 // The spans that cover the whole window width, in stage units, aligned to the stage.
+// None in a window of zero width or height (scale 0), where the range would be infinite.
 export function garlandSpans(fit: StageFit, viewW: number): [first: number, last: number] {
+  if (!(fit.scale > 0)) return [0, 0];
   const x0 = -fit.left / fit.scale;
   const x1 = (viewW - fit.left) / fit.scale;
   return [Math.floor(x0 / SPAN), Math.ceil(x1 / SPAN)];

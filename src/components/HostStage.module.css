@@ -1,7 +1,7 @@
-/* The whole window: green backdrop, then (back to front) scene, snow, garland and stage.
+/* The whole window: green backdrop, then (back to front) scene, snow, garland, stage and overlay.
    A stacking context, so the scene and snow (negative z-index) sit above this background and below
-   the stage. --stage-scale, --stage-left and --stage-top are set inline for anything that has to follow
-   the stage outside it (style guide §5). */
+   the stage. --stage-scale, --stage-left and --stage-top are set inline here and inherited by the
+   overlay slot, whose modals follow the stage with them (style guide §5). */
 .root {
   position: absolute;
   inset: 0;
@@ -16,4 +16,13 @@
   position: absolute;
   transform-origin: 0 0;
   overflow: hidden;
+}
+
+/* The overlay slot over the whole window, in front of everything. Empty, it lets clicks through;
+   a modal in it takes them back. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
 }

@@ -112,4 +112,10 @@ describe('layoutScene', () => {
     expect(xs[0]).toBeLessThan(fit.left);
     expect(xs[xs.length - 1]).toBeGreaterThan(fit.left + 1280 * fit.scale);
   });
+
+  it('draws nothing, and returns, in a window of zero height or width', () => {
+    const empty = { back: null, front: '', layers: [[], [], []] };
+    expect(layoutScene(stageFit(0, 720), 0, 720, [])).toEqual(empty);
+    expect(layoutScene(stageFit(1280, 0), 1280, 0, [])).toEqual(empty);
+  });
 });
