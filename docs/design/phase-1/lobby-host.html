@@ -522,6 +522,68 @@
     gap: var(--space-4);
     margin-top: var(--space-6);
   }
+  /* 結束派對確認：橘色驚嘆號圓牌（「請手動複製」的記號放大），提醒這一步不能復原 */
+  .dialog-mark {
+    width: 72px;
+    height: 72px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1;
+    background: var(--color-warning);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-sm);
+  }
+  .dialog-note { line-height: 1.5; }
+
+  /* ── 右上角工具列（第 1 階段追加，2026-12-20）：燈串下方、右邊距 32px。
+     按鈕只有圖示，44×44，用小按鈕樣式（白底、--stroke-md、--radius-md、--shadow-sm），圖示 22px。
+     滑鼠移上去或用鍵盤移到按鈕時，按鈕下方出現深色小標籤，寫按鈕的名稱。
+     目前只有「結束派對」；第 6 階段的靜音按鈕排在它左邊，間距 12 ── */
+  .toolbar {
+    position: absolute;
+    top: calc(40px + var(--space-4));
+    right: var(--space-7);
+    display: flex;
+    gap: var(--space-3);
+  }
+  .btn-tool {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: var(--color-card);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-tool svg { width: 22px; height: 22px; }
+  .btn-tool[hidden] { display: none; }
+  .btn-tool-tip {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--color-text);
+    color: var(--color-text-on-dark);
+    font-size: 16px;
+    font-weight: 800;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+  @media (hover: hover) { .btn-tool:hover .btn-tool-tip { opacity: 1; } }
+  .btn-tool:focus-visible .btn-tool-tip,
+  .btn-tool.show-tip .btn-tool-tip { opacity: 1; }
 </style>
 </head>
 <body>
@@ -695,6 +757,14 @@
       </button>
     </nav>
   </div>
+
+  <!-- 右上角工具列：每個控場中的主畫面都有 -->
+  <div class="toolbar" role="toolbar" aria-label="主持人工具">
+    <button class="btn-tool" type="button" aria-label="結束派對">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M10 12h10M16 8l4 4-4 4"/></g></svg>
+      <span class="btn-tool-tip" aria-hidden="true">結束派對</span>
+    </button>
+  </div>
 </main>
 <!-- 設定彈窗：第 1 階段只有主持人網址和複製；遊戲設定從第 2 階段起才加 -->
 <div class="modal-layer" id="modal-settings" hidden>
@@ -731,6 +801,20 @@
     </section>
   </div>
 </div>
+<div class="modal-layer" id="modal-end-party" hidden>
+  <div class="modal-backdrop"></div>
+  <div class="modal-stage">
+    <section class="dialog dialog-confirm card" role="alertdialog" aria-modal="true" aria-labelledby="end-q" aria-describedby="end-note">
+      <span class="dialog-mark" aria-hidden="true">!</span>
+      <h2 class="dialog-q" id="end-q">結束派對並刪除房間？</h2>
+      <p class="dialog-note" id="end-note">房間和所有資料都會立刻刪除，無法復原。<br>大家的手機會顯示「派對結束了」。</p>
+      <div class="dialog-actions">
+        <button class="btn-dialog" type="button">取消</button>
+        <button class="btn-dialog btn-dialog-primary" type="button">結束並刪除</button>
+      </div>
+    </section>
+  </div>
+</div>
 <script>
   // 設計稿的變化版：網址加 ?v=… 切換；index.html 把每個版本並排顯示。
   //   （沒有 ?v）16 人，› 可以按
@@ -738,7 +822,11 @@
   //   settings：設定彈窗打開，主持人網址的金鑰遮成 ••••
   //   copy-failed：按了「複製」但剪貼簿失敗，換成完整網址並選取，顯示「請手動複製」
   //   kick：按了阿明的 ✕，跳出確認視窗
+  //   end-party：按了右上角「結束派對」，跳出確認視窗
+  //   tip：滑鼠移到右上角的圖示上，下方出現小標籤「結束派對」
   const variant = new URLSearchParams(location.search).get('v');
+  if (variant === 'end-party') document.getElementById('modal-end-party').hidden = false;
+  if (variant === 'tip') document.querySelector('.btn-tool').classList.add('show-tip');
   if (variant === 'few') {
     document.querySelectorAll('.player-grid .player:nth-child(n+3)').forEach((el) => el.remove());
     document.querySelector('.joined b').textContent = '2';

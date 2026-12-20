@@ -171,6 +171,23 @@
   }
   /* 在燈串和標題以下的範圍上下置中 */
   .message { margin: auto 0; }
+  /* 派對結束：上面放禮物盒（號碼圓牌改放愛心），跟「找不到房間」這類出錯的畫面區分開來 */
+  .ended-art {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin-bottom: calc(var(--space-6) * -1 + var(--space-2));
+  }
+  .ended-art img { display: block; width: 100%; height: 100%; }
+  .ended-art span {
+    position: absolute;
+    left: 50%;
+    top: 68%;
+    transform: translate(-50%, -50%);
+    font-size: 18px;
+    line-height: 1;
+    color: var(--color-primary);
+  }
 </style>
 </head>
 <body>
@@ -209,6 +226,7 @@
   </header>
 
   <section class="message card" aria-live="polite">
+    <div class="ended-art" aria-hidden="true" hidden><img src="../assets/gift-box.svg" alt=""><span>♥</span></div>
     <p class="message-text">你已被主持人移出房間</p>
     <button class="btn-primary" type="button">回首頁</button>
   </section>
@@ -217,8 +235,13 @@
   // 設計稿的變化版：網址加 ?v=… 切換；index.html 把每個版本並排顯示。
   //   （沒有 ?v）被主持人移出房間
   //   missing：網址的房間代碼找不到房間
+  //   ended：主持人按了「結束派對」，房間刪除了
   const variant = new URLSearchParams(location.search).get('v');
   if (variant === 'missing') document.querySelector('.message-text').textContent = '找不到這個房間';
+  if (variant === 'ended') {
+    document.querySelector('.ended-art').hidden = false;
+    document.querySelector('.message-text').textContent = '派對結束了，謝謝參加！';
+  }
 </script>
 <script>
   // 固定種子的亂數（mulberry32）：同一個種子每次得到同一串數字。雪花和燈泡看起來隨機，

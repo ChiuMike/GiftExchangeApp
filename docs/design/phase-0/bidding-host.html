@@ -402,6 +402,51 @@
     box-shadow: none;
     cursor: not-allowed;
   }
+  /* ── 右上角工具列（第 1 階段追加，2026-12-20）：燈串下方、右邊距 32px。
+     按鈕只有圖示，44×44，用小按鈕樣式（白底、--stroke-md、--radius-md、--shadow-sm），圖示 22px。
+     滑鼠移上去或用鍵盤移到按鈕時，按鈕下方出現深色小標籤，寫按鈕的名稱。
+     目前只有「結束派對」；第 6 階段的靜音按鈕排在它左邊，間距 12 ── */
+  .toolbar {
+    position: absolute;
+    top: calc(40px + var(--space-4));
+    right: var(--space-7);
+    display: flex;
+    gap: var(--space-3);
+  }
+  .btn-tool {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    background: var(--color-card);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-tool svg { width: 22px; height: 22px; }
+  .btn-tool[hidden] { display: none; }
+  .btn-tool-tip {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--color-text);
+    color: var(--color-text-on-dark);
+    font-size: 16px;
+    font-weight: 800;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+  @media (hover: hover) { .btn-tool:hover .btn-tool-tip { opacity: 1; } }
+  .btn-tool:focus-visible .btn-tool-tip,
+  .btn-tool.show-tip .btn-tool-tip { opacity: 1; }
 </style>
 </head>
 <body>
@@ -592,6 +637,17 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 L17 12 L9 20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </button>
     </nav>
+  </div>
+  <!-- 右上角工具列：每個控場中的主畫面都有 -->
+  <div class="toolbar" role="toolbar" aria-label="主持人工具">
+    <button class="btn-tool" id="tool-mute" type="button" aria-label="靜音" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></g></svg>
+      <span class="btn-tool-tip" aria-hidden="true">靜音</span>
+    </button>
+    <button class="btn-tool" type="button" aria-label="結束派對">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M10 12h10M16 8l4 4-4 4"/></g></svg>
+      <span class="btn-tool-tip" aria-hidden="true">結束派對</span>
+    </button>
   </div>
 </main>
 <script>
@@ -822,6 +878,12 @@
   fit();
   // 字型載入後按鈕寬度會變，雪景要重新量一次介面的位置
   document.fonts.ready.then(fit);
+</script>
+<script>
+  // 設計稿的變化版：網址加 ?v=… 切換。
+  //   （沒有 ?v）右上角只有「結束派對」
+  //   mute：第 6 階段加上靜音按鈕，排在「結束派對」左邊
+  if (new URLSearchParams(location.search).get("v") === "mute") document.getElementById("tool-mute").hidden = false;
 </script>
 </body>
 </html>
