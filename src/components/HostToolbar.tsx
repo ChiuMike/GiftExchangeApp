@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ConfirmDialog } from './ConfirmDialog';
 import styles from './HostToolbar.module.css';
 
@@ -7,10 +7,17 @@ import styles from './HostToolbar.module.css';
 // A group, not role="toolbar": that role promises arrow-key movement, and the arrows drive ‹ ›.
 export function HostToolbar({ onEndParty }: { onEndParty: () => void }) {
   const [confirming, setConfirming] = useState(false);
+  const endButton = useRef<HTMLButtonElement>(null);
+  // Closing the dialog hands focus back to the button (Modal), and after Escape that counts as keyboard
+  // focus: its name would stay on the projector until the host clicked elsewhere. Modal's cleanup runs
+  // first, so this takes the focus back off. On mount the button has no focus and blur does nothing.
+  useEffect(() => {
+    if (!confirming) endButton.current?.blur();
+  }, [confirming]);
   return (
     <>
       <div className={styles.toolbar} role="group" aria-label="主持人工具">
-        <button data-press="sink" className={styles.btn} type="button" aria-label="結束派對" onClick={() => setConfirming(true)}>
+        <button ref={endButton} data-press="sink" className={styles.btn} type="button" aria-label="結束派對" onClick={() => setConfirming(true)}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <g fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" />

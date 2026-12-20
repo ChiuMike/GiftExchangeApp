@@ -51,6 +51,10 @@ test('取消 and Escape keep the room', async ({ browser, page: host }) => {
     await expect(endDialog(host)).toBeVisible();
     await host.keyboard.press('Escape');
     await expect(endDialog(host)).toBeHidden();
+    // The dialog hands focus back to the button. Its name must not stay on the projector once the
+    // mouse has left it.
+    await host.mouse.move(400, 400);
+    await expect(endButton(host).getByText('結束派對', { exact: true })).toHaveCSS('opacity', '0');
 
     await expect(host.getByTestId('joined-count')).toHaveText('已加入 1 人');
     await expect(phone.page.getByTestId('screen-waiting')).toBeVisible();
