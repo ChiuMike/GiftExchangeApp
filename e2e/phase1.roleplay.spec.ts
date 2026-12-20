@@ -3,6 +3,7 @@ import { BASE_URL, fillJoin, joinAs, newPhone, playerIdOf, shot } from './helper
 
 const nn = (n: number) => String(n).padStart(2, '0');
 const WAIT = { timeout: 30_000 };
+const savedPlayer = (p: Page) => p.evaluate(() => localStorage.getItem('gift-auction:player'));
 
 test('phase 1 role-play: one host screen, 12 phones', async ({ browser, page: host }) => {
   test.setTimeout(300_000);
@@ -64,6 +65,12 @@ test('phase 1 role-play: one host screen, 12 phones', async ({ browser, page: ho
     await expect(p11.page.getByTestId('screen-kicked')).toBeVisible(WAIT);
     await expect(host.getByTestId('joined-count')).toHaveText('已加入 11 人', WAIT);
     await shootAll('03-kicked');
+    // the kicked phone forgets its player but keeps the kicked screen; a re-scan starts at the join page
+    await expect.poll(() => savedPlayer(p11.page), WAIT).toBeNull();
+    await expect(p11.page.getByTestId('screen-kicked')).toBeVisible();
+    await p11.page.goto(`?room=${code}`);
+    await expect(p11.page.getByTestId('screen-join')).toBeVisible(WAIT);
+    await shot(p11.page, '03b-kicked-rescan', 'p11');
 
     // 4. p03 drops and comes back with its saved storage
     const p03 = phones.get('p03')!;

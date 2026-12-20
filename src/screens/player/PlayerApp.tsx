@@ -88,6 +88,14 @@ export function PlayerApp({ code, resumed }: PlayerAppProps) {
   // keep the join page (showing 加入中…) rather than flash 連線中….
   if (screen === 'loading' && pub.status === 'ready' && pendingAttempt !== null) screen = 'join';
 
+  // Kicked: forget the saved player now, so reopening the room URL (a re-scan) starts at the join page
+  // with a new player. The React state keeps the kicked screen until 回首頁.
+  useEffect(() => {
+    if (screen !== 'kicked') return;
+    const saved = loadPlayerSession();
+    if (saved?.room === code && saved.playerId === playerId) clearPlayerSession();
+  }, [screen, code, playerId]);
+
   if (screen === 'missing-room' || screen === 'kicked') return <KickedPage reason={screen} onHome={home} />;
   if (screen === 'loading' || pub.status !== 'ready') return <LoadingPage />;
   const { players, joinOpen } = pub.data;
