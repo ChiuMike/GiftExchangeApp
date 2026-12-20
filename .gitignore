@@ -1,3 +1,9 @@
 .claude/settings.local.json
 .claude/worktrees/
 test-results/
+
+node_modules/
+dist/
+playwright-report/
+*-debug.log
+.firebase/

@@ -1,0 +1,33 @@
+{
+  "name": "gift-exchange-auction",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc -b && vite build",
+    "emulators": "firebase emulators:start --only auth,database --project demo-gift-auction",
+    "test:unit": "vitest run --exclude \"**/*.emu.test.ts\"",
+    "test:emu": "firebase emulators:exec --only auth,database --project demo-gift-auction \"vitest run emu.test\"",
+    "test:e2e": "firebase emulators:exec --only auth,database --project demo-gift-auction \"playwright test\"",
+    "test": "npm run test:unit && npm run test:emu"
+  },
+  "dependencies": {
+    "firebase": "^13.5.1",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "firebase-tools": "^15.40.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}
