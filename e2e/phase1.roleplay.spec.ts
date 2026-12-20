@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { BASE_URL, fillJoin, joinAs, newPhone, playerIdOf, shot } from './helpers';
+import { BASE_URL, fillJoin, joinAs, newPhone, playerIdOf, pressRecords, recordPresses, shot } from './helpers';
 
 const nn = (n: number) => String(n).padStart(2, '0');
 const WAIT = { timeout: 30_000 };
@@ -125,11 +125,19 @@ test('phase 1 role-play: one host screen, 12 phones', async ({ browser, page: ho
     await shootAll('05b-claimed');
 
     // 6. ArrowRight starts, ArrowLeft returns to the lobby
+    // (each key also plays the press on the matching on-screen ‹ › for about 150 ms)
     const joined = [...phones.entries()].filter(([who]) => who !== 'p11');
+    const keyPressShown = (label: string) =>
+      expect
+        .poll(async () => (await pressRecords(host)).some((r) => r.name.includes(label) && r.off !== undefined && r.off - r.on >= 140), WAIT)
+        .toBe(true);
+    await recordPresses(host);
     await host.keyboard.press('ArrowRight');
+    await keyPressShown('開始遊戲');
     for (const [, p] of joined) await expect(p.page.getByTestId('screen-started')).toBeVisible(WAIT);
     await shootAll('06a-started');
     await host.keyboard.press('ArrowLeft');
+    await keyPressShown('上一步');
     for (const [, p] of joined) await expect(p.page.getByTestId('screen-waiting')).toBeVisible(WAIT);
     await expect(host.getByTestId('joined-count')).toHaveText('已加入 11 人', WAIT);
     await shootAll('06b-back-to-lobby');
