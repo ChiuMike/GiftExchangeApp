@@ -38,9 +38,23 @@ button {
 [data-press] {
   transition: transform 80ms ease-out, box-shadow 80ms ease-out;
 }
+[data-press="sink"] {
+  position: relative; /* anchors the hit-area strip below */
+}
 [data-press="sink"]:not(:disabled):is(:active, [data-pressed]) {
   transform: translateY(var(--sink));
   box-shadow: 0 0 0 var(--color-outline);
+}
+/* The press moves the button's hit area down with it. While pressed, and for a moment after
+   ([data-settling], pressFeedback.ts), an invisible strip covers where the top of the button was
+   (plus the 2px hover lift and the 4px widest border), so a press that started there still clicks. */
+[data-press="sink"]:not(:disabled):is(:active, [data-pressed], [data-settling])::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 100%;
+  height: calc(var(--sink) + 6px);
 }
 [data-press="shrink"]:not(:disabled):is(:active, [data-pressed]) {
   transform: scale(0.94);

@@ -46,6 +46,58 @@ test('host home: hover lifts, press sinks by the shadow, a drag-off release does
   expect(new URL(page.url()).search).toBe('');
 });
 
+// The press moves the button down by its shadow; a press that starts in that top strip must
+// still click (the hit area keeps covering where the button was).
+test('host home: a held press near the top edge still clicks', async ({ page }) => {
+  await page.goto('');
+  const create = page.getByRole('button', { name: '建立房間' });
+  const box = (await create.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 4);
+  await page.waitForTimeout(150);
+  await page.mouse.down();
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+  await page.waitForURL(/role=host/, WAIT);
+});
+
+test('phone: a held touch near the top edge still clicks', async ({ browser }) => {
+  test.skip(test.info().project.name !== 'chrome', 'touch events are sent through Chrome DevTools Protocol');
+  const phone = await newPhone(browser);
+  try {
+    await phone.page.goto('');
+    const join = phone.page.getByRole('button', { name: '加入', exact: true });
+    const box = (await join.boundingBox())!;
+    const cdp = await phone.context.newCDPSession(phone.page);
+    const point = { x: box.x + box.width / 2, y: box.y + 1, radiusX: 1, radiusY: 1 };
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+    await phone.page.waitForTimeout(110);
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    // 加入 with no code shows the hint, so the click arrived
+    await expect(phone.page.getByText('請輸入大螢幕上的 4 碼房間代碼')).toBeVisible(WAIT);
+  } finally {
+    await phone.context.close();
+  }
+});
+
+test('host home: a right-click does not press a button', async ({ page }) => {
+  await page.goto('');
+  const create = page.getByRole('button', { name: '建立房間' });
+  await create.hover();
+  await page.mouse.down({ button: 'right' });
+  await expect(create).not.toHaveAttribute('data-pressed');
+  await page.mouse.up({ button: 'right' });
+});
+
+test('host home: a context menu releases a pressed button', async ({ page }) => {
+  // (Ctrl-click on a Mac opens the menu, and the pointerup may never come)
+  await page.goto('');
+  const create = page.getByRole('button', { name: '建立房間' });
+  await create.dispatchEvent('pointerdown', { pointerId: 1, button: 0, bubbles: true });
+  await expect(create).toHaveAttribute('data-pressed', '');
+  await create.dispatchEvent('contextmenu', { bubbles: true });
+  await expect(create).not.toHaveAttribute('data-pressed', WAIT);
+});
+
 test('host lobby: a disabled › does not move', async ({ page }) => {
   await createRoom(page);
   const next = page.getByRole('button', { name: /開始遊戲/ });
