@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { goOffline, goOnline } from 'firebase/database';
+import { goOffline, goOnline, onValue, ref } from 'firebase/database';
 import { generateRoomCode } from '../game/roomCode';
 import { trackPresence, watchPresence } from './presence';
 import { testFirebase, waitFor } from './testing';
@@ -25,6 +25,25 @@ describe('presence (emulator)', () => {
     } finally {
       goOnline(A.db);
       stopTrack();
+      stopWatch();
+    }
+  });
+
+  it('stopping right after tracking never leaves a late mark', async () => {
+    const [A, B] = [await testFirebase(), await testFirebase()];
+    const code = generateRoomCode();
+    let latest: Record<string, true> | null = null;
+    const stopWatch = watchPresence(B.db, code, (o) => { latest = o; });
+    try {
+      await waitFor(() => latest !== null);
+      let connected = false;
+      const offConn = onValue(ref(A.db, '.info/connected'), (s) => { connected = s.val() === true; });
+      await waitFor(() => connected);
+      offConn();
+      trackPresence(A.db, code, 'p1')();
+      await new Promise((r) => setTimeout(r, 1000));
+      expect(latest).toEqual({});
+    } finally {
       stopWatch();
     }
   });
