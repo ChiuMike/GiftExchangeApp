@@ -1,3 +1,4 @@
+/// <reference lib="dom" /> // page.evaluate() callbacks run in the browser
 import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 import type { AvatarId } from '../src/game/types';
 
