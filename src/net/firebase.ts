@@ -46,3 +46,9 @@ export async function ensureSignedIn(auth: Auth): Promise<string> {
   const cred = await signInAnonymously(auth);
   return cred.user.uid;
 }
+
+// The app's sign-in. A broken config makes getFirebase throw (getDatabase needs a databaseURL); inside
+// the promise chain that is a rejection too, so App shows 連不上伺服器 instead of a blank page.
+export function signIn(handles: () => FirebaseHandles = getFirebase): Promise<string> {
+  return Promise.resolve().then(() => ensureSignedIn(handles().auth));
+}

@@ -4,7 +4,7 @@ import { PhoneBackdrop } from './components/PhoneBackdrop';
 import { useRoute, type Route } from './app/route';
 import { StatusScreen } from './app/StatusScreen';
 import { isPhoneWidth, subscribePhoneWidth } from './app/useIsPhone';
-import { ensureSignedIn, getFirebase } from './net/firebase';
+import { signIn } from './net/firebase';
 import { HomePage } from './screens/home/HomePage';
 import { HostApp } from './screens/host/HostApp';
 import { HostTakeover } from './screens/host/HostTakeover';
@@ -29,7 +29,7 @@ export default function App() {
 
   useEffect(() => {
     let live = true;
-    ensureSignedIn(getFirebase().auth).then(
+    signIn().then(
       () => { if (live) setAuth('ready'); },
       () => { if (live) setAuth('failed'); },
     );
