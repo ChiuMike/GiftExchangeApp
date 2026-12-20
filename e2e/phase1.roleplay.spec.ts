@@ -24,6 +24,21 @@ test('phase 1 role-play: one host screen, 12 phones', async ({ browser, page: ho
     await expect(host.getByRole('img', { name: '加入房間的 QR code' })).toBeVisible();
     await shootAll('01-room-created');
 
+    // 1b. a phone saved as a player the room does not list (a join the host never answered) stays home
+    const stray = await newPhone(browser);
+    extra.push(stray.context);
+    await stray.page.goto('');
+    await stray.page.evaluate(
+      (room) => localStorage.setItem('gift-auction:player', JSON.stringify({ room, playerId: 'never-answered' })),
+      code,
+    );
+    await stray.page.reload();
+    await expect.poll(() => savedPlayer(stray.page), WAIT).toBeNull();
+    await expect(stray.page.getByRole('button', { name: '建立房間' })).toBeVisible();
+    expect(new URL(stray.page.url()).search).toBe('');
+    await shot(stray.page, '01b-stray-session-stays-home', 'stray');
+    await stray.context.close();
+
     // 2. joining; p01-p10 sequentially, p11 and p12 race for a11
     for (let i = 1; i <= 10; i++) {
       const p = await newPhone(browser);
@@ -123,8 +138,13 @@ test('phase 1 role-play: one host screen, 12 phones', async ({ browser, page: ho
 
     // 8. takeover from another computer
     await host.getByRole('button', { name: '設定' }).click();
-    const url = await host.getByTestId('takeover-url').getAttribute('data-url');
+    const urlBox = host.getByTestId('takeover-url');
+    const url = await urlBox.getAttribute('data-url');
     expect(url).toContain('hostKey=');
+    // on the projector the key is masked; data-url holds the real one
+    const hostKey = new URL(url!).searchParams.get('hostKey')!;
+    await expect(urlBox).toHaveText(/hostKey=••••$/);
+    expect(await urlBox.innerText()).not.toContain(hostKey);
     await shot(host, '08a-settings', 'host');
     const other = await browser.newContext({ baseURL: BASE_URL });
     extra.push(other);
