@@ -11,6 +11,12 @@ describe('parseIntent', () => {
     expect(parseIntent({ ...good, nickname: undefined })).toBeNull();
     expect(parseIntent({ ...good, attempt: undefined })).toBeNull();
   });
+  it('keeps empty nickname/avatar so the reducer can report a joinError', () => {
+    expect(parseIntent({ ...good, nickname: '' })).toEqual({ ...good, nickname: '' });
+    expect(parseIntent({ ...good, avatar: '' })).toEqual({ ...good, avatar: '' });
+    expect(parseIntent({ ...good, playerId: '' })).toBeNull();
+    expect(parseIntent({ ...good, attempt: '' })).toBeNull();
+  });
   it('rejects unknown type and non-objects', () => {
     expect(parseIntent({ type: 'bogus' })).toBeNull();
     expect(parseIntent(null)).toBeNull();
