@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { Modal } from '../../components/Modal';
 import type { Player, PlayerId } from '../../game/types';
+import { nextPick } from './claimPick';
 import styles from './player.module.css';
 
 interface ClaimListProps {
@@ -12,10 +13,14 @@ interface ClaimListProps {
 // join-phone.html: someone who joined before on another phone (or cleared it) taps their name to
 // come back as that player. Nothing to show when every player is online.
 export function ClaimList({ players, onClaim }: ClaimListProps) {
-  const [picked, setPicked] = useState<Player | null>(null);
+  const [picked, setPicked] = useState<PlayerId | null>(null);
   const titleId = useId();
-  // the question goes away if that player comes back online meanwhile
-  const asking = picked && players.some((p) => p.id === picked.id) ? picked : null;
+  // If that player comes back online (or is kicked) before the answer, forget the pick for good, so
+  // the question can't return unasked when they drop offline again. Reset during render, before the
+  // early return; nextPick settles in one step, so this re-renders at most once.
+  const kept = nextPick(picked, players.map((p) => p.id));
+  if (kept !== picked) setPicked(kept);
+  const asking = players.find((p) => p.id === kept) ?? null;
   if (players.length === 0) return null;
   return (
     <section className={styles.claim} aria-labelledby={titleId}>
@@ -23,7 +28,7 @@ export function ClaimList({ players, onClaim }: ClaimListProps) {
       <ul className={styles.claimList}>
         {players.map((p) => (
           <li key={p.id}>
-            <button className={styles.claimBtn} type="button" aria-label={`我是 ${p.nickname}`} onClick={() => setPicked(p)}>
+            <button className={styles.claimBtn} type="button" aria-label={`我是 ${p.nickname}`} onClick={() => setPicked(p.id)}>
               <Avatar id={p.avatar} size={38} />
               <span className={styles.claimName}>{p.nickname}</span>
             </button>
