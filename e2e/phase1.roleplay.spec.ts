@@ -17,6 +17,7 @@ test('phase 1 role-play: one host screen, 12 phones', async ({ browser, page: ho
   try {
     // 1. host creates the room
     await host.goto('');
+    await expect(host.getByText('要當主持人嗎？')).toBeHidden(); // the phone-only host hint
     await host.getByRole('button', { name: '建立房間' }).click();
     const roomCode = host.getByTestId('room-code');
     await expect(roomCode).toHaveText(/^[A-Z0-9]{4}$/);
@@ -34,7 +35,10 @@ test('phase 1 role-play: one host screen, 12 phones', async ({ browser, page: ho
     );
     await stray.page.reload();
     await expect.poll(() => savedPlayer(stray.page), WAIT).toBeNull();
-    await expect(stray.page.getByRole('button', { name: '建立房間' })).toBeVisible();
+    // phone home: no 建立房間 (the host screen is for a projector); a hint to create on a computer
+    await expect(stray.page.getByText('要當主持人嗎？')).toBeVisible();
+    await expect(stray.page.getByRole('button', { name: '建立房間' })).toBeHidden();
+    await expect(stray.page.getByRole('button', { name: '加入', exact: true })).toBeVisible();
     expect(new URL(stray.page.url()).search).toBe('');
     await shot(stray.page, '01b-stray-session-stays-home', 'stray');
     await stray.context.close();

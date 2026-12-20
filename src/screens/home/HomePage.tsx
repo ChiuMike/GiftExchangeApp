@@ -11,7 +11,8 @@ import { homeResume } from './homeResume';
 import styles from './HomePage.module.css';
 
 // The home screen's content only: App supplies the backdrop. Same markup for the host (>639px)
-// and phone (<=639px) layouts; the CSS switches the sizes.
+// and phone (<=639px) layouts; the CSS switches the sizes, and on the phone hides 建立房間 and
+// shows the host hint instead (the host screen is a 1280×720 stage for a projector).
 export function HomePage() {
   const [code, setCode] = useState('');
   const [invalid, setInvalid] = useState(false);
@@ -69,7 +70,7 @@ export function HomePage() {
       <section className={styles.card} aria-label="開始" data-light-ui>
         <button className={styles.create} type="button" onClick={create} disabled={busy}>建立房間</button>
         {createFailed && (
-          <p className={styles.error} role="alert" data-light-ui>
+          <p className={`${styles.error} ${styles.createError}`} role="alert" data-light-ui>
             <span className={styles.mark} aria-hidden="true">!</span>連不上伺服器，請檢查網路後重新整理
           </p>
         )}
@@ -97,6 +98,12 @@ export function HomePage() {
             </p>
           )}
         </form>
+        <div className={styles.hostHint}>
+          <p className={styles.hostHintTitle}>要當主持人嗎？</p>
+          <p className={styles.hostHintText}>
+            請用電腦或平板打開這個網址，按<span className={styles.nowrap}>「建立房間」</span>，接投影當主畫面。想一起玩的話，再用手機掃碼加入。
+          </p>
+        </div>
       </section>
     </div>
   );

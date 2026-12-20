@@ -132,6 +132,9 @@
   border-radius: var(--radius-pill);
 }
 
+/* the host hint is phone-only */
+.hostHint { display: none; }
+
 @media (max-width: 639px) {
   /* in the phone column, vertically centred below the garland */
   .home {
@@ -144,13 +147,30 @@
   }
   .title { font-size: 24px; text-align: center; }
   .card { width: auto; padding: var(--space-5); }
-  .create { height: 64px; font-size: 24px; border-radius: var(--radius-md); box-shadow: var(--shadow-md); }
-  .join { margin-top: var(--space-5); padding-top: var(--space-4); }
+  /* no 建立房間 on the phone: the room code is first in the card and 加入 is the main button */
+  .create, .createError { display: none; }
+  .join { margin-top: 0; padding-top: 0; border-top: none; }
   .label { font-size: 15px; }
   .row { gap: var(--space-3); }
   .input { height: 60px; font-size: 30px; border-radius: var(--radius-md); }
   .input::placeholder { font-size: 20px; }
-  .joinBtn { height: 60px; padding: 0 var(--space-5); font-size: 21px; border-radius: var(--radius-md); }
+  .joinBtn {
+    height: 60px;
+    padding: 0 var(--space-5);
+    font-size: 21px;
+    background: var(--color-primary);
+    border-radius: var(--radius-md);
+  }
+  /* the host hint, below a dashed line like the host layout's one between 建立房間 and the code */
+  .hostHint {
+    display: block;
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: var(--stroke-sm) dashed var(--color-disabled-text);
+  }
+  .hostHintTitle { margin: 0 0 var(--space-1); font-size: 17px; font-weight: 900; }
+  .hostHintText { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.6; color: var(--color-text-muted); }
+  .nowrap { white-space: nowrap; }
   .error { margin-top: var(--space-3); padding: var(--space-2) var(--space-3); font-size: 15px; }
   .error::before { left: 24px; }
   .mark { width: 22px; height: 22px; font-size: 15px; }
