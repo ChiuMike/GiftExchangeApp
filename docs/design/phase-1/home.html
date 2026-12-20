@@ -304,7 +304,8 @@
       border-radius: var(--radius-md);
       box-shadow: var(--shadow-md);
     }
-    .home-join { margin-top: var(--space-5); padding-top: var(--space-4); }
+    /* 手機沒有「建立房間」：房間代碼在卡片最上面，「加入」是唯一的主要按鈕，用主色 */
+    .home-join { margin-top: 0; padding-top: 0; border-top: none; }
     .code-label { font-size: 15px; }
     .code-row { gap: var(--space-3); }
     .code-input { height: 60px; font-size: 30px; border-radius: var(--radius-md); }
@@ -313,8 +314,18 @@
       height: 60px;
       padding: 0 var(--space-5);
       font-size: 21px;
+      background: var(--color-primary);
       border-radius: var(--radius-md);
     }
+    /* 主持人說明：虛線分隔在加入下面（同主畫面版「建立房間」和代碼之間的虛線） */
+    .host-hint {
+      margin-top: var(--space-5);
+      padding-top: var(--space-4);
+      border-top: var(--stroke-sm) dashed var(--color-disabled-text);
+    }
+    .host-hint-title { margin: 0 0 var(--space-1); font-size: 17px; font-weight: 900; }
+    .host-hint-text { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.6; color: var(--color-text-muted); }
+    .host-hint-text .nowrap { white-space: nowrap; }
     /* 錯誤泡泡：同手機加入頁的尺寸 */
     .field-error { margin-top: var(--space-3); padding: var(--space-2) var(--space-3); font-size: 15px; }
     .field-error::before { left: 24px; }
@@ -457,7 +468,7 @@
     </div>
   </section>
 </main>
-<!-- 手機（639px 以下）：同樣的內容，直式版面 -->
+<!-- 手機（639px 以下）：直式版面；沒有「建立房間」，卡片下方改放主持人說明 -->
 <div class="app">
   <svg class="garland" viewBox="0 0 1280 40" preserveAspectRatio="xMinYMin slice" aria-hidden="true">
     <g class="glows"></g>
@@ -467,8 +478,8 @@
   </svg>
   <div class="home-phone">
     <h1 class="home-title">交換禮物拍賣會</h1>
+    <!-- 手機沒有「建立房間」〔使用者決定，2026-12-20〕：主畫面要接投影，用電腦或平板開房 -->
     <section class="home-card card" aria-label="開始">
-      <button class="btn-create" type="button">建立房間</button>
       <div class="home-join">
         <label class="code-label" for="code-phone">房間代碼</label>
         <div class="code-row">
@@ -476,6 +487,10 @@
           <button class="btn-join" type="button">加入</button>
         </div>
         <p class="field-error" role="alert" hidden><span class="mark" aria-hidden="true">!</span>請輸入大螢幕上的 4 碼房間代碼</p>
+      </div>
+      <div class="host-hint">
+        <p class="host-hint-title">要當主持人嗎？</p>
+        <p class="host-hint-text">請用電腦或平板打開這個網址，按<span class="nowrap">「建立房間」</span>，接投影當主畫面。想一起玩的話，再用手機掃碼加入。</p>
       </div>
     </section>
   </div>
