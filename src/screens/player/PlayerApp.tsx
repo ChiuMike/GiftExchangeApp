@@ -36,13 +36,10 @@ export function PlayerApp({ code, resumed }: PlayerAppProps) {
   const pub = usePublic(code);
   const priv = usePrivate(code, playerId);
   const online = usePresence(code);
-
-  // Online while there is a saved player; the cleanup takes the mark away on unmount and whenever
-  // the player changes (a claim, 不是我／離開房間, 回首頁).
-  useEffect(() => {
-    if (playerId === null) return;
-    return trackPresence(getFirebase().db, code, playerId);
-  }, [code, playerId]);
+  // This phone has seen the room alive (even just its join page): if the room then goes missing, the
+  // party has ended rather than the code being wrong (spec §7).
+  const [seen, setSeen] = useState(false);
+  if (pub.status === 'ready' && !seen) setSeen(true);
 
   const remember = (id: PlayerId) => {
     const s: PlayerSession = { room: code, playerId: id };
@@ -83,10 +80,21 @@ export function PlayerApp({ code, resumed }: PlayerAppProps) {
     navigate('');
   };
 
-  let screen = playerScreen(pub, priv);
+  // Ended keeps the saved player, so a reload shows 派對結束了 again; 回首頁 forgets it.
+  let screen = playerScreen(pub, priv, session !== null || seen);
   // The first 加入 saves a new player id, so its private state loads from scratch for a moment:
   // keep the join page (showing 加入中…) rather than flash 連線中….
   if (screen === 'loading' && pub.status === 'ready' && pendingAttempt !== null) screen = 'join';
+  const roomThere = pub.status === 'ready';
+
+  // Online while there is a saved player and the room is there: the rules refuse marks under a deleted
+  // room, so none is tried before the room has loaded (a reload after the party ended) or once it is
+  // gone. The cleanup takes the mark away on unmount, when the party ends and whenever the player
+  // changes (a claim, 不是我／離開房間, 回首頁).
+  useEffect(() => {
+    if (playerId === null || !roomThere) return;
+    return trackPresence(getFirebase().db, code, playerId);
+  }, [code, playerId, roomThere]);
 
   // Kicked: forget the saved player now, so reopening the room URL (a re-scan) starts at the join page
   // with a new player. The React state keeps the kicked screen until 回首頁.
@@ -96,7 +104,9 @@ export function PlayerApp({ code, resumed }: PlayerAppProps) {
     if (saved?.room === code && saved.playerId === playerId) clearPlayerSession();
   }, [screen, code, playerId]);
 
-  if (screen === 'missing-room' || screen === 'kicked') return <KickedPage reason={screen} onHome={home} />;
+  if (screen === 'missing-room' || screen === 'kicked' || screen === 'ended') {
+    return <KickedPage reason={screen} onHome={home} />;
+  }
   if (screen === 'loading' || pub.status !== 'ready') return <LoadingPage />;
   const { players, joinOpen } = pub.data;
   if (screen === 'join') {

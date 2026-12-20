@@ -27,6 +27,15 @@ describe('playerScreen', () => {
     ['ready (started)', 'ready, status joined', pub('started'), priv('joined'), 'started'],
     ['ready (lobby)', 'ready, status kicked', pub('lobby'), priv('kicked'), 'kicked'],
   ] as const)('pub %s, priv %s', (_p, _q, p, q, expected) => {
-    expect(playerScreen(p, q)).toBe(expected);
+    expect(playerScreen(p, q, false)).toBe(expected);
+  });
+
+  // known: this phone joined the room or saw it alive (spec §7). A room that is gone then ended.
+  it.each([
+    ['missing', 'missing', missing, missing, 'ended'],
+    ['loading', 'missing', loading, missing, 'loading'],
+    ['ready (lobby)', 'missing', pub('lobby'), missing, 'join'],
+  ] as const)('known room: pub %s, priv %s', (_p, _q, p, q, expected) => {
+    expect(playerScreen(p, q, true)).toBe(expected);
   });
 });
