@@ -78,3 +78,18 @@ export async function playerIdOf(page: Page): Promise<string> {
   expect(raw).not.toBeNull();
   return (JSON.parse(raw as string) as { playerId: string }).playerId;
 }
+
+// The emulator's database over REST as the owner, which skips database.rules.json: for seeding rooms
+// and reading what the app left behind. `path` has no leading slash, e.g. `rooms/K7PQ`.
+export async function adminDb(
+  path: string,
+  init: { method: 'GET' | 'PUT' | 'DELETE'; body?: unknown } = { method: 'GET' },
+): Promise<unknown> {
+  const res = await fetch(`http://127.0.0.1:9000/${path}.json?ns=demo-gift-auction-default-rtdb`, {
+    method: init.method,
+    headers: { Authorization: 'Bearer owner' },
+    body: init.body === undefined ? undefined : JSON.stringify(init.body),
+  });
+  if (!res.ok) throw new Error(`${init.method} ${path}: ${res.status} ${await res.text()}`);
+  return res.json();
+}

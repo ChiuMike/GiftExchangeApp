@@ -6,6 +6,7 @@ import { getFirebase } from '../../net/firebase';
 import { normalizePublic } from '../../net/hooks';
 import { P } from '../../net/paths';
 import { createRoom } from '../../net/room';
+import { serverNow, sweepStaleRooms } from '../../net/sweep';
 import { clearPlayerSession, loadPlayerSession, saveHostKey } from '../../session/storage';
 import { homeResume } from './homeResume';
 import styles from './HomePage.module.css';
@@ -42,8 +43,14 @@ export function HomePage() {
     setBusy(true);
     setCreateFailed(false);
     try {
-      const { code: room, hostKey } = await createRoom(getFirebase().db);
+      const { db } = getFirebase();
+      const { code: room, hostKey } = await createRoom(db);
       saveHostKey(room, hostKey);
+      // Spec §9: creating a room also deletes rooms idle for more than a day. In the background: a failed
+      // sweep never holds up the new room, and the new room's fresh activity keeps it out of the sweep.
+      void serverNow(db)
+        .then((now) => sweepStaleRooms(db, now))
+        .catch((e: unknown) => console.error('home: could not sweep old rooms', e));
       navigate('?room=' + room + '&role=host');
     } catch (e) {
       // the database refused (as with rules never deployed) or could not be reached
