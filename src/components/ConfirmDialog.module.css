@@ -1,0 +1,44 @@
+/* lobby-host.html ?v=kick and ?v=end-party: art, question, note, then 取消 and the confirm button.
+   Modal supplies the backdrop and the card. */
+.confirm {
+  width: 600px;
+  padding: var(--space-7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.question {
+  margin: var(--space-4) 0 0;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.35;
+}
+.note {
+  margin: var(--space-2) 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+.actions {
+  display: flex;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+/* the host's secondary button (64 high, 22/900); the confirm button in --color-primary */
+.btn {
+  flex: none;
+  height: 64px;
+  padding: 0 var(--space-7);
+  font-size: 22px;
+  font-weight: 900;
+  background: var(--color-card);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  --sink: 5px; /* = the shadow's length: how far a press moves it (global.css) */
+}
+.btnPrimary {
+  background: var(--color-primary);
+}

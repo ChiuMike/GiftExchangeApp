@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
-  clearPlayerSession, loadHostKey, loadPlayerSession, saveHostKey, savePlayerSession,
+  clearHostKey, clearPlayerSession, loadHostKey, loadPlayerSession, saveHostKey, savePlayerSession,
 } from './storage';
 
 function memoryStorage(): Storage {
@@ -42,6 +42,15 @@ describe('host key', () => {
     expect(loadHostKey('M2XA', st)).toBe('b');
     expect(loadHostKey('ZZZZ', st)).toBeNull();
   });
+
+  it("clears one room's key and leaves the others", () => {
+    const st = memoryStorage();
+    saveHostKey('K7PQ', 'a', st);
+    saveHostKey('M2XA', 'b', st);
+    clearHostKey('K7PQ', st);
+    expect(loadHostKey('K7PQ', st)).toBeNull();
+    expect(loadHostKey('M2XA', st)).toBe('b');
+  });
 });
 
 // Safari with "Block All Cookies": reading the localStorage global itself throws SecurityError.
@@ -66,6 +75,7 @@ describe('blocked storage', () => {
     expect(() => clearPlayerSession()).not.toThrow();
     expect(loadHostKey('K7PQ')).toBeNull();
     expect(() => saveHostKey('K7PQ', 'k')).not.toThrow();
+    expect(() => clearHostKey('K7PQ')).not.toThrow();
   });
 
   it('a storage that refuses writes (full, or an old private mode) does not throw either', () => {

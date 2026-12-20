@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
+import { navigate } from '../../app/route';
 import { StatusScreen } from '../../app/StatusScreen';
+import { HostToolbar } from '../../components/HostToolbar';
 import { navLabels } from '../../game/nav';
 import type { GameState, HostEvent } from '../../game/types';
 import { getFirebase } from '../../net/firebase';
 import { claimHostLease, watchHostLease } from '../../net/hostLease';
 import { useMeta, usePresence } from '../../net/hooks';
 import { startReferee, type Referee } from '../../net/referee';
-import { loadRoom } from '../../net/room';
+import { deleteRoom, loadRoom } from '../../net/room';
 import { newId } from '../../session/newId';
-import { loadHostKey } from '../../session/storage';
+import { clearHostKey, loadHostKey } from '../../session/storage';
 import { HostElsewhere } from './HostElsewhere';
 import { HostLobby } from './HostLobby';
 import { HostStarted } from './HostStarted';
@@ -111,6 +113,17 @@ export function HostApp({ code }: { code: string }) {
   const dispatch = (event: HostEvent) => {
     referee.current?.dispatchHost(event).catch((e: unknown) => console.error(`host: ${event.type} failed`, e));
   };
+  // 結束並刪除 (spec §7), all inside the click: React renders the route change together with the local
+  // delete's events (meta missing, lease lost), so this screen goes straight home and never shows
+  // 找不到這個房間 or 主畫面已經在其他視窗開啟. replace: Back does not lead to the deleted room. Offline,
+  // the delete waits in the queue while the page stays open; otherwise the sweep removes the room later.
+  const endParty = () => {
+    referee.current?.stop();
+    referee.current = null;
+    clearHostKey(code);
+    navigate('', true);
+    deleteRoom(getFirebase().db, code).catch((e: unknown) => console.error('host: could not delete the room', e));
+  };
 
   if (meta.status === 'loading') return <StatusScreen text="連線中…" />;
   if (meta.status === 'missing') return <MissingRoom />;
@@ -129,8 +142,8 @@ export function HostApp({ code }: { code: string }) {
       const labels = navLabels(state);
       const onBack = () => dispatch({ type: 'back' });
       const onNext = () => dispatch({ type: 'next' });
-      if (state.progress.phase === 'lobby') {
-        return (
+      const screen = state.progress.phase === 'lobby'
+        ? (
           <HostLobby
             state={state}
             online={online}
@@ -140,9 +153,15 @@ export function HostApp({ code }: { code: string }) {
             onNext={onNext}
             onKick={(playerId) => dispatch({ type: 'kick', playerId })}
           />
-        );
-      }
-      return <HostStarted count={Object.keys(state.players).length} labels={labels} onBack={onBack} onNext={onNext} />;
+        )
+        : <HostStarted count={Object.keys(state.players).length} labels={labels} onBack={onBack} onNext={onNext} />;
+      // Only a window in control of the room shows the toolbar (spec §7).
+      return (
+        <>
+          {screen}
+          <HostToolbar onEndParty={endParty} />
+        </>
+      );
     }
   }
 }

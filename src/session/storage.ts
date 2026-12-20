@@ -42,3 +42,8 @@ export function loadHostKey(code: string, st?: Storage): string | null {
 export function saveHostKey(code: string, key: string, st?: Storage): void {
   attempt(undefined, (s) => s.setItem(hostKeyName(code), key), st);
 }
+
+// 結束派對: the room is gone, so its key is no use any more.
+export function clearHostKey(code: string, st?: Storage): void {
+  attempt(undefined, (s) => s.removeItem(hostKeyName(code)), st);
+}

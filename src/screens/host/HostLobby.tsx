@@ -1,7 +1,7 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { Avatar } from '../../components/Avatar';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { HostControls } from '../../components/HostControls';
-import { Modal } from '../../components/Modal';
 import { QrCode } from '../../components/QrCode';
 import { MAX_PLAYERS } from '../../game/constants';
 import type { NavLabels } from '../../game/nav';
@@ -102,17 +102,14 @@ export function HostLobby({ state, online, hostKey, labels, onBack, onNext, onKi
 
 // lobby-host.html ?v=kick
 function KickConfirm({ player, onCancel, onConfirm }: { player: Player; onCancel: () => void; onConfirm: () => void }) {
-  const noteId = useId();
-  const question = `確定要把 ${player.nickname} 移出房間嗎？`;
   return (
-    <Modal title={question} onClose={onCancel} headless alert describedBy={noteId} className={styles.confirm}>
-      <Avatar id={player.avatar} size={84} />
-      <h2 className={styles.question}>{question}</h2>
-      <p className={styles.note} id={noteId}>他可以重新掃碼加入。</p>
-      <div className={styles.confirmActions}>
-        <button data-press="sink" className={styles.btnDialog} type="button" onClick={onCancel}>取消</button>
-        <button data-press="sink" className={`${styles.btnDialog} ${styles.btnPrimary}`} type="button" onClick={onConfirm}>確定</button>
-      </div>
-    </Modal>
+    <ConfirmDialog
+      question={`確定要把 ${player.nickname} 移出房間嗎？`}
+      note="他可以重新掃碼加入。"
+      art={<Avatar id={player.avatar} size={84} />}
+      confirmLabel="確定"
+      onCancel={onCancel}
+      onConfirm={onConfirm}
+    />
   );
 }

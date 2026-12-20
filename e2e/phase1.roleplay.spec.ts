@@ -135,6 +135,7 @@ test('phase 1 role-play: one host screen, 12 phones', async ({ browser, page: ho
     await host.keyboard.press('ArrowRight');
     await keyPressShown('開始遊戲');
     for (const [, p] of joined) await expect(p.page.getByTestId('screen-started')).toBeVisible(WAIT);
+    await expect(host.getByRole('button', { name: '結束派對' })).toBeVisible(); // the toolbar on every game step
     await shootAll('06a-started');
     await host.keyboard.press('ArrowLeft');
     await keyPressShown('上一步');
