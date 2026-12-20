@@ -1,0 +1,80 @@
+/* The string of lights, ported from the phase 1 mockups (style guide §5.1). */
+.garland {
+  pointer-events: none;
+}
+
+/* host: along the top of the window; the height (40 stage units) is set inline */
+.host {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+}
+
+/* phone: a strip across the content column, out to the screen edges past the column's 16px padding */
+.strip {
+  display: block;
+  flex: none;
+  width: calc(100% + 2 * var(--space-4));
+  height: 30px;
+  margin: 0 calc(var(--space-4) * -1) calc(var(--space-1) * -1);
+}
+
+.wire {
+  fill: none;
+  stroke: var(--color-outline);
+  stroke-width: var(--stroke-md);
+}
+
+/* the bulb outline is inherited through <use>; CSS cannot reach the cloned elements */
+.garland use {
+  stroke: var(--color-outline);
+  stroke-width: var(--stroke-sm);
+}
+
+.strip use {
+  stroke-width: var(--stroke-md);
+}
+
+/* Twinkle: lit most of the time, then slowly dimmed (a dark shade over the glass, the glow fading)
+   and back. Period (--tw), start (--tw-delay) and depth (--dim) differ per bulb; opacity only. */
+.garland .shade {
+  fill: var(--color-outline);
+  stroke: none;
+  opacity: 0;
+  animation: bulb-dim var(--tw) ease-in-out var(--tw-delay) infinite;
+}
+
+.glow {
+  animation: bulb-glow var(--tw) ease-in-out var(--tw-delay) infinite;
+}
+
+@keyframes bulb-dim {
+  0%,
+  30%,
+  100% {
+    opacity: 0;
+  }
+  62% {
+    opacity: var(--dim);
+  }
+}
+
+@keyframes bulb-glow {
+  0%,
+  30%,
+  100% {
+    opacity: 1;
+  }
+  62% {
+    opacity: 0;
+  }
+}
+
+/* reduced motion: the bulbs stay lit, glow and all */
+@media (prefers-reduced-motion: reduce) {
+  .garland .shade,
+  .glow {
+    animation: none;
+  }
+}

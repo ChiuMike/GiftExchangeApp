@@ -1,0 +1,87 @@
+/* Falling snow: across the whole window, in front of the scene (z-index −2) and behind everything else,
+   never in the way of a click. Ported from the phase 1 mockups (style guide §5.2). */
+.snow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* phone: stays put while the page scrolls */
+.fixed {
+  position: fixed;
+}
+
+.shapes {
+  position: absolute;
+}
+
+/* Three layers, one motion each, transform only: .flake falls, .sway swings side to side, .art spins.
+   Sizes and sway are multiplied by --snow-scale (the stage scale on the host, 1 on phones). */
+.flake {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: calc(var(--size) * var(--snow-scale));
+  height: calc(var(--size) * var(--snow-scale));
+  margin-left: calc(var(--size) * var(--snow-scale) / -2);
+  opacity: var(--alpha);
+  transform: translateY(var(--rest)); /* where it stays with reduced motion */
+  animation: snow-fall var(--fall) linear var(--delay) infinite;
+}
+
+.sway {
+  height: 100%;
+  animation: snow-sway var(--sway-time) ease-in-out var(--sway-delay) infinite alternate;
+}
+
+.art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--color-snow);
+  stroke-width: var(--line);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform: rotate(var(--tilt));
+  animation: snow-spin var(--spin) linear infinite;
+  animation-direction: var(--spin-dir);
+}
+
+@keyframes snow-fall {
+  from {
+    transform: translateY(calc(var(--size) * var(--snow-scale) * -1));
+  }
+  to {
+    transform: translateY(100vh);
+  }
+}
+
+@keyframes snow-sway {
+  from {
+    transform: translateX(calc(var(--sway) * var(--snow-scale) * -1));
+  }
+  to {
+    transform: translateX(calc(var(--sway) * var(--snow-scale)));
+  }
+}
+
+@keyframes snow-spin {
+  from {
+    transform: rotate(var(--tilt));
+  }
+  to {
+    transform: rotate(calc(var(--tilt) + 360deg));
+  }
+}
+
+/* reduced motion: the flakes rest where they are scattered */
+@media (prefers-reduced-motion: reduce) {
+  .flake,
+  .sway,
+  .art {
+    animation: none;
+  }
+}

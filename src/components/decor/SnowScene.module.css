@@ -1,0 +1,26 @@
+/* The snowy scene along the bottom of the host window, behind the snow (z-index −1) and the stage,
+   never in the way of a click. The height (200 stage units) is set inline.
+   The ground is blue-grey (the colour of snow in shade) with a white rim on top only, so the white
+   cards and buttons stay the brightest things on screen. */
+.scene {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: -2;
+  width: 100%;
+  pointer-events: none;
+}
+
+.rim {
+  fill: var(--color-scene-rim);
+  stroke: var(--color-outline);
+  stroke-linejoin: round;
+}
+
+.back {
+  fill: var(--color-scene-ground-back);
+}
+
+.front {
+  fill: var(--color-scene-ground);
+}

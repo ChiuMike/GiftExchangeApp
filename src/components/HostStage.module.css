@@ -1,0 +1,19 @@
+/* The whole window: green backdrop, then (back to front) scene, snow, garland and stage.
+   A stacking context, so the scene and snow (negative z-index) sit above this background and below
+   the stage. --stage-scale, --stage-left and --stage-top are set inline for anything that has to follow
+   the stage outside it (style guide §5). */
+.root {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: var(--color-bg);
+}
+
+/* The 1280×720 stage, scaled from its top-left corner to the whole-pixel origin from stageFit.
+   Transparent: the backdrop shows through. */
+.stage {
+  position: absolute;
+  transform-origin: 0 0;
+  overflow: hidden;
+}
