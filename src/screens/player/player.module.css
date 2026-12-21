@@ -188,6 +188,18 @@
 .join .btnPrimary {
   margin-top: var(--space-5);
 }
+/* under a disabled 加入 on an unfinished form: what is still missing (adopted 2026-12-21) */
+.joinHint {
+  margin: var(--space-2) 0 0;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--color-text-muted);
+}
+/* above the form while someone is offline: scrolls to the claim list (adopted 2026-12-21) */
+.toClaim {
+  width: 100%;
+}
 
 /* ── already joined: tap your name to claim it (offline players only). The title sits straight on
    the green, so it uses the main text colour ── */
@@ -201,6 +213,10 @@
   margin: 0;
   font-size: 17px;
   font-weight: 800;
+}
+/* focused by the 找回自己 pointer, only so a screen reader starts here */
+.claimTitle:focus {
+  outline: none;
 }
 .claimList {
   list-style: none;

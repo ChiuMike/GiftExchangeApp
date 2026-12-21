@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { PhoneShell } from '../../components/PhoneShell';
 import { AVATAR_IDS, NICKNAME_MAX } from '../../game/constants';
@@ -6,6 +6,7 @@ import { joinProblem } from '../../game/join';
 import { nicknameLength, normalizeNickname } from '../../game/nickname';
 import type { AvatarId, JoinRequest, Player, PlayerId } from '../../game/types';
 import { ClaimList } from './ClaimList';
+import { joinHint } from './joinHint';
 import { joinErrorMessage } from './joinErrorMessage';
 import type { JoinStatus } from './joinStatus';
 import styles from './player.module.css';
@@ -27,6 +28,8 @@ export function JoinPage({ players, online, joinOpen, ownId, status, onJoin, onE
   const [nickname, setNickname] = useState('');
   const avatarLabel = useId();
   const nickId = useId();
+  const hintId = useId();
+  const claimTitle = useRef<HTMLParagraphElement>(null);
 
   // Checked against the other players: while this phone's own join lands, the first of the two
   // updates can already list it.
@@ -40,10 +43,25 @@ export function JoinPage({ players, online, joinOpen, ownId, status, onJoin, onE
     status.kind === 'failed' ? status.error
     : status.kind === 'idle' && problem !== 'nickname-empty' && problem !== 'avatar-invalid' ? problem
     : null;
+  // while the form is unfinished, the line under the disabled 加入 says what is missing
+  const unfinished = problem === 'nickname-empty' || problem === 'avatar-invalid';
+  const hint =
+    status.kind === 'idle' && error === null && unfinished
+      ? joinHint(avatar !== '' && !taken.has(avatar), normalizeNickname(nickname) === '')
+      : null;
 
   const offline = Object.values(players)
     .filter((p) => !online[p.id])
     .sort((a, b) => a.order - b.order);
+
+  // someone who joined before, on this phone or another, is offered their name before a new player
+  const toClaimList = () => {
+    const title = claimTitle.current;
+    if (!title) return;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    title.parentElement?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+    title.focus({ preventScroll: true });
+  };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -52,6 +70,11 @@ export function JoinPage({ players, online, joinOpen, ownId, status, onJoin, onE
 
   return (
     <PhoneShell testId="screen-join">
+      {joinOpen && offline.length > 0 && (
+        <button data-press="sink" className={`${styles.btnSmall} ${styles.toClaim}`} type="button" onClick={toClaimList}>
+          之前加入過？點這裡找回自己<span aria-hidden="true"> ↓</span>
+        </button>
+      )}
       {joinOpen ? (
         <form className={`${styles.join} ${styles.card}`} aria-label="加入房間" onSubmit={submit} noValidate>
           <p className={styles.fieldLabel} id={avatarLabel}>頭像</p>
@@ -102,16 +125,17 @@ export function JoinPage({ players, online, joinOpen, ownId, status, onJoin, onE
               {joinErrorMessage(error)}
             </p>
           )}
-          <button data-press="sink" className={styles.btnPrimary} type="submit" disabled={pending || problem !== null}>
+          <button data-press="sink" className={styles.btnPrimary} type="submit" disabled={pending || problem !== null} aria-describedby={hint !== null ? hintId : undefined}>
             {pending ? '加入中…' : '加入'}
           </button>
+          {hint !== null && <p className={styles.joinHint} id={hintId}>{hint}</p>}
         </form>
       ) : (
         <section className={`${styles.message} ${styles.card}`} aria-live="polite">
           <p className={styles.messageText}>{joinErrorMessage('game-started')}</p>
         </section>
       )}
-      <ClaimList players={offline} onClaim={onClaim} />
+      <ClaimList players={offline} onClaim={onClaim} titleRef={claimTitle} />
     </PhoneShell>
   );
 }
