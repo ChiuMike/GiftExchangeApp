@@ -304,6 +304,15 @@
   font-size: 19px;
   font-weight: 900;
 }
+/* under the greeting and the button, the whole width: what 不是我 does (adopted 2026-12-21) */
+.welcomeNote {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
 .btnSmall {
   height: 40px;
   padding: 0 var(--space-3);
