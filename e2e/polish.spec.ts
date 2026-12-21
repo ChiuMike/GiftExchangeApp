@@ -88,6 +88,14 @@ test('a disabled 加入 says what is missing', async ({ browser, page: host }) =
   await e.page.getByLabel('暱稱').fill('小美');
   await expect(e.page.getByText('再選一個頭像就能加入', { exact: true })).toBeVisible();
 
+  // a taken name typed first: the bubble says so at once, rather than a hint promising a join
+  const f = await newPhone(browser);
+  contexts.push(f.context);
+  await f.page.goto(`?room=${code}`);
+  await f.page.getByLabel('暱稱').fill('搶先');
+  await expect(f.page.getByRole('alert')).toHaveText(/這個暱稱有人用了/);
+  await expect(f.page.getByText(/^(先選頭像|再取個暱稱|再選一個頭像)/)).toHaveCount(0);
+
   // the error bubble and the hint never show together
   await fillJoin(e.page, '搶先', 'a07');
   await expect(e.page.getByRole('alert')).toHaveText(/這個暱稱有人用了/);

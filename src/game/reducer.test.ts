@@ -36,6 +36,13 @@ describe('reduce (lobby)', () => {
     expect(s.joinErrors.p2.error).toBe('nickname-taken');
   });
 
+  // the join page's hint must not promise a join when the name is taken (2026-12-21 review)
+  it('reports a taken nickname before a missing avatar', () => {
+    let s = join(fresh(), 'p1', 'Amy', 'a01');
+    s = join(s, 'p2', 'amy', '');
+    expect(s.joinErrors.p2.error).toBe('nickname-taken');
+  });
+
   it('rejects a whitespace-only nickname', () => {
     const s = join(fresh(), 'p1', '   ', 'a01');
     expect(s.joinErrors.p1.error).toBe('nickname-empty');

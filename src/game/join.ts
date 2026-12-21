@@ -15,8 +15,10 @@ export function joinProblem(
   if (all.length >= MAX_PLAYERS) return 'room-full';
   if (nickname === '') return 'nickname-empty';
   if (nicknameLength(nickname) > NICKNAME_MAX) return 'nickname-too-long';
-  if (!AVATAR_IDS.includes(req.avatar)) return 'avatar-invalid';
+  // a taken name before a missing avatar: the join page shows the former as an error at once, while the
+  // latter is only a hint that would promise a join the name then blocks
   if (all.some((p) => nameKey(p.nickname) === nameKey(nickname))) return 'nickname-taken';
+  if (!AVATAR_IDS.includes(req.avatar)) return 'avatar-invalid';
   if (all.some((p) => p.avatar === req.avatar)) return 'avatar-taken';
   return null;
 }
