@@ -19,6 +19,7 @@ export function SettingsModal({ code, hostKey, onClose }: SettingsModalProps) {
   const url = takeoverUrl(code, hostKey, window.location, import.meta.env.BASE_URL);
   const masked = takeoverUrl(code, MASK, window.location, import.meta.env.BASE_URL);
   const [failures, setFailures] = useState(0); // each failed copy selects the URL again
+  const [copied, setCopied] = useState(false); // the last copy worked (adopted 2026-12-21)
   const urlBox = useRef<HTMLParagraphElement>(null);
 
   useLayoutEffect(() => {
@@ -37,7 +38,9 @@ export function SettingsModal({ code, hostKey, onClose }: SettingsModalProps) {
       const clipboard = navigator.clipboard as Clipboard | undefined;
       if (!clipboard) throw new Error('no clipboard');
       await clipboard.writeText(url);
+      setCopied(true);
     } catch {
+      setCopied(false);
       setFailures((n) => n + 1);
     }
   };
@@ -53,7 +56,12 @@ export function SettingsModal({ code, hostKey, onClose }: SettingsModalProps) {
           複製
         </button>
       </div>
-      {failures > 0 && (
+      {copied && (
+        <p className={`${styles.copyHint} ${styles.copyDone}`} role="status">
+          <span className={`${styles.mark} ${styles.markDone}`} aria-hidden="true">✓</span>已複製。在另一台電腦的瀏覽器貼上，就能在那裡接手主畫面。
+        </p>
+      )}
+      {!copied && failures > 0 && (
         <p className={styles.copyHint} role="alert">
           <span className={styles.mark} aria-hidden="true">!</span>請手動複製
         </p>

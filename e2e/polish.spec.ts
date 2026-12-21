@@ -104,3 +104,109 @@ test('the welcome-back banner says what 不是我 does', async ({ browser, page:
   await expect(banner).toBeVisible(WAIT);
   await expect(banner).toContainText('如果你不是小明，按「不是我／離開房間」回到加入頁。小明會留在房間裡，之後可以再找回來。');
 });
+
+test('改在這裡控制 says what happens to the other window', async ({ browser, page: host }) => {
+  await createRoom(host);
+  await host.getByRole('button', { name: '設定' }).click();
+  const url = (await host.getByTestId('takeover-url').getAttribute('data-url'))!;
+  await host.keyboard.press('Escape');
+  const other = await browser.newContext();
+  contexts.push(other);
+  await (await other.newPage()).goto(url);
+  await expect(host.getByText('主畫面已經在其他視窗開啟')).toBeVisible(WAIT);
+  await expect(host.getByText('按下後由這個視窗控制，另一個視窗會停止控制。')).toBeVisible();
+});
+
+test('a successful copy says so, and a later failure takes it back', async ({ page: host, browserName }) => {
+  test.skip(browserName !== 'chromium', 'clipboard permissions are granted only on chrome');
+  await host.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+  await createRoom(host);
+  await host.getByRole('button', { name: '設定' }).click();
+  const url = await host.getByTestId('takeover-url').getAttribute('data-url');
+  await host.getByRole('button', { name: '複製' }).click();
+  const done = host.getByRole('status');
+  await expect(done).toContainText('已複製。在另一台電腦的瀏覽器貼上，就能在那裡接手主畫面。');
+  expect(await host.evaluate(() => navigator.clipboard.readText())).toBe(url);
+
+  await host.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error('refused'));
+  });
+  await host.getByRole('button', { name: '複製' }).click();
+  await expect(host.getByRole('alert')).toHaveText(/請手動複製/);
+  await expect(done).toBeHidden();
+});
+
+test('the lobby counts offline players', async ({ browser, page: host }) => {
+  const code = await createRoom(host);
+  const a = await newPhone(browser);
+  const b = await newPhone(browser);
+  contexts.push(a.context, b.context);
+  await joinAs(a.page, code, '小明', 'a01');
+  await joinAs(b.page, code, '小華', 'a02');
+  await expect(host.getByTestId('joined-count')).toHaveText('已加入 2 人', WAIT);
+  await expect(host.getByText(/人離線/)).toHaveCount(0);
+  await a.context.close();
+  await expect(host.getByText('1 人離線', { exact: true })).toBeVisible(WAIT);
+  await expect(host.getByTestId('joined-count')).toHaveText('已加入 2 人');
+});
+
+test('20 players fit the lobby', async ({ browser, page: host }) => {
+  test.setTimeout(240_000);
+  const code = await createRoom(host);
+  const phones: BrowserContext[] = [];
+  for (let i = 1; i <= 20; i++) {
+    const p = await newPhone(browser);
+    phones.push(p.context);
+    contexts.push(p.context);
+    const n = String(i).padStart(2, '0');
+    await joinAs(p.page, code, i === 3 ? '十個字的長暱稱名字啊' : `玩家${n}`, `a${n}`);
+  }
+  await expect(host.getByTestId('joined-count')).toHaveText('已加入 20 人', WAIT);
+  await phones[1].close();
+  await phones[4].close();
+  await expect(host.locator('[data-offline="true"]')).toHaveCount(2, WAIT);
+  const offlineCount = host.getByText('2 人離線', { exact: true });
+  await expect(offlineCount).toBeVisible(WAIT);
+
+  const box = async (l: ReturnType<Page['locator']>) => (await l.boundingBox())!;
+  const stage = await box(host.locator('main'));
+  const cards = await Promise.all((await host.locator('[data-testid^="player-"]').all()).map(box));
+  expect(cards).toHaveLength(20);
+  for (const c of cards) {
+    expect(c.x).toBeGreaterThanOrEqual(stage.x);
+    expect(c.y).toBeGreaterThanOrEqual(stage.y);
+    expect(c.x + c.width).toBeLessThanOrEqual(stage.x + stage.width);
+    expect(c.y + c.height).toBeLessThanOrEqual(stage.y + stage.height);
+  }
+  for (let i = 0; i < cards.length; i++) {
+    for (let j = i + 1; j < cards.length; j++) {
+      const [p, q] = [cards[i], cards[j]];
+      const apart = p.x + p.width <= q.x || q.x + q.width <= p.x || p.y + p.height <= q.y || q.y + q.height <= p.y;
+      expect(apart, `cards ${i} and ${j} overlap`).toBe(true);
+    }
+  }
+  const tools = await box(host.getByRole('group', { name: '主持人工具' }));
+  const count = await box(offlineCount);
+  expect(count.x + count.width).toBeLessThan(tools.x);
+  const next = await box(host.getByRole('button', { name: /開始遊戲/ }));
+  expect(Math.max(...cards.map((c) => c.y + c.height))).toBeLessThan(next.y);
+
+  // the room card: no dashed divider, and the code-and-QR block centred above the settings button
+  const room = await host.evaluate(() => {
+    const main = document.querySelector('[data-testid="room-main"]');
+    if (!main) return null;
+    const card = main.parentElement!;
+    const settings = main.nextElementSibling!;
+    const m = main.getBoundingClientRect();
+    const c = card.getBoundingClientRect();
+    const cs = getComputedStyle(card);
+    return {
+      above: m.top - (c.top + parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop)),
+      below: settings.getBoundingClientRect().top - m.bottom,
+      divider: getComputedStyle(settings).borderTopStyle,
+    };
+  });
+  expect(room).not.toBeNull();
+  expect(Math.abs(room!.above - room!.below)).toBeLessThanOrEqual(2);
+  expect(room!.divider).toBe('none');
+});

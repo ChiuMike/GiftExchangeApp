@@ -28,18 +28,22 @@ export function HostLobby({ state, online, hostKey, labels, onBack, onNext, onKi
   const [kicking, setKicking] = useState<Player | null>(null);
   const players = Object.values(state.players).sort((a, b) => a.order - b.order);
   const many = players.length > GRID_CELLS;
+  const offlineCount = players.filter((p) => !online[p.id]).length;
   // the page's own origin, so phones on the LAN reach this same server (never localhost)
   const join = joinUrl(state.code, window.location, import.meta.env.BASE_URL);
 
   return (
     <div className={styles.lobby}>
       <section className={styles.room} aria-label="房間" data-light-ui>
-        <p className={styles.roomLabel}>房間代碼</p>
-        <p className={styles.roomCode} data-testid="room-code">{state.code}</p>
-        <div className={styles.qr}>
-          <QrCode text={join} size={260} label="加入房間的 QR code" />
+        {/* centred above the settings row; Phase 2 puts the settings summary between them */}
+        <div className={styles.roomMain} data-testid="room-main">
+          <p className={styles.roomLabel}>房間代碼</p>
+          <p className={styles.roomCode} data-testid="room-code">{state.code}</p>
+          <div className={styles.qr}>
+            <QrCode text={join} size={260} label="加入房間的 QR code" />
+          </div>
+          <p className={styles.qrHint}>手機掃碼加入</p>
         </div>
-        <p className={styles.qrHint}>手機掃碼加入</p>
         <div className={styles.settings}>
           <button data-press="sink" className={styles.btnSettings} type="button" aria-label="設定" onClick={() => setSettingsOpen(true)}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -57,6 +61,7 @@ export function HostLobby({ state, online, hostKey, labels, onBack, onNext, onKi
         <div className={styles.joinedRow}>
           <h1 className={styles.joined} data-testid="joined-count">已加入 <b>{players.length}</b> 人</h1>
           <p className={styles.joinedCap}>最多 {MAX_PLAYERS} 人</p>
+          {offlineCount > 0 && <p className={styles.offlineCount} data-light-ui>{offlineCount} 人離線</p>}
         </div>
         <ul className={many ? `${styles.grid} ${styles.many}` : styles.grid}>
           {players.map((p) => {

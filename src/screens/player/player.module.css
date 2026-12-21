@@ -312,6 +312,7 @@
   font-weight: 700;
   line-height: 1.5;
   color: var(--color-text-muted);
+  text-wrap: pretty; /* no lone last character, e.g. 「來。」 */
 }
 .btnSmall {
   height: 40px;
