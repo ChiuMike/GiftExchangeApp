@@ -200,6 +200,10 @@
 .toClaim {
   width: 100%;
 }
+/* its place kept while nobody is offline, after the guest started on the form */
+.keptPlace {
+  visibility: hidden;
+}
 
 /* ── already joined: tap your name to claim it (offline players only). The title sits straight on
    the green, so it uses the main text colour ── */

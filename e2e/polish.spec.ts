@@ -218,3 +218,41 @@ test('20 players fit the lobby', async ({ browser, page: host }) => {
   expect(Math.abs(room!.above - room!.below)).toBeLessThanOrEqual(2);
   expect(room!.divider).toBe('none');
 });
+
+test('the join form does not move when someone else drops offline or comes back', async ({ browser, page: host }) => {
+  const code = await createRoom(host);
+  const a = await newPhone(browser);
+  contexts.push(a.context);
+  await joinAs(a.page, code, '小明', 'a01');
+  const aState = test.info().outputPath('a-state.json');
+  await a.context.storageState({ path: aState });
+  const pointerOf = (p: Page) => p.getByRole('button', { name: '之前加入過？點這裡找回自己' });
+  // the form's top, not a just-pressed avatar's: a press shrinks the avatar for a moment
+  const topOf = async (p: Page) => (await p.getByRole('form', { name: '加入房間' }).boundingBox())!.y;
+
+  // B starts on the form while nobody is offline; then 小明's phone locks
+  const b = await newPhone(browser);
+  contexts.push(b.context);
+  await b.page.goto(`?room=${code}`);
+  await b.page.getByRole('button', { name: '頭像 a05' }).click();
+  const bTop = await topOf(b.page);
+  await a.context.close();
+  await expect(b.page.getByRole('button', { name: '我是 小明' })).toBeVisible(WAIT);
+  await expect(pointerOf(b.page)).toBeHidden();
+  expect(await topOf(b.page)).toBe(bTop);
+
+  // C opens with 小明 offline (the pointer shows), starts on the form; then 小明 comes back
+  const c = await newPhone(browser);
+  contexts.push(c.context);
+  await c.page.goto(`?room=${code}`);
+  await expect(pointerOf(c.page)).toBeVisible(WAIT);
+  await c.page.getByLabel('暱稱').fill('小華');
+  const cTop = await topOf(c.page);
+  const back = await newPhone(browser, aState);
+  contexts.push(back.context);
+  await back.page.goto(`?room=${code}`);
+  await expect(back.page.getByTestId('screen-waiting')).toBeVisible(WAIT);
+  await expect(c.page.getByRole('button', { name: '我是 小明' })).toBeHidden(WAIT);
+  await expect(pointerOf(c.page)).toBeHidden(); // never pointing at an empty list
+  expect(await topOf(c.page)).toBe(cTop);
+});

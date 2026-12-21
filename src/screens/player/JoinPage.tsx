@@ -26,6 +26,10 @@ interface JoinPageProps {
 export function JoinPage({ players, online, joinOpen, ownId, status, onJoin, onEdit, onClaim }: JoinPageProps) {
   const [avatar, setAvatar] = useState<AvatarId>('');
   const [nickname, setNickname] = useState('');
+  // Whether the 找回自己 pointer has a place above the form: it follows the offline list until the guest
+  // starts on the form, then stays as it was, so another phone locking or waking never moves the avatars
+  // under a finger. null: not started yet.
+  const [pointerSlot, setPointerSlot] = useState<boolean | null>(null);
   const avatarLabel = useId();
   const nickId = useId();
   const hintId = useId();
@@ -63,6 +67,12 @@ export function JoinPage({ players, online, joinOpen, ownId, status, onJoin, onE
     title.focus({ preventScroll: true });
   };
 
+  const slot = pointerSlot ?? offline.length > 0;
+  const started = () => {
+    if (pointerSlot === null) setPointerSlot(offline.length > 0);
+    onEdit();
+  };
+
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (problem === null && !pending) onJoin({ nickname, avatar });
@@ -70,8 +80,15 @@ export function JoinPage({ players, online, joinOpen, ownId, status, onJoin, onE
 
   return (
     <PhoneShell testId="screen-join">
-      {joinOpen && offline.length > 0 && (
-        <button data-press="sink" className={`${styles.btnSmall} ${styles.toClaim}`} type="button" onClick={toClaimList}>
+      {joinOpen && slot && (
+        // kept, invisible, while its place is kept but nobody is offline: it never points at an empty list
+        <button
+          data-press="sink"
+          className={`${styles.btnSmall} ${styles.toClaim}${offline.length === 0 ? ` ${styles.keptPlace}` : ''}`}
+          type="button"
+          onClick={toClaimList}
+          inert={offline.length === 0}
+        >
           之前加入過？點這裡找回自己<span aria-hidden="true"> ↓</span>
         </button>
       )}
@@ -90,7 +107,7 @@ export function JoinPage({ players, online, joinOpen, ownId, status, onJoin, onE
                   disabled={taken.has(id)}
                   onClick={() => {
                     setAvatar(id);
-                    onEdit();
+                    started();
                   }}
                 >
                   <Avatar id={id} size={46} className={styles.pickImg} />
@@ -116,7 +133,7 @@ export function JoinPage({ players, online, joinOpen, ownId, status, onJoin, onE
             value={nickname}
             onChange={(e) => {
               setNickname(e.target.value);
-              onEdit();
+              started();
             }}
           />
           {error !== null && (
