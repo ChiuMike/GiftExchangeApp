@@ -10,7 +10,8 @@ export function ResumeBanner({ nickname, onLeave }: { nickname: string; onLeave:
       <p className={styles.welcomeText}>歡迎回來，{nickname}</p>
       <button data-press="sink" className={styles.btnSmall} type="button" onClick={onLeave}>不是我／離開房間</button>
       <p className={styles.welcomeNote}>
-        如果你不是{nickname}，按「不是我／離開房間」回到加入頁。{nickname}會留在房間裡，之後可以再找回來。
+        {/* a name inside a sentence has spaces round it, as in 「我是 小明」 */}
+        如果你不是 {nickname}，按「不是我／離開房間」回到加入頁。{nickname} 會留在房間裡，之後可以再找回來。
       </p>
     </section>
   );

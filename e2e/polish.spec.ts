@@ -110,7 +110,7 @@ test('the welcome-back banner says what 不是我 does', async ({ browser, page:
   await a.page.goto(''); // the home page brings the phone back (resumed=1)
   const banner = a.page.getByRole('region', { name: '歡迎回來' });
   await expect(banner).toBeVisible(WAIT);
-  await expect(banner).toContainText('如果你不是小明，按「不是我／離開房間」回到加入頁。小明會留在房間裡，之後可以再找回來。');
+  await expect(banner).toContainText('如果你不是 小明，按「不是我／離開房間」回到加入頁。小明 會留在房間裡，之後可以再找回來。');
 });
 
 test('改在這裡控制 says what happens to the other window', async ({ browser, page: host }) => {
