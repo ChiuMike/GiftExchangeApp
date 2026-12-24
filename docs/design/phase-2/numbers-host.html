@@ -248,7 +248,7 @@
   [hidden] { display: none !important; }
 
   /* ── 右側：這一步要大家做什麼（主規格第三步） ──
-     標題壓在綠色底色上；下面兩張卡片：左邊「怎麼做記號」（示意圖和「貼便利貼做記號」），
+     標題壓在綠色底色上；下面兩張卡片：左邊「怎麼做記號」（示意圖和「把便利貼貼在禮物上」），
      右邊「接下來」（共幾件禮物、貼好後集中到前面）。整塊在 ‹ › 上方的空間裡上下置中。 */
   .numbers {
     grid-column: 2;
@@ -319,7 +319,7 @@
   }
   .tip span { display: block; }
   .tip .tip-q { font-weight: 900; color: var(--color-text); }
-  /* 只有一句「貼便利貼做記號」：字放大，和右邊的「共 N 件禮物」份量相當 */
+  /* 只有一句「把便利貼貼在禮物上」：字放大，和右邊的「共 N 件禮物」份量相當 */
   .tip-main { font-size: 30px; font-weight: 900; color: var(--color-text); }
   /* 一堆禮物（雪景裡的禮物插圖，放大） */
   .pile { flex: none; display: block; width: 280px; height: 120px; }
@@ -534,9 +534,9 @@
     </ul>
   </section>
 
-  <!-- 右側：看手機、把號碼寫在禮物上；沒有紙筆時的替代做法；共幾件；貼好後集中到前面 -->
+  <!-- 右側：看手機、把號碼寫在便利貼上；沒有紙筆時的替代做法；共幾件；貼好後集中到前面 -->
   <section class="numbers" aria-labelledby="numbers-title">
-    <h1 class="numbers-title" id="numbers-title">看自己的手機，把號碼寫在禮物上！</h1>
+    <h1 class="numbers-title" id="numbers-title">看自己的手機，把號碼寫在便利貼上！</h1>
     <div class="steps">
       <div class="step-card card">
         <div class="tag-art" aria-hidden="true">
@@ -550,8 +550,8 @@
             <rect x="111" y="2" width="12" height="22" rx="5" style="fill: var(--color-primary-soft)"/>
           </svg>
         </div>
-        <!-- 使用者決定（2026-12-24）：只寫「貼便利貼做記號」，取代原本的「沒有紙筆？貼便利貼、綁緞帶做記號，或用手機拍下來記住號碼都可以」 -->
-        <p class="tip tip-main">貼便利貼做記號</p>
+        <!-- 使用者決定（2026-12-24）：只寫「把便利貼貼在禮物上」，取代原本的「沒有紙筆？貼便利貼、綁緞帶做記號，或用手機拍下來記住號碼都可以」 -->
+        <p class="tip tip-main">把便利貼貼在禮物上</p>
       </div>
       <div class="step-card card">
         <svg class="pile" viewBox="-100 -62 200 66" aria-hidden="true">
@@ -591,7 +591,7 @@
 </main>
 <script>
   // 設計稿的變化版：網址加 ?v=… 切換；index.html 把每個版本並排顯示。
-  //   （沒有 ?v）16 人：左邊名單（小魚離線）；右邊「看自己的手機，把號碼寫在禮物上！」、「貼便利貼做記號」、
+  //   （沒有 ?v）16 人：左邊名單（小魚離線）；右邊「看自己的手機，把號碼寫在便利貼上！」、「把便利貼貼在禮物上」、
   //               「共 16 件禮物」、「貼好後把禮物集中到前面」；‹「上一步／回到大廳」、›「拍賣開始」
   //   twenty：20 人：名單每欄 10 列，「共 20 件禮物」
   const variant = new URLSearchParams(location.search).get('v');

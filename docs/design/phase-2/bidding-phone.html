@@ -271,8 +271,9 @@
   }
 
   /* 你被超過了！：手機的提醒（橘底、轉 −1.5°） */
+  .alert-slot { margin-bottom: var(--space-1); }
   .alert {
-    margin: 0 0 var(--space-1);
+    margin: 0;
     padding: var(--space-2) var(--space-4);
     font-size: 24px;
     font-weight: 900;
@@ -282,6 +283,97 @@
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-sm);
     transform: rotate(-1.5deg);
+  }
+  /* 減少動態時用的淡入 */
+  @keyframes alert-fade { from { opacity: 0; } }
+
+  /* ── 進場：被超過的那一刻，小聖誕老人抓著「你被超過了！」的牌子，從螢幕上方垂降下來 ──
+     倒數只有 15 秒，要讓人馬上注意到。設計稿預設停在降完的樣子；網址加 &play 才播。使用者決定，2026-12-24
+     他停在牌子上緣，疊在目前價格卡片下緣的前面，所以不用另外留空間，每支手機都看得到。
+     整組（繩子、聖誕老人、牌子、手套）是 .alert-drop，一起動；落地後繩子往上收走，畫面不留一條線。 */
+  .alert-drop { position: relative; }
+  .rig, .mitts { display: none; }
+  /* 牌子縮短 1/4（寬 3/4，置中）；聖誕老人在螢幕上的位置不變，換算成牌子的 63% */
+  /* 整組停高 16px：牌子離出價按鈕遠一點。用位移而不是 margin，不佔版面，矮螢幕上也不會把出價按鈕往下推 */
+  .is-santa .alert-slot { position: relative; top: -16px; }
+  .is-santa .alert-drop { width: 75%; margin: 0 auto; transform-origin: 63% -260px; }
+  .is-santa .rig {
+    display: block;
+    position: absolute;
+    left: 63%; /* 中間偏右：停在「元」和倒數圈左下角之間的空位，四位數的價格也不會擋到 */
+    bottom: calc(100% - 7px);
+    width: 72px;
+    margin-left: -36px;
+    pointer-events: none;
+  }
+  .rig .rope {
+    position: absolute;
+    left: 50%;
+    bottom: 50px;
+    box-sizing: border-box;
+    width: 9px;
+    height: 120vh;
+    margin-left: -4.5px;
+    /* 聖誕拐杖糖的配色：紅、白、綠、白斜紋繞著繩子，左右各一條深色描邊 */
+    background: repeating-linear-gradient(-55deg, #FF5B52 0 5px, #FFFFFF 5px 8px, var(--color-success) 8px 13px, #FFFFFF 13px 16px);
+    border: solid var(--color-outline);
+    border-width: 0 2px;
+    opacity: 0; /* 靜止時沒有繩子 */
+  }
+  .rig svg { position: relative; display: block; width: 72px; height: 62px; }
+  /* 手套抓在牌子上緣，畫在牌子前面 */
+  .is-santa .mitts { display: block; position: absolute; left: 63%; top: -6px; width: 0; height: 0; pointer-events: none; }
+  .mitts i {
+    position: absolute;
+    top: 0;
+    width: 15px;
+    height: 14px;
+    background: #FFFFFF;
+    border: 2.5px solid var(--color-outline);
+    border-radius: 6px 6px 7px 7px;
+  }
+  .mitts i:first-child { left: -33px; transform: rotate(-8deg); }
+  .mitts i:last-child { left: 18px; transform: rotate(8deg); }
+  /* 垂降：0.55 秒從螢幕上方降到定位，接著 0.65 秒往下沉一點再彈回、左右晃兩下（一共 1.2 秒）；然後繩子 0.25 秒整條往上抽走 */
+  .is-santa .alert-drop.play { animation: santa-drop 1.2s both; }
+  .is-santa .alert-drop.play .rope { animation: rope-away 0.25s 1.2s ease-in both; }
+  @keyframes santa-drop {
+    0% { transform: translateY(-100vh) rotate(0deg); animation-timing-function: cubic-bezier(0.25, 0.7, 0.35, 1); }
+    46% { transform: translateY(7px) rotate(0deg); animation-timing-function: ease-in-out; }
+    64% { transform: translateY(-3px) rotate(1.2deg); animation-timing-function: ease-in-out; }
+    84% { transform: translateY(0) rotate(-0.7deg); animation-timing-function: ease-in-out; }
+    100% { transform: translateY(0) rotate(0deg); }
+  }
+  /* 退場（再出價，或這件結束）：聖誕老人把牌子從他手上的位置掰斷（0.17 秒），兩截往下垂，
+     接著和他一起淡掉（一共 0.7 秒）。牌子換成兩張各裁掉一半的複本 .shard，裂口是鋸齒狀 */
+  .shard { display: none; position: absolute; left: 0; right: 0; top: 0; transform-origin: 63% 50%; }
+  .shard-l { clip-path: polygon(-5% -30%, 63% -30%, 61.2% 28%, 65.2% 52%, 61.8% 78%, 63.8% 130%, -5% 130%); }
+  .shard-r { clip-path: polygon(63% -30%, 105% -30%, 105% 130%, 63.8% 130%, 61.8% 78%, 65.2% 52%, 61.2% 28%); }
+  .is-santa .alert-drop.leave > .alert:not(.shard) { visibility: hidden; }
+  .is-santa .alert-drop.leave .shard { display: block; }
+  .is-santa .alert-drop.leave .shard-l { animation: shard-l 0.7s both; }
+  .is-santa .alert-drop.leave .shard-r { animation: shard-r 0.7s both; }
+  .is-santa .alert-drop.leave .rig, .is-santa .alert-drop.leave .mitts { animation: santa-out 0.7s both; }
+  @keyframes shard-l {
+    0% { opacity: 1; transform: rotate(-1.5deg); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+    24% { opacity: 1; transform: translate(-2px, 2px) rotate(-6deg); animation-timing-function: ease-in; }
+    100% { opacity: 0; transform: translate(-9px, 16px) rotate(-10deg); }
+  }
+  @keyframes shard-r {
+    0% { opacity: 1; transform: rotate(-1.5deg); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+    24% { opacity: 1; transform: translate(2px, 2px) rotate(4deg); animation-timing-function: ease-in; }
+    100% { opacity: 0; transform: translate(9px, 16px) rotate(9deg); }
+  }
+  @keyframes santa-out { 0%, 24% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes rope-away { from { opacity: 1; transform: translateY(0); } to { opacity: 1; transform: translateY(-120vh); } }
+  @media (prefers-reduced-motion: reduce) {
+    .is-santa .alert-drop.play { animation: alert-fade 0.15s ease-out both; }
+    .is-santa .alert-drop.play .rope { animation: none; }
+    /* 減少動態：不掰斷，整組直接淡掉 */
+    .is-santa .alert-drop.leave > .alert:not(.shard) { visibility: visible; }
+    .is-santa .alert-drop.leave .shard { display: none; }
+    .is-santa .alert-drop.leave { animation: alert-fade 0.15s ease-in reverse both; }
+    .is-santa .alert-drop.leave .rig, .is-santa .alert-drop.leave .mitts { animation: none; }
   }
 
   /* +50、+100、+500 同一排，全押佔一整行 */
@@ -479,7 +571,8 @@
     /* 「你被超過了！」出現時也要放得下最下面那一行「你出到 X 元」：按鈕和提醒小一號（按鈕仍遠大於 44px） */
     .bid-btn { height: 64px; font-size: 26px; }
     .allin { height: 56px; font-size: 22px; }
-    .alert { margin-bottom: 0; padding: var(--space-1) var(--space-4); font-size: 20px; }
+    .alert-slot { margin-bottom: 0; }
+    .alert { padding: var(--space-1) var(--space-4); font-size: 20px; }
   }
 </style>
 </head>
@@ -552,7 +645,37 @@
 
   <!-- 我的出價 -->
   <section class="controls" aria-label="我的出價">
-    <p class="alert" role="status" hidden>你被超過了！</p>
+    <div class="alert-slot" hidden>
+      <div class="alert-drop">
+        <!-- 垂降的聖誕老人：照頭像 a08 縮小重畫，下半身被牌子擋住 -->
+        <div class="rig" aria-hidden="true">
+          <span class="rope"></span>
+          <svg viewBox="0 0 72 62">
+            <g transform="translate(2.4 -4.7) scale(0.56)" stroke="#2D2445" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M14 126 C16 103 38 95 60 95 C82 95 104 103 106 126 Z" fill="#FF5B52"/>
+              <circle cx="60" cy="62" r="25" fill="#FFD8C2"/>
+              <path d="M33 62 C29 80 36 95 45 99 C49 108 56 110 60 106 C64 110 71 108 75 99 C84 95 91 80 87 62 C82 70 74 74 60 74 C46 74 38 70 33 62 Z" fill="#FFFFFF"/>
+              <path d="M60 78 C54 72 44 74 43 80 C49 84 56 83 60 79 C64 83 71 84 77 80 C76 74 66 72 60 78 Z" fill="#FFFFFF" stroke-width="4"/>
+              <g stroke="none">
+                <ellipse cx="50" cy="59" rx="3.6" ry="4.5" fill="#2D2445"/>
+                <ellipse cx="70" cy="59" rx="3.6" ry="4.5" fill="#2D2445"/>
+                <ellipse cx="43" cy="67" rx="4.6" ry="3" fill="#FF8FA8"/>
+                <ellipse cx="77" cy="67" rx="4.6" ry="3" fill="#FF8FA8"/>
+              </g>
+              <circle cx="60" cy="70" r="5.5" fill="#FF9C8A" stroke-width="4"/>
+              <path d="M33 44 C35 22 55 10 73 15 C86 19 95 33 97 51 L86 44 Z" fill="#FF5B52"/>
+              <rect x="29" y="37" width="62" height="13" rx="6.5" fill="#FFFFFF"/>
+              <circle cx="97" cy="55" r="8.5" fill="#FFFFFF"/>
+            </g>
+          </svg>
+        </div>
+        <p class="alert" role="status">你被超過了！</p>
+        <!-- 退場時才出現的兩截牌子（左、右各裁掉一半） -->
+        <p class="alert shard shard-l" aria-hidden="true">你被超過了！</p>
+        <p class="alert shard shard-r" aria-hidden="true">你被超過了！</p>
+        <div class="mitts" aria-hidden="true"><i></i><i></i></div>
+      </div>
+    </div>
     <div class="bids">
       <button class="bid-btn" id="bid-50" type="button">+50</button>
       <button class="bid-btn" id="bid-100" type="button">+100</button>
@@ -600,6 +723,9 @@
   //   top：小美是唯一最高價（700）：所有按鈕都變灰，全押也是（照參考網站，使用者決定，2026-12-24），泡泡寫「你現在出價最高！」；最下面「你出到 700 元，得標才扣錢」。倒數 13
   //   tied：1,000 元，小美全押、在同價名單裡：按鈕全部變灰，「你跟別人同價，等倒數結束抽籤」；「你出到 1,000 元，得標才扣錢」。倒數 9
   //   outbid：小美出 700，別人出 750：「你被超過了！」；+50、+100 可以按，+500 錢不夠（「出到 1,250 元，錢不夠」）；「你出到 700 元，得標才扣錢」。倒數 14
+  //           小聖誕老人趴在牌子上緣（牌子寬 3/4、置中），疊在價格卡片下緣的前面。
+  //           網址再加 &play（?v=outbid&play）：先是「你現在出價最高！」，1.5 秒後被超過，聖誕老人抓著牌子吊著拐杖糖繩子
+  //           從螢幕上方垂降下來，繩子再抽走；再過 3 秒小美加價到 850，他掰斷牌子，和碎片一起淡掉。重新整理可以再看一次
   //   follow：有人全押到 1,000，小美還沒跟：+50/+100/+500 錢不夠，全押鈕寫「全押跟價 1,000」。倒數 14
   //   confirm：一般狀態按了全押：確認視窗「確定全押 1,000 元？拍到就花光，不能再標別的了」
   //   own：阿傑的手機，台上 7 號是他帶的，他按了 +50：只有他看得到的私人提示「這是你帶的，不能標喔」
@@ -667,11 +793,44 @@
     setMyBid('1,000');
   }
   if (variant === 'outbid') {
-    setPrice('750');
-    setTimer(14);
-    $('.alert').hidden = false;
-    setWhy('出到 <span class="num">1,250</span> 元，錢不夠', 'at-500');
-    setMyBid('700');
+    const showOutbid = (sec) => {
+      setPrice('750');
+      setTimer(sec);
+      setBids(true, true, false, true);
+      $('.alert-slot').hidden = false;
+      setWhy('出到 <span class="num">1,250</span> 元，錢不夠', 'at-500');
+      setMyBid('700');
+      $('.app').classList.add('is-santa'); // 被超過的畫面才套用聖誕老人和窄牌子的樣式
+    };
+    if (params.has('play')) {
+      // 先停在「你現在出價最高！」（同 ?v=top），1.5 秒後別人出到 750：倒數重設為 15，提醒彈進來
+      setPrice('700');
+      setTimer(13);
+      setBids(false, false, false, false);
+      setWhy('你現在出價最高！', 'at-all', 'is-top');
+      setMyBid('700');
+      setTimeout(() => {
+        showOutbid(15);
+        $('.alert-drop').classList.add('play');
+        // 再過 3 秒小美按 +100 出到 850，重新變成最高價：聖誕老人掰斷牌子，和碎片一起淡掉
+        {
+          setTimeout(() => {
+            setPrice('850');
+            setTimer(15);
+            setBids(false, false, false, false);
+            setWhy('你現在出價最高！', 'at-all', 'is-top');
+            setMyBid('850');
+            const drop = $('.alert-drop');
+            drop.classList.remove('play');
+            drop.classList.add('leave');
+            const wait = matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 700;
+            setTimeout(() => { $('.alert-slot').hidden = true; drop.classList.remove('leave'); }, wait);
+          }, 3000);
+        }
+      }, 1500);
+    } else {
+      showOutbid(14);
+    }
   }
   if (variant === 'follow') {
     setPrice('1,000');
