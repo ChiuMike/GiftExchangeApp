@@ -25,19 +25,19 @@ export function NumbersPage({ giftNo, money, banner }: NumbersPageProps) {
           {/* the gift box with a sticky note on its tag (taped, one corner curled) and a pencil; the note's number is this player's */}
           <svg className={styles.stickerArt} viewBox="0 0 250 196" aria-hidden="true">
             <image href={giftBox} x="6" y="0" width="196" height="196" />
-            <g transform="translate(104 133) rotate(-7)" stroke="#2D2445" strokeLinejoin="round" strokeLinecap="round">
-              <path d="M-34 -32 H34 V18 L20 32 H-34 Z" fill="#FFF0C4" strokeWidth="3.5" />
-              <path d="M34 18 L22 20 L20 32 Z" fill="#FFC93C" strokeWidth="3" />
-              <text className={styles.noteNo} x="-2" y="11" textAnchor="middle" fill="#2D2445" stroke="none">{giftNo}</text>
-              <rect x="-15" y="-41" width="30" height="15" rx="2" transform="rotate(5)" fill="#FFD8E5" fillOpacity="0.92" strokeWidth="2.5" />
+            <g transform="translate(104 133) rotate(-7)" strokeLinejoin="round" strokeLinecap="round" style={{ stroke: 'var(--color-outline)' }}>
+              <path d="M-34 -32 H34 V18 L20 32 H-34 Z" strokeWidth="3.5" style={{ fill: 'var(--color-accent-soft)' }} />
+              <path d="M34 18 L22 20 L20 32 Z" strokeWidth="3" style={{ fill: 'var(--color-accent)' }} />
+              <text className={styles.noteNo} x="-2" y="11" textAnchor="middle" stroke="none" style={{ fill: 'var(--color-outline)' }}>{giftNo}</text>
+              <rect x="-15" y="-41" width="30" height="15" rx="2" transform="rotate(5)" fillOpacity="0.92" strokeWidth="2.5" style={{ fill: 'var(--color-primary-soft)' }} />
             </g>
-            <g transform="translate(140 154) rotate(-38)" stroke="#2D2445" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">
-              <path d="M0 0 L18 -8 L18 8 Z" fill="#FFD8C2" />
-              <path d="M0 0 L6.75 -3 L6.75 3 Z" fill="#2D2445" strokeWidth="2" />
-              <rect x="18" y="-8" width="66" height="16" fill="#4D9DFF" />
-              <path d="M20 -2.5 H82" fill="none" stroke="#D7E9FF" strokeWidth="2.5" />
-              <rect x="84" y="-8" width="11" height="16" fill="#E9E5EF" />
-              <path d="M95 -8 H102 Q109 -8 109 0 Q109 8 102 8 H95 Z" fill="#FF6F9C" />
+            <g transform="translate(140 154) rotate(-38)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" style={{ stroke: 'var(--color-outline)' }}>
+              <path className={styles.pencilWood} d="M0 0 L18 -8 L18 8 Z" />
+              <path d="M0 0 L6.75 -3 L6.75 3 Z" strokeWidth="2" style={{ fill: 'var(--color-outline)' }} />
+              <rect x="18" y="-8" width="66" height="16" style={{ fill: 'var(--color-team-a)' }} />
+              <path d="M20 -2.5 H82" fill="none" strokeWidth="2.5" style={{ stroke: 'var(--color-team-a-soft)' }} />
+              <rect x="84" y="-8" width="11" height="16" style={{ fill: 'var(--color-disabled)' }} />
+              <path d="M95 -8 H102 Q109 -8 109 0 Q109 8 102 8 H95 Z" style={{ fill: 'var(--color-primary)' }} />
             </g>
           </svg>
           <p className={styles.how}>把號碼寫在便利貼上<br />貼好後把禮物集中到前面</p>

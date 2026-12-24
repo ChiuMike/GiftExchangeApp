@@ -94,3 +94,8 @@
     gap: var(--space-4);
   }
 }
+
+/* the pencil's bare wood: a skin tone the palette has no token for (the avatars use the same hex, style guide 6.3) */
+.pencilWood {
+  fill: #FFD8C2;
+}
