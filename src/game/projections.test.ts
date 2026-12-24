@@ -199,12 +199,13 @@ describe('anti-peek', () => {
         ...s.progress,
         won: { [third]: { giftNo: 90, price: 1, byDraw: false }, [fourth]: { giftNo: 91, price: 1, byDraw: false } },
         money: { ...s.progress.money, [p]: 1000, [o]: 1000 },
-        bid: { ...s.progress.bid!, price: 1000, count: 1, leaders: [], mine: {}, outbid: {} },
+        bid: { ...s.progress.bid!, price: 1000, count: 1, leaders: [p], mine: { [p]: 1000 }, outbid: {} },
       },
     };
     const thirds: GameState = { ...base, giftNo: { ...base.giftNo, [o]: base.giftNo[third], [third]: gift } };
     expect(ownerOf(base, gift)).toBe(o);
     expect(ownerOf(thirds, gift)).toBe(third);
+    expect(toPublic(base).bid!.open).toBe(true); // O alone could still match, and O owns the gift
     expect(toPublic(thirds).bid).toEqual(toPublic(base).bid);
   });
 
