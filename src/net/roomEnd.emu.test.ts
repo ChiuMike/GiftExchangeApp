@@ -44,7 +44,7 @@ describe('room activity and deletion (emulator)', () => {
     const next = reduce(state, { from: 'host', event: { type: 'next', seed: 0, now: 0 } });
     await expect(persistDiff(db, state, next, { writer: 's1' })).rejects.toThrow(/permission_denied/i);
     await expect(
-      sendIntent(db, code, { type: 'join', attempt: 'a', playerId: 'p1', nickname: '阿明', avatar: 'a01' }),
+      sendIntent(db, code, { type: 'join', attempt: 'a', playerId: 'player-01', nickname: '阿明', avatar: 'a01' }),
     ).rejects.toThrow(/permission_denied/i);
     await expect(set(ref(db, `${P.presence(code)}/p1/c1`), true)).rejects.toThrow(/permission_denied/i);
     await expect(claimHostLease(db, code, 's2')).rejects.toThrow(/permission_denied/i);

@@ -39,13 +39,13 @@ async function setup() {
 describe('referee (emulator)', () => {
   it('same avatar from two phones: first wins, second gets avatar-taken', async () => {
     const { db, code, initial } = await setup();
-    await sendIntent(db, code, joinIntent('p1', '阿明', 'a01', 'p1-try'));
-    await sendIntent(db, code, joinIntent('p2', '小美', 'a01', 'p2-try'));
+    await sendIntent(db, code, joinIntent('player-01', '阿明', 'a01', 'p1-try'));
+    await sendIntent(db, code, joinIntent('player-02', '小美', 'a01', 'p2-try'));
     const r = startReferee(db, code, SESSION, initial, () => {});
     try {
       await waitFor(() => intentsEmpty(db, code));
-      expect(Object.keys(await val(db, `${P.pub(code)}/players`))).toEqual(['p1']);
-      expect(await val(db, P.priv(code, 'p2'))).toEqual({
+      expect(Object.keys(await val(db, `${P.pub(code)}/players`))).toEqual(['player-01']);
+      expect(await val(db, P.priv(code, 'player-02'))).toEqual({
         status: 'none',
         joinError: { error: 'avatar-taken', attempt: 'p2-try' },
       });
@@ -59,10 +59,10 @@ describe('referee (emulator)', () => {
     const states: GameState[] = [];
     const r = startReferee(db, code, SESSION, initial, (s) => states.push(s));
     try {
-      await sendIntent(db, code, joinIntent('p1', '阿明', 'a01', 't'));
+      await sendIntent(db, code, joinIntent('player-01', '阿明', 'a01', 't'));
       await waitFor(() => states.length === 1);
       await waitFor(() => intentsEmpty(db, code));
-      expect(states[0]?.players['p1']?.nickname).toBe('阿明');
+      expect(states[0]?.players['player-01']?.nickname).toBe('阿明');
     } finally {
       r.stop();
     }
@@ -83,11 +83,11 @@ describe('referee (emulator)', () => {
 
   it('an empty nickname gets a nickname-empty joinError', async () => {
     const { db, code, initial } = await setup();
-    await sendIntent(db, code, joinIntent('p1', '', 'a01', 'e-try'));
+    await sendIntent(db, code, joinIntent('player-01', '', 'a01', 'e-try'));
     const r = startReferee(db, code, SESSION, initial, () => {});
     try {
       await waitFor(() => intentsEmpty(db, code));
-      expect(await val(db, P.priv(code, 'p1'))).toEqual({
+      expect(await val(db, P.priv(code, 'player-01'))).toEqual({
         status: 'none',
         joinError: { error: 'nickname-empty', attempt: 'e-try' },
       });
@@ -100,10 +100,10 @@ describe('referee (emulator)', () => {
     const { db, code, initial } = await setup();
     const r = startReferee(db, code, SESSION, initial, () => {});
     try {
-      await sendIntent(db, code, joinIntent('p1', '阿明', 'a01', 't1'));
-      await sendIntent(db, code, joinIntent('p2', '小美', 'a02', 't2'));
-      await sendIntent(db, code, joinIntent('p3', '大華', 'a03', 't3'));
-      await waitFor(async () => (await intentsEmpty(db, code)) && (await hasPlayer(db, code, 'p3')));
+      await sendIntent(db, code, joinIntent('player-01', '阿明', 'a01', 't1'));
+      await sendIntent(db, code, joinIntent('player-02', '小美', 'a02', 't2'));
+      await sendIntent(db, code, joinIntent('player-03', '大華', 'a03', 't3'));
+      await waitFor(async () => (await intentsEmpty(db, code)) && (await hasPlayer(db, code, 'player-03')));
       await r.dispatchHost({ type: 'next', seed: 0, now: 0 });
       expect(await val(db, `${P.pub(code)}/phase`)).toBe('numbers');
       expect((await get(ref(db, P.history(code)))).size).toBe(1);
@@ -119,17 +119,18 @@ describe('referee (emulator)', () => {
     const { db, code, initial } = await setup();
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});
     const states: GameState[] = [];
-    // playerId 'a.b' makes persistDiff write to an invalid RTDB path, so the update rejects.
-    await sendIntent(db, code, joinIntent('a.b', '壞人', 'a01', 'bad-try'));
-    await sendIntent(db, code, joinIntent('p2', '小美', 'a02', 'ok-try'));
+    // A valid player id cannot make persistDiff write an invalid path, so inject the failure for the first intent.
+    vi.mocked(persistDiff).mockRejectedValueOnce(new Error('injected persist failure'));
+    await sendIntent(db, code, joinIntent('player-01', '壞人', 'a01', 'bad-try'));
+    await sendIntent(db, code, joinIntent('player-02', '小美', 'a02', 'ok-try'));
     const r = startReferee(db, code, SESSION, initial, (s) => states.push(s));
     try {
-      await waitFor(() => hasPlayer(db, code, 'p2'));
+      await waitFor(() => hasPlayer(db, code, 'player-02'));
       expect(err).toHaveBeenCalled();
       expect(states).toHaveLength(1);
-      expect(Object.keys(states[0]?.players ?? {})).toEqual(['p2']); // cur did not advance on the failed item
+      expect(Object.keys(states[0]?.players ?? {})).toEqual(['player-02']); // cur did not advance on the failed item
       const left = (await get(ref(db, P.intents(code)))).val() as Record<string, { playerId: string }> | null;
-      expect(Object.values(left ?? {}).map((i) => i.playerId)).toEqual(['a.b']);
+      expect(Object.values(left ?? {}).map((i) => i.playerId)).toEqual(['player-01']);
     } finally {
       r.stop();
       err.mockRestore();
@@ -140,10 +141,10 @@ describe('referee (emulator)', () => {
     const { db, code, initial } = await setup();
     const r = startReferee(db, code, SESSION, initial, () => {});
     try {
-      await sendIntent(db, code, joinIntent('p1', '阿明', 'a01', 't1'));
-      await sendIntent(db, code, joinIntent('p2', '小美', 'a02', 't2'));
-      await sendIntent(db, code, joinIntent('p3', '大華', 'a03', 't3'));
-      await waitFor(async () => (await intentsEmpty(db, code)) && (await hasPlayer(db, code, 'p3')));
+      await sendIntent(db, code, joinIntent('player-01', '阿明', 'a01', 't1'));
+      await sendIntent(db, code, joinIntent('player-02', '小美', 'a02', 't2'));
+      await sendIntent(db, code, joinIntent('player-03', '大華', 'a03', 't3'));
+      await waitFor(async () => (await intentsEmpty(db, code)) && (await hasPlayer(db, code, 'player-03')));
       // A host event cannot organically produce an invalid path (kick only targets existing players), so inject the failure.
       vi.mocked(persistDiff).mockRejectedValueOnce(new Error('injected persist failure'));
       await expect(r.dispatchHost({ type: 'next', seed: 0, now: 0 })).rejects.toThrow('injected persist failure');
@@ -163,13 +164,13 @@ describe('referee (emulator)', () => {
       if (calls++ === 0) throw new Error('boom');
     });
     try {
-      await sendIntent(db, code, joinIntent('p1', '阿明', 'a01', 't1'));
+      await sendIntent(db, code, joinIntent('player-01', '阿明', 'a01', 't1'));
       await waitFor(() => calls >= 1);
       expect(err).toHaveBeenCalled();
-      await sendIntent(db, code, joinIntent('p2', '小美', 'a02', 't2'));
-      await waitFor(() => hasPlayer(db, code, 'p2'));
-      await expect(r.dispatchHost({ type: 'kick', playerId: 'p1' })).resolves.toBeUndefined();
-      expect(await hasPlayer(db, code, 'p1')).toBe(false);
+      await sendIntent(db, code, joinIntent('player-02', '小美', 'a02', 't2'));
+      await waitFor(() => hasPlayer(db, code, 'player-02'));
+      await expect(r.dispatchHost({ type: 'kick', playerId: 'player-01' })).resolves.toBeUndefined();
+      expect(await hasPlayer(db, code, 'player-01')).toBe(false);
     } finally {
       r.stop();
       err.mockRestore();
@@ -180,7 +181,7 @@ describe('referee (emulator)', () => {
     const { db, code, initial } = await setup();
     const r = startReferee(db, code, SESSION, initial, () => {});
     r.stop();
-    await sendIntent(db, code, joinIntent('p1', '阿明', 'a01', 't1'));
+    await sendIntent(db, code, joinIntent('player-01', '阿明', 'a01', 't1'));
     await new Promise((res) => setTimeout(res, 300));
     expect(await intentsEmpty(db, code)).toBe(false);
     await expect(r.dispatchHost({ type: 'next', seed: 0, now: 0 })).rejects.toThrow();

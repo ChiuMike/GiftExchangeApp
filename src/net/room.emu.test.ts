@@ -35,9 +35,9 @@ describe('room persistence (emulator)', () => {
     const { db } = await testFirebase();
     const code = generateRoomCode();
     let s = createInitialState(code);
-    s = join(s, 'p1', '阿明', 'a01');
-    s = join(s, 'p2', '小美', 'a02');
-    s = join(s, 'p3', '大華', 'a03');
+    s = join(s, 'player-01', '阿明', 'a01');
+    s = join(s, 'player-02', '小美', 'a02');
+    s = join(s, 'player-03', '大華', 'a03');
     s = reduce(s, { from: 'host', event: { type: 'next', seed: 0, now: 0 } });
     expect(s.history).toHaveLength(1);
     await createRoom(db, () => code);
@@ -50,9 +50,9 @@ describe('room persistence (emulator)', () => {
     const { db } = await testFirebase();
     const code = generateRoomCode();
     await createRoom(db, () => code); // the rules refuse writes under a code with no room
-    let s0 = join(createInitialState(code), 'p1', '阿明', 'a01');
-    s0 = join(s0, 'p2', '小美', 'a02');
-    s0 = join(s0, 'p3', '大華', 'a03');
+    let s0 = join(createInitialState(code), 'player-01', '阿明', 'a01');
+    s0 = join(s0, 'player-02', '小美', 'a02');
+    s0 = join(s0, 'player-03', '大華', 'a03');
     const s1 = reduce(s0, { from: 'host', event: { type: 'next', seed: 0, now: 0 } });
     const s2 = reduce(s1, { from: 'host', event: { type: 'back' } });
     expect(s1.history).toHaveLength(1);
@@ -68,7 +68,7 @@ describe('room persistence (emulator)', () => {
     await createRoom(db, () => code);
     await claimHostLease(db, code, 'A');
     const s0 = createInitialState(code);
-    const s1 = join(s0, 'p1', '阿明', 'a01');
+    const s1 = join(s0, 'player-01', '阿明', 'a01');
     await persistDiff(db, s0, s1, { writer: 'A' });
     expect((await get(ref(db, `${P.full(code)}/writer`))).val()).toBe('A');
     const loaded = await loadRoom(db, code);
@@ -80,13 +80,13 @@ describe('room persistence (emulator)', () => {
     const { db } = await testFirebase();
     const code = generateRoomCode();
     await createRoom(db, () => code); // the rules refuse writes under a code with no room
-    const s1 = join(createInitialState(code), 'p1', '阿明', 'a01');
-    const s2 = join(s1, 'p2', '小美', 'a02');
+    const s1 = join(createInitialState(code), 'player-01', '阿明', 'a01');
+    const s2 = join(s1, 'player-02', '小美', 'a02');
     await persistDiff(db, null, s1, { writer: null });
-    await set(ref(db, `${P.priv(code, 'p1')}/marker`), true);
+    await set(ref(db, `${P.priv(code, 'player-01')}/marker`), true);
     await persistDiff(db, s1, s2, { writer: null });
-    expect((await get(ref(db, `${P.priv(code, 'p1')}/marker`))).val()).toBe(true);
-    expect((await get(ref(db, P.priv(code, 'p2')))).val()).toEqual({ status: 'joined' });
+    expect((await get(ref(db, `${P.priv(code, 'player-01')}/marker`))).val()).toBe(true);
+    expect((await get(ref(db, P.priv(code, 'player-02')))).val()).toEqual({ status: 'joined' });
   });
 });
 
@@ -104,7 +104,7 @@ describe('host write fence (emulator)', () => {
     await createRoom(db, () => code); // before any lease: written without a writer
     await claimHostLease(db, code, 'A');
     const s0 = createInitialState(code);
-    const s1 = join(join(join(s0, 'p1', '阿明', 'a01'), 'p2', '小美', 'a02'), 'p3', '大華', 'a03');
+    const s1 = join(join(join(s0, 'player-01', '阿明', 'a01'), 'player-02', '小美', 'a02'), 'player-03', '大華', 'a03');
     await persistDiff(db, s0, s1, { writer: 'A' });
     const intent = (await push(ref(db, P.intents(code)), { type: 'join' })).key!;
     return { db, code, s1, intentPath: `${P.intents(code)}/${intent}` };
@@ -113,7 +113,7 @@ describe('host write fence (emulator)', () => {
   it('after a takeover, a write from the old session or with no writer is rejected whole; the new session writes', async () => {
     const { db, code, s1, intentPath } = await hostedRoom();
     await claimHostLease(db, code, 'B'); // another window takes over
-    const s2 = reduce(join(s1, 'p4', '阿強', 'a04'), { from: 'host', event: { type: 'next', seed: 0, now: 0 } }); // public, private, history
+    const s2 = reduce(join(s1, 'player-04', '阿強', 'a04'), { from: 'host', event: { type: 'next', seed: 0, now: 0 } }); // public, private, history
     const before = await room(db, code);
     for (const writer of ['A', null]) {
       await expect(persistDiff(db, s1, s2, { writer, deletePaths: [intentPath] })).rejects.toThrow(/permission_denied/i);

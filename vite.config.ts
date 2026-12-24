@@ -9,6 +9,6 @@ export default defineConfig({
   test: {
     environment: 'node',
     // .superpowers/ holds review workspace files (git-ignored), not tests to run
-    exclude: [...configDefaults.exclude, 'e2e/**', '.superpowers/**'],
+    exclude: [...configDefaults.exclude, 'e2e/**', '.superpowers/**', '**/.claude/**'],
   },
 })

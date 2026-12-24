@@ -39,7 +39,7 @@ describe('host takeover while the old host is offline (emulator)', () => {
     });
     let refN: ReturnType<typeof startReferee> | undefined;
     try {
-      for (const [id, n, a] of [['p1', 'A', 'a01'], ['p2', 'B', 'a02'], ['p3', 'C', 'a03']] as const) {
+      for (const [id, n, a] of [['player-01', 'A', 'a01'], ['player-02', 'B', 'a02'], ['player-03', 'C', 'a03']] as const) {
         await sendIntent(phone.db, code, join(id, n, a));
       }
       await waitFor(async () => ids(await read(`${P.pub(code)}/players`)).length === 3);
@@ -57,8 +57,8 @@ describe('host takeover while the old host is offline (emulator)', () => {
       await claimHostLease(N.db, code, 'session-N');
       await sleep(1000);
       refN = startReferee(N.db, code, 'session-N', (await loadRoom(N.db, code))!.state, () => {});
-      await sendIntent(phone.db, code, join('p4', 'D', 'a04'));
-      await waitFor(async () => ids(await read(`${P.pub(code)}/players`)).includes('p4'));
+      await sendIntent(phone.db, code, join('player-04', 'D', 'a04'));
+      await waitFor(async () => ids(await read(`${P.pub(code)}/players`)).includes('player-04'));
 
       // O comes back: its queued update reaches the server
       goOnline(O.db);
@@ -66,9 +66,9 @@ describe('host takeover while the old host is offline (emulator)', () => {
       await waitFor(() => oElsewhere);
 
       // the room still holds N's state
-      expect(ids(await read(`${P.pub(code)}/players`))).toEqual(['p1', 'p2', 'p3', 'p4']);
+      expect(ids(await read(`${P.pub(code)}/players`))).toEqual(['player-01', 'player-02', 'player-03', 'player-04']);
       expect(await read(`${P.pub(code)}/phase`)).toBe('lobby');
-      expect(ids(await read(`${P.full(code)}/players`))).toEqual(['p1', 'p2', 'p3', 'p4']);
+      expect(ids(await read(`${P.full(code)}/players`))).toEqual(['player-01', 'player-02', 'player-03', 'player-04']);
       expect(await read(`${P.full(code)}/progress/phase`)).toBe('lobby');
       expect(await read(`${P.meta(code)}/hostSession`)).toBe('session-N');
       // because the rules rejected O's whole update
