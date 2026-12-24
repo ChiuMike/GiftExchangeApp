@@ -26,12 +26,18 @@ describe('playerScreen', () => {
     ['ready (lobby)', 'missing', pub('lobby'), missing, 'join'],
     ['ready (started)', 'missing', pub('numbers'), missing, 'join'],
     ['ready (lobby)', 'ready, status none', pub('lobby'), priv('none'), 'join'],
-    ['ready (lobby)', 'ready, status joined', pub('lobby'), priv('joined'), 'waiting'],
-    ['ready (started)', 'ready, status joined', pub('numbers'), priv('joined'), 'started'],
+    ['ready (lobby)', 'ready, status joined', pub('lobby'), priv('joined'), 'lobby'],
     ['ready (lobby)', 'ready, status kicked', pub('lobby'), priv('kicked'), 'kicked'],
   ] as const)('pub %s, priv %s', (_p, _q, p, q, expected) => {
     expect(playerScreen(p, q, false)).toBe(expected);
   });
+
+  it.each(['numbers', 'auctionStart', 'giftUp', 'bidding', 'sold', 'passed', 'results'] as const)(
+    'a joined player in %s gets that phase\'s screen',
+    (phase) => {
+      expect(playerScreen(pub(phase), priv('joined'), true)).toBe(phase);
+    },
+  );
 
   // known: this phone joined the room or saw it alive (spec §7). A room that is gone then ended.
   it.each([

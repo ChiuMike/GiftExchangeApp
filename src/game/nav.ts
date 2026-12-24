@@ -1,6 +1,7 @@
 import { MIN_PLAYERS } from './constants';
 import { afterLot } from './auction';
 import { bankState } from './reduceLobby';
+import type { PublicLot } from './projections';
 import type { GameState } from './types';
 
 export interface BackConfirm { question: string; note: string; confirmLabel: string }
@@ -52,4 +53,9 @@ export function navLabels(s: GameState): NavLabels {
     }
     case 'results': return plain('回到最後一件', null);
   }
+}
+
+// 「第 3 件／共 16 件」, and in round 2 「流標重拍 第 1 件／共 2 件」.
+export function lotLabel(lot: PublicLot): string {
+  return `${lot.round === 2 ? '流標重拍 ' : ''}第 ${lot.n} 件／共 ${lot.total} 件`;
 }

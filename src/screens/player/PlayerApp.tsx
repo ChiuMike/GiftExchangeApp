@@ -7,9 +7,12 @@ import { sendIntent } from '../../net/intents';
 import { trackPresence } from '../../net/presence';
 import { newId } from '../../session/newId';
 import { clearPlayerSession, loadPlayerSession, savePlayerSession, type PlayerSession } from '../../session/storage';
+import { AuctionStartPage } from './AuctionStartPage';
+import { GiftUpPage } from './GiftUpPage';
 import { joinStatus } from './joinStatus';
 import { JoinPage } from './JoinPage';
 import { KickedPage, LoadingPage } from './KickedPage';
+import { NumbersPage } from './NumbersPage';
 import { playerScreen } from './playerScreen';
 import { ResumeBanner } from './ResumeBanner';
 import { PhasePage } from './PhasePage';
@@ -129,8 +132,21 @@ export function PlayerApp({ code, resumed }: PlayerAppProps) {
   const banner = resumed ? <ResumeBanner nickname={me.nickname} onLeave={leave} /> : undefined;
   // null until this player's private state has loaded (the waiting page judges nothing before then)
   const money = priv.status === 'ready' ? priv.data.money : null;
-  if (screen === 'waiting') {
-    return <WaitingPage me={me} count={Object.keys(players).length} code={code} money={money} banner={banner} />;
+  switch (screen) {
+    case 'lobby':
+      return <WaitingPage me={me} count={Object.keys(players).length} code={code} money={money} banner={banner} />;
+    case 'numbers':
+      // the number comes in the private state, a moment after the phase in the public one
+      return priv.status === 'ready' && priv.data.giftNo !== null
+        ? <NumbersPage giftNo={priv.data.giftNo} money={money ?? 0} banner={banner} />
+        : <LoadingPage />;
+    case 'auctionStart':
+      return <AuctionStartPage money={money ?? 0} banner={banner} />;
+    case 'giftUp':
+      return pub.data.lot !== null
+        ? <GiftUpPage lot={pub.data.lot} money={money ?? 0} banner={banner} />
+        : <LoadingPage />;
+    default:
+      return <PhasePage phase={pub.data.phase} money={money ?? 0} banner={banner} />;
   }
-  return <PhasePage phase={pub.data.phase} money={money ?? 0} banner={banner} />;
 }

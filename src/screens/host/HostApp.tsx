@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { navigate } from '../../app/route';
 import { StatusScreen } from '../../app/StatusScreen';
 import { HostToolbar } from '../../components/HostToolbar';
 import { navLabels } from '../../game/nav';
+import { toPublic } from '../../game/projections';
 import type { GameState, HostEvent } from '../../game/types';
 import { getFirebase } from '../../net/firebase';
 import { claimHostLease, watchHostLease } from '../../net/hostLease';
@@ -11,8 +12,11 @@ import { startReferee, type Referee } from '../../net/referee';
 import { deleteRoom, loadRoom } from '../../net/room';
 import { newId } from '../../session/newId';
 import { clearHostKey, loadHostKey } from '../../session/storage';
+import { HostAuctionStart } from './HostAuctionStart';
 import { HostElsewhere } from './HostElsewhere';
+import { HostGiftUp } from './HostGiftUp';
 import { HostLobby } from './HostLobby';
+import { HostNumbers } from './HostNumbers';
 import { HostPhase } from './HostPhase';
 import { randomSeed, useLotExpiry } from './useLotExpiry';
 import { MissingRoom } from './MissingRoom';
@@ -154,21 +158,39 @@ export function HostApp({ code }: { code: string }) {
       const labels = navLabels(state);
       const onBack = () => dispatch({ type: 'back' });
       const onNext = () => dispatch({ type: 'next' });
-      const screen = state.progress.phase === 'lobby'
-        ? (
-          <HostLobby
-            state={state}
-            online={online}
-            hostKey={hostKey}
-            labels={labels}
-            onBack={onBack}
-            onNext={onNext}
-            onKick={(playerId) => dispatch({ type: 'kick', playerId })}
-            onBank={() => dispatch({ type: 'bank' })}
-            onSetAmount={(amount) => dispatch({ type: 'setAmount', amount })}
-          />
-        )
-        : <HostPhase phase={state.progress.phase} labels={labels} onBack={onBack} onNext={onNext} />;
+      const { phase } = state.progress;
+      // From the numbers screen on, a screen gets what everyone may see (PublicState), never GameState:
+      // nothing there can tell who brought which gift.
+      const pub = toPublic(state);
+      let screen: ReactNode;
+      switch (phase) {
+        case 'lobby':
+          screen = (
+            <HostLobby
+              state={state}
+              online={online}
+              hostKey={hostKey}
+              labels={labels}
+              onBack={onBack}
+              onNext={onNext}
+              onKick={(playerId) => dispatch({ type: 'kick', playerId })}
+              onBank={() => dispatch({ type: 'bank' })}
+              onSetAmount={(amount) => dispatch({ type: 'setAmount', amount })}
+            />
+          );
+          break;
+        case 'numbers':
+          screen = <HostNumbers pub={pub} online={online} labels={labels} onBack={onBack} onNext={onNext} />;
+          break;
+        case 'auctionStart':
+          screen = <HostAuctionStart pub={pub} online={online} labels={labels} onBack={onBack} onNext={onNext} />;
+          break;
+        case 'giftUp':
+          screen = <HostGiftUp pub={pub} online={online} labels={labels} onBack={onBack} onNext={onNext} />;
+          break;
+        default:
+          screen = <HostPhase phase={phase} labels={labels} onBack={onBack} onNext={onNext} />;
+      }
       // Only a window in control of the room shows the toolbar (spec §7).
       return (
         <>

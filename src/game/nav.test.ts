@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createInitialState, reduce } from './reducer';
-import { navLabels } from './nav';
+import { lotLabel, navLabels } from './nav';
 import type { GameState, Phase, Progress } from './types';
 import { started, toGiftUp, pid } from './testing';
 
@@ -86,5 +86,15 @@ describe('navLabels in the auction', () => {
 
   it('results', () => {
     expect(row(at(g, { phase: 'results' }))).toEqual(['回到最後一件', null, null]);
+  });
+});
+
+describe('lotLabel', () => {
+  it('counts the lots of round 1', () => {
+    expect(lotLabel({ giftNo: 7, round: 1, n: 3, total: 16 })).toBe('第 3 件／共 16 件');
+  });
+
+  it('says 流標重拍 in round 2', () => {
+    expect(lotLabel({ giftNo: 14, round: 2, n: 1, total: 2 })).toBe('流標重拍 第 1 件／共 2 件');
   });
 });

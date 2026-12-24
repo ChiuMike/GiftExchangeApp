@@ -1,0 +1,76 @@
+/* Values from docs/design/phase-2/auction-start-host.html: the same frame as the numbers screen. */
+.screen {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 372px 1fr;
+  grid-template-rows: 1fr auto;
+  gap: var(--space-6);
+  padding: calc(40px + var(--space-4)) var(--space-7) var(--space-7);
+}
+.actions {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.start {
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+.card {
+  width: 680px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-7) var(--space-8) var(--space-8);
+  text-align: center;
+  background: var(--color-card);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+.art {
+  display: block;
+  width: 400px;
+  height: 200px;
+}
+/* the gavel, its block and the strike lines: colours from variables */
+.ol {
+  stroke: var(--color-outline);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.thin {
+  stroke-width: 2.5;
+}
+.head {
+  fill: var(--color-primary);
+}
+.band {
+  fill: var(--color-accent);
+}
+.handle {
+  fill: var(--color-accent-soft);
+}
+.block {
+  fill: var(--color-primary-soft);
+}
+.bang {
+  fill: none;
+}
+.title {
+  margin: 0;
+  font-size: 56px;
+  font-weight: 900;
+  line-height: 1.3;
+}
+.title span {
+  display: block;
+}

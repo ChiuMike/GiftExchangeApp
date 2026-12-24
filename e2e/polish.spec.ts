@@ -199,7 +199,7 @@ test('20 players fit the lobby', async ({ browser, page: host }) => {
   const next = await box(host.getByRole('button', { name: /開始遊戲/ }));
   expect(Math.max(...cards.map((c) => c.y + c.height))).toBeLessThan(next.y);
 
-  // the room card: no dashed divider, and the code-and-QR block centred above the settings button
+  // the room card: the code-and-QR block centred above the settings button; the settings row has a dashed divider (lobby-host.html, phase 2)
   const room = await host.evaluate(() => {
     const main = document.querySelector('[data-testid="room-main"]');
     if (!main) return null;
@@ -216,7 +216,7 @@ test('20 players fit the lobby', async ({ browser, page: host }) => {
   });
   expect(room).not.toBeNull();
   expect(Math.abs(room!.above - room!.below)).toBeLessThanOrEqual(2);
-  expect(room!.divider).toBe('none');
+  expect(room!.divider).toBe('dashed');
 });
 
 test('the join form does not move when someone else drops offline or comes back', async ({ browser, page: host }) => {

@@ -1,0 +1,109 @@
+/* Values from docs/design/phase-2/numbers-host.html and gift-up-host.html: the left column's card with the
+   players in two columns, 8 rows (10 from 17 players). */
+.roster {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  min-height: 0;
+  padding: var(--space-3);
+  background: var(--color-card);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+.roster ul {
+  height: 100%;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  /* minmax(0, …): a long name must not widen its column */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+/* 17–20 players: 10 rows a column, avatars at 40 and names at 16 (the screen makes the column wider) */
+.many {
+  padding: var(--space-2);
+}
+.many ul {
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  gap: var(--space-1) var(--space-2);
+}
+.member {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  background: var(--color-card-tint);
+  border-radius: var(--radius-sm);
+}
+.many .member {
+  gap: 6px;
+  padding: 0 6px;
+}
+.who {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+/* a 10-character nickname wraps to two lines and still leaves room for a tag under it */
+.name {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.many .name {
+  font-size: 16px;
+  line-height: 1.2;
+}
+.tag {
+  padding: 0 var(--space-2);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.5;
+  white-space: nowrap;
+  border: var(--stroke-sm) solid var(--color-outline);
+  border-radius: var(--radius-pill);
+}
+.tagOffline {
+  color: var(--color-text-muted);
+  background: var(--color-card);
+  border-color: var(--color-disabled-text);
+}
+.tagWon {
+  background: var(--color-success-soft);
+}
+.offline {
+  background: var(--color-disabled);
+}
+.offline .name {
+  color: var(--color-text-muted);
+}
+
+/* once gifts have been won (gift-up-host.html) a name can carry both tags: 「離線」 follows the name on
+   its line, 「N 號禮物」 sits under it. From 17 players both follow the name and wrap when they must, so
+   the longest nickname with a tag still takes only two lines. */
+.withGifts .who {
+  display: block;
+}
+.withGifts .tagWon {
+  display: table;
+  margin-top: var(--space-1);
+}
+.withGifts .tagOffline {
+  display: inline-block;
+  margin-left: var(--space-1);
+  vertical-align: 1px;
+}
+.many.withGifts .who {
+  line-height: 1.2;
+}
+.many.withGifts .tag {
+  display: inline-block;
+  margin: 0 0 0 6px;
+  vertical-align: 1px;
+}

@@ -1,0 +1,96 @@
+/* Values from docs/design/phase-2/numbers-phone.html: the only phone screen with something private on it, so
+   the number is as big as it gets. Centred in the height below the title. */
+.mine {
+  margin: auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-5);
+}
+.numberCard {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-5);
+  background: var(--color-card);
+  border: var(--stroke-lg) solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+}
+.myNo {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-weight: 900;
+  line-height: 1;
+}
+.lead {
+  font-size: 24px;
+}
+.big {
+  margin-top: var(--space-2);
+  font-size: 56px;
+  white-space: nowrap;
+}
+.num {
+  font-family: var(--font-display);
+  font-size: 132px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-shadow: 6px 6px 0 var(--color-primary-soft);
+}
+.stickerArt {
+  display: block;
+  width: 236px;
+  height: auto;
+  margin-top: var(--space-2);
+}
+.noteNo {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+}
+.how {
+  margin: var(--space-3) 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--color-text-muted);
+}
+/* 「誰帶幾號只有自己知道」: a pale pink reminder sticker under the card */
+.secret {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-5);
+  font-size: 19px;
+  font-weight: 900;
+  background: var(--color-primary-soft);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-sm);
+  transform: rotate(-1.5deg);
+}
+.secretIcon {
+  font-size: 24px;
+  line-height: 1;
+}
+/* short phones (an iPhone SE): the number and the picture shrink so the page does not scroll */
+@media (max-height: 700px) {
+  .num {
+    font-size: 112px;
+  }
+  .big {
+    font-size: 48px;
+  }
+  .stickerArt {
+    width: 200px;
+  }
+  .mine {
+    gap: var(--space-4);
+  }
+}
