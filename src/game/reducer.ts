@@ -3,7 +3,7 @@ import { emptyProgress } from './hydrate';
 import { joinProblem } from './join';
 import { normalizeNickname } from './nickname';
 import { assignNumbers, nextAfterLot, nextAuctionStart, nextNumbers } from './reduceFlow';
-import { reduceBid, startBidding } from './reduceBid';
+import { closeBidding, expireBidding, reduceBid, startBidding } from './reduceBid';
 import { bank, kickInLobby, nextInLobby, paidOnJoin, setAmount } from './reduceLobby';
 import type { GameEvent, GameState, HostEvent, Intent } from './types';
 
@@ -65,7 +65,7 @@ function reduceNext(state: GameState, seed: number, now: number): GameState {
     case 'sold':
     case 'passed': return nextAfterLot(state);
     case 'giftUp': return startBidding(state, now);
-    default: return state; // bidding: Task 5; results: nothing to do
+    default: return state; // bidding ends by closeLot / expire; results: nothing to do
   }
 }
 
@@ -86,8 +86,9 @@ function reduceHost(state: GameState, event: HostEvent): GameState {
     case 'setAmount':
       return setAmount(state, event.amount);
     case 'closeLot':
+      return closeBidding(state, event.seed);
     case 'expire':
-      return state; // later tasks
+      return expireBidding(state, event.seed, event.now);
     case 'kick':
       return kickInLobby(state, event.playerId);
   }

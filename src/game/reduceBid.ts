@@ -1,4 +1,5 @@
 import { BID_MS } from './constants';
+import { pick } from './rng';
 import { bidAccepted, bidReach, canBid, stageGift } from './auction';
 import type { GameState, Intent } from './types';
 
@@ -43,4 +44,35 @@ export function reduceBid(s: GameState, intent: Extract<Intent, { type: 'bid' }>
       : outbid,
   };
   return { ...s, progress: { ...s.progress, bid: next } };
+}
+
+// Ends the lot on stage. Pushes no history: back from here lands in the lot's giftUp.
+export function closeBidding(s: GameState, seed: number): GameState {
+  const { bid, phase } = s.progress;
+  const gift = stageGift(s.progress);
+  if (phase !== 'bidding' || !bid || gift === null) return s;
+  if (bid.count === 0) {
+    const key = s.progress.round === 1 ? 'passed' : 'unsold';
+    return {
+      ...s,
+      progress: { ...s.progress, phase: 'passed', bid: null, result: { kind: 'passed' }, [key]: [...s.progress[key], gift] },
+    };
+  }
+  const winner = bid.leaders.length === 1 ? bid.leaders[0] : pick(bid.leaders, seed);
+  return {
+    ...s,
+    progress: {
+      ...s.progress,
+      phase: 'sold',
+      bid: null,
+      result: { kind: 'sold', winner, price: bid.price, tied: bid.leaders },
+      money: { ...s.progress.money, [winner]: (s.progress.money[winner] ?? 0) - bid.price },
+      won: { ...s.progress.won, [winner]: { giftNo: gift, price: bid.price, byDraw: bid.leaders.length > 1 } },
+    },
+  };
+}
+
+export function expireBidding(s: GameState, seed: number, now: number): GameState {
+  const bid = s.progress.bid;
+  return s.progress.phase === 'bidding' && bid && now >= bid.deadline ? closeBidding(s, seed) : s;
 }
