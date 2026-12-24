@@ -127,14 +127,16 @@ test('after the bank: locked amount, taking the money back, a late joiner, a rel
     await expect(wallet(late.page, '2,000')).toBeVisible(WAIT);
     await expect(arrived(late.page, '2,000')).toBeVisible();
 
-    // a reload keeps the wallet and does not play the arrival again
+    // a reload keeps the wallet, does not play the arrival again, and the quiet note is there
     const first = phones[0].page;
     await first.reload();
     await expect(wallet(first, '2,000')).toBeVisible(WAIT);
     await expect(first.getByTestId('screen-waiting')).toBeVisible();
-    await expect(first.getByText('到手')).toHaveCount(0);
+    await expect(first.getByTestId('money-note')).toHaveText('🪙 2,000 元到手！');
+    await expect(first.getByRole('status')).toHaveCount(0); // no bubble
     await first.waitForTimeout(500);
-    await expect(first.getByText('到手')).toHaveCount(0);
+    await expect(first.getByRole('status')).toHaveCount(0);
+    await expect(first.getByTestId('money-note')).toBeVisible();
   } finally {
     await Promise.all(phones.map((p) => p.context.close()));
   }

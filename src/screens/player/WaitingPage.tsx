@@ -69,11 +69,12 @@ interface WaitingPageProps {
 }
 
 // waiting-phone.html: in the room, before the host starts. The wallet shows the player's money; when it
-// goes from 0 to more the coins drop in (once), and a quiet 「到手」 note stays in the card.
+// goes from 0 to more the coins drop in (once); a quiet 「到手」 note stays in the card while there is money.
 export function WaitingPage({ me, count, code, money, banner }: WaitingPageProps) {
   const { shown, phase } = useMoneyArrival(code, me.id, money);
   const flying = phase === 'playing' || phase === 'leaving';
-  const quiet = (phase === 'leaving' || phase === 'settled') && money !== null && money > 0;
+  // the quiet note stays whenever there is money and the bubble is not on screen (also after a reload)
+  const quiet = phase !== 'playing' && money !== null && money > 0;
   return (
     <PhoneShell
       wallet={shown}
@@ -85,7 +86,7 @@ export function WaitingPage({ me, count, code, money, banner }: WaitingPageProps
       <section className={styles.waiting} aria-label="等待">
         <MeCard me={me} status="等主持人開始">
           {quiet && (
-            <p className={styles.meMoney}>
+            <p className={styles.meMoney} data-testid="money-note">
               🪙 <span className={styles.moneyNum}>{money.toLocaleString('en-US')}</span> 元到手！
             </p>
           )}
