@@ -3,6 +3,7 @@ import { emptyProgress } from './hydrate';
 import { joinProblem } from './join';
 import { normalizeNickname } from './nickname';
 import { assignNumbers, nextAfterLot, nextAuctionStart, nextNumbers } from './reduceFlow';
+import { reduceBid, startBidding } from './reduceBid';
 import { bank, kickInLobby, nextInLobby, paidOnJoin, setAmount } from './reduceLobby';
 import type { GameEvent, GameState, HostEvent, Intent } from './types';
 
@@ -53,7 +54,7 @@ function reduceJoin(state: GameState, intent: Extract<Intent, { type: 'join' }>)
   }, intent.playerId);
 }
 
-function reduceNext(state: GameState, seed: number): GameState {
+function reduceNext(state: GameState, seed: number, now: number): GameState {
   switch (state.progress.phase) {
     case 'lobby': {
       const gated = nextInLobby(state);
@@ -63,14 +64,15 @@ function reduceNext(state: GameState, seed: number): GameState {
     case 'auctionStart': return nextAuctionStart(state, seed);
     case 'sold':
     case 'passed': return nextAfterLot(state);
-    default: return state; // giftUp / bidding: Tasks 4-5; results: nothing to do
+    case 'giftUp': return startBidding(state, now);
+    default: return state; // bidding: Task 5; results: nothing to do
   }
 }
 
 function reduceHost(state: GameState, event: HostEvent): GameState {
   switch (event.type) {
     case 'next':
-      return reduceNext(state, event.seed);
+      return reduceNext(state, event.seed, event.now);
     case 'back': {
       if (state.history.length === 0) return state;
       return {
@@ -93,5 +95,5 @@ function reduceHost(state: GameState, event: HostEvent): GameState {
 
 export function reduce(state: GameState, event: GameEvent): GameState {
   if (event.from === 'host') return reduceHost(state, event.event);
-  return event.intent.type === 'join' ? reduceJoin(state, event.intent) : state; // bids: a later task
+  return event.intent.type === 'join' ? reduceJoin(state, event.intent) : reduceBid(state, event.intent);
 }
