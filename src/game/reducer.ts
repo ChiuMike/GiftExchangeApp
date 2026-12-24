@@ -1,7 +1,8 @@
-import { DEFAULT_AMOUNT, MIN_PLAYERS } from './constants';
+import { DEFAULT_AMOUNT } from './constants';
 import { emptyProgress } from './hydrate';
 import { joinProblem } from './join';
 import { normalizeNickname } from './nickname';
+import { bank, kickInLobby, nextInLobby, paidOnJoin, setAmount } from './reduceLobby';
 import type { GameEvent, GameState, HostEvent, Intent } from './types';
 
 export function createInitialState(code: string): GameState {
@@ -34,7 +35,7 @@ function reduceJoin(state: GameState, intent: Extract<Intent, { type: 'join' }>)
       joinErrors: { ...state.joinErrors, [intent.playerId]: { error: problem, attempt: intent.attempt } },
     };
   }
-  return {
+  return paidOnJoin({
     ...state,
     players: {
       ...state.players,
@@ -48,18 +49,13 @@ function reduceJoin(state: GameState, intent: Extract<Intent, { type: 'join' }>)
     nextOrder: state.nextOrder + 1,
     joinErrors: omit(state.joinErrors, intent.playerId),
     kicked: omit(state.kicked, intent.playerId) as GameState['kicked'],
-  };
+  }, intent.playerId);
 }
 
 function reduceHost(state: GameState, event: HostEvent): GameState {
   switch (event.type) {
     case 'next':
-      if (state.progress.phase !== 'lobby' || Object.keys(state.players).length < MIN_PLAYERS) return state;
-      return {
-        ...state,
-        progress: { ...state.progress, phase: 'numbers' }, // Task 2 assigns the numbers
-        history: [...state.history, state.progress],
-      };
+      return nextInLobby(state);
     case 'back': {
       if (state.history.length === 0) return state;
       return {
@@ -69,17 +65,14 @@ function reduceHost(state: GameState, event: HostEvent): GameState {
       };
     }
     case 'bank':
+      return bank(state);
     case 'setAmount':
+      return setAmount(state, event.amount);
     case 'closeLot':
     case 'expire':
       return state; // later tasks
     case 'kick':
-      if (state.progress.phase !== 'lobby' || !(event.playerId in state.players)) return state;
-      return {
-        ...state,
-        players: omit(state.players, event.playerId),
-        kicked: { ...state.kicked, [event.playerId]: true },
-      };
+      return kickInLobby(state, event.playerId);
   }
 }
 

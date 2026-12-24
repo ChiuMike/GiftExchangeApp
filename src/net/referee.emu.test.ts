@@ -104,11 +104,14 @@ describe('referee (emulator)', () => {
       await sendIntent(db, code, joinIntent('player-02', '小美', 'a02', 't2'));
       await sendIntent(db, code, joinIntent('player-03', '大華', 'a03', 't3'));
       await waitFor(async () => (await intentsEmpty(db, code)) && (await hasPlayer(db, code, 'player-03')));
+      await r.dispatchHost({ type: 'bank' });
       await r.dispatchHost({ type: 'next', seed: 0, now: 0 });
       expect(await val(db, `${P.pub(code)}/phase`)).toBe('numbers');
-      expect((await get(ref(db, P.history(code)))).size).toBe(1);
+      expect((await get(ref(db, P.history(code)))).size).toBe(2);
       await r.dispatchHost({ type: 'back' });
       expect(await val(db, `${P.pub(code)}/phase`)).toBe('lobby');
+      expect((await get(ref(db, P.history(code)))).size).toBe(1);
+      await r.dispatchHost({ type: 'back' });
       expect((await get(ref(db, P.history(code)))).exists()).toBe(false);
     } finally {
       r.stop();
@@ -146,6 +149,7 @@ describe('referee (emulator)', () => {
       await sendIntent(db, code, joinIntent('player-03', '大華', 'a03', 't3'));
       await waitFor(async () => (await intentsEmpty(db, code)) && (await hasPlayer(db, code, 'player-03')));
       // A host event cannot organically produce an invalid path (kick only targets existing players), so inject the failure.
+      await r.dispatchHost({ type: 'bank' });
       vi.mocked(persistDiff).mockRejectedValueOnce(new Error('injected persist failure'));
       await expect(r.dispatchHost({ type: 'next', seed: 0, now: 0 })).rejects.toThrow('injected persist failure');
       expect(await val(db, `${P.pub(code)}/phase`)).toBe('lobby'); // nothing persisted

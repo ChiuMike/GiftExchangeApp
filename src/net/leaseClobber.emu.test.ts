@@ -44,6 +44,8 @@ describe('host takeover while the old host is offline (emulator)', () => {
       }
       await waitFor(async () => ids(await read(`${P.pub(code)}/players`)).length === 3);
 
+      await refO.dispatchHost({ type: 'bank' }); // the start gate needs the bank
+
       // O's Wi-Fi drops (or its lid closes); the host presses › before noticing
       goOffline(O.db);
       let stale: 'pending' | 'resolved' | 'rejected' = 'pending';

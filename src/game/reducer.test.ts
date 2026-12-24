@@ -8,13 +8,14 @@ const join = (s: GameState, id: string, nickname: string, avatar: string, attemp
 const host = (s: GameState, event: HostEvent) => reduce(s, { from: 'host', event });
 
 const fresh = () => createInitialState('K7PQ');
-const three = () => {
+const banked = () => host(three(), { type: 'bank' });
+function three() {
   let s = fresh();
   s = join(s, 'p1', '阿明', 'a01');
   s = join(s, 'p2', '小美', 'a02');
   s = join(s, 'p3', '大華', 'a03');
   return s;
-};
+}
 
 describe('reduce (lobby)', () => {
   it('adds players with trimmed nicknames in join order', () => {
@@ -106,19 +107,23 @@ describe('reduce (lobby)', () => {
     expect(s.progress.phase).toBe('lobby');
     expect(s.history).toEqual([]);
     s = host(three(), { type: 'next', seed: 0, now: 0 });
+    expect(s.progress.phase).toBe('lobby');
+    s = host(banked(), { type: 'next', seed: 0, now: 0 });
     expect(s.progress.phase).toBe('numbers');
-    expect(s.history).toEqual([emptyProgress()]);
+    expect(s.history).toHaveLength(2);
+    expect(s.history[0]).toEqual(emptyProgress());
   });
 
   it('rejects joining after start', () => {
-    const s = join(host(three(), { type: 'next', seed: 0, now: 0 }), 'p4', '新人', 'a04');
+    const s = join(host(banked(), { type: 'next', seed: 0, now: 0 }), 'p4', '新人', 'a04');
     expect(s.joinErrors.p4.error).toBe('game-started');
   });
 
   it('back returns to the lobby and keeps players', () => {
-    let s = host(host(three(), { type: 'next', seed: 0, now: 0 }), { type: 'back' });
+    let s = host(host(banked(), { type: 'next', seed: 0, now: 0 }), { type: 'back' });
     expect(s.progress.phase).toBe('lobby');
-    expect(s.history).toEqual([]);
+    expect(s.progress.banked).toBe(true);
+    expect(s.history).toHaveLength(1);
     expect(Object.keys(s.players)).toHaveLength(3);
     s = join(s, 'p4', '新人', 'a04');
     expect(s.players.p4).toBeDefined();
@@ -136,7 +141,7 @@ describe('reduce (lobby)', () => {
   });
 
   it('kick is ignored after start', () => {
-    const started = host(three(), { type: 'next', seed: 0, now: 0 });
+    const started = host(banked(), { type: 'next', seed: 0, now: 0 });
     expect(host(started, { type: 'kick', playerId: 'p2' })).toEqual(started);
   });
 

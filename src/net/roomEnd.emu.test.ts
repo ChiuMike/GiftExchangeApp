@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { get, ref, remove, serverTimestamp, set } from 'firebase/database';
-import { reduce } from '../game/reducer';
+import { createInitialState, reduce } from '../game/reducer';
 import { generateRoomCode } from '../game/roomCode';
 import { claimHostLease } from './hostLease';
 import { sendIntent } from './intents';
@@ -41,7 +41,11 @@ describe('room activity and deletion (emulator)', () => {
     const state = (await loadRoom(db, code))!.state;
     await deleteRoom(db, code);
 
-    const next = reduce(state, { from: 'host', event: { type: 'next', seed: 0, now: 0 } });
+    let three = createInitialState(code);
+    for (const [i, id] of ['player-01', 'player-02', 'player-03'].entries()) {
+      three = reduce(three, { from: 'player', intent: { type: 'join', playerId: id, nickname: `玩家${i}`, avatar: `a0${i + 1}`, attempt: 't' } });
+    }
+    const next = reduce(three, { from: 'host', event: { type: 'bank' } });
     await expect(persistDiff(db, state, next, { writer: 's1' })).rejects.toThrow(/permission_denied/i);
     await expect(
       sendIntent(db, code, { type: 'join', attempt: 'a', playerId: 'player-01', nickname: '阿明', avatar: 'a01' }),

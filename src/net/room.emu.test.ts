@@ -38,8 +38,9 @@ describe('room persistence (emulator)', () => {
     s = join(s, 'player-01', '阿明', 'a01');
     s = join(s, 'player-02', '小美', 'a02');
     s = join(s, 'player-03', '大華', 'a03');
+    s = reduce(s, { from: 'host', event: { type: 'bank' } });
     s = reduce(s, { from: 'host', event: { type: 'next', seed: 0, now: 0 } });
-    expect(s.history).toHaveLength(1);
+    expect(s.history).toHaveLength(2);
     await createRoom(db, () => code);
     await persistDiff(db, createInitialState(code), s, { writer: null });
     const loaded = await loadRoom(db, code);
@@ -53,7 +54,7 @@ describe('room persistence (emulator)', () => {
     let s0 = join(createInitialState(code), 'player-01', '阿明', 'a01');
     s0 = join(s0, 'player-02', '小美', 'a02');
     s0 = join(s0, 'player-03', '大華', 'a03');
-    const s1 = reduce(s0, { from: 'host', event: { type: 'next', seed: 0, now: 0 } });
+    const s1 = reduce(s0, { from: 'host', event: { type: 'bank' } }); // pushes one history entry
     const s2 = reduce(s1, { from: 'host', event: { type: 'back' } });
     expect(s1.history).toHaveLength(1);
     await persistDiff(db, null, s1, { writer: null });
@@ -113,7 +114,7 @@ describe('host write fence (emulator)', () => {
   it('after a takeover, a write from the old session or with no writer is rejected whole; the new session writes', async () => {
     const { db, code, s1, intentPath } = await hostedRoom();
     await claimHostLease(db, code, 'B'); // another window takes over
-    const s2 = reduce(join(s1, 'player-04', '阿強', 'a04'), { from: 'host', event: { type: 'next', seed: 0, now: 0 } }); // public, private, history
+    const s2 = reduce(join(s1, 'player-04', '阿強', 'a04'), { from: 'host', event: { type: 'bank' } }); // public, private, history
     const before = await room(db, code);
     for (const writer of ['A', null]) {
       await expect(persistDiff(db, s1, s2, { writer, deletePaths: [intentPath] })).rejects.toThrow(/permission_denied/i);
