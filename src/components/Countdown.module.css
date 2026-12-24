@@ -1,0 +1,60 @@
+/* Values from docs/design/phase-2/bidding-host.html and bidding-phone.html (.timer). */
+.timer {
+  position: relative;
+  flex: none;
+}
+.host {
+  width: 200px;
+  height: 200px;
+}
+.phone {
+  width: 108px;
+  height: 108px;
+}
+.timer svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.face {
+  fill: var(--color-card);
+  stroke: var(--color-outline);
+}
+.host .face {
+  stroke-width: var(--stroke-lg);
+}
+.phone .face {
+  stroke-width: var(--stroke-md);
+}
+.track {
+  fill: none;
+  stroke: var(--color-disabled);
+}
+.left {
+  fill: none;
+  stroke: var(--color-success);
+  stroke-linecap: round;
+}
+.host .track,
+.host .left {
+  stroke-width: 20;
+}
+.phone .track,
+.phone .left {
+  stroke-width: 10;
+}
+.sec {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1;
+}
+.host .sec {
+  font-size: 92px;
+}
+.phone .sec {
+  font-size: 48px;
+}

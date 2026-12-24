@@ -1,6 +1,6 @@
 /// <reference lib="dom" /> // page.evaluate() callbacks run in the browser
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { bank, joinAs, newPhone, pressRecords, recordPresses, startGame } from './helpers';
+import { bank, joinAs, newPhone, pressRecords, recordPresses, startBidding, startGame } from './helpers';
 
 const WAIT = { timeout: 15_000 };
 
@@ -108,18 +108,23 @@ test('ArrowLeft twice within 150 ms steps back once', async ({ browser, page: ho
   }
 });
 
-// Needs a lot in `bidding`: enable once Task 11 draws a lot and opens bidding on the host screen.
-test.fixme('in bidding, ‹ asks before cancelling the bids', async ({ browser, page: host }) => {
+test('in bidding, ‹ asks before cancelling the bids', async ({ browser, page: host }) => {
   const room = await roomWithThreePhones(browser, host);
   try {
-    // TODO(Task 11): bank, start the game, go to bidding
+    await startBidding(host);
     await host.getByRole('button', { name: /上一步/ }).click();
     const dialog = host.getByRole('alertdialog', { name: '取消這件的出價？' });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('button', { name: '取消出價' })).toBeVisible();
     await dialog.getByRole('button', { name: '先不要' }).click();
     await expect(dialog).toBeHidden();
+    await expect(host.getByTestId('bid-board')).toBeVisible(); // bidding goes on
     await expect(host.getByRole('button', { name: /上一步/ })).toBeVisible();
+
+    await host.getByRole('button', { name: /上一步/ }).click();
+    await dialog.getByRole('button', { name: '取消出價' }).click();
+    await expect(host.getByTestId('ready-board')).toBeVisible(WAIT); // back on the gift-up screen
+    await expect(host.getByTestId('bid-board')).toHaveCount(0);
   } finally {
     await room.close();
   }

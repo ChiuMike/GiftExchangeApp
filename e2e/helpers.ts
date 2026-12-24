@@ -107,3 +107,34 @@ export async function startGame(host: Page): Promise<void> {
   await host.getByRole('button', { name: '開始遊戲' }).click();
   await expect(host.getByRole('button', { name: /回到大廳/ })).toBeVisible();
 }
+
+// From the lobby with every phone joined: bank, start, and step to the first lot's bidding screen
+// (開始出價 pressed). The host shows the countdown from here.
+export async function startBidding(host: Page): Promise<void> {
+  await startGame(host);
+  await host.getByRole('button', { name: /拍賣開始/ }).click();
+  await host.getByRole('button', { name: /抽第一件/ }).click();
+  await host.getByRole('button', { name: /開始出價/ }).click();
+  await expect(host.getByTestId('bid-board')).toBeVisible();
+}
+
+// A bid intent written the way a phone writes it, through the admin connection (the phone bidding page does
+// not exist yet). The bidder is read from the room's full state, which only a test may do: someone who is
+// not the owner of the gift on stage and so is allowed to bid (the sole leader may not bid again: use who = 1).
+export async function adminBid(code: string, kind: 'plus50' | 'plus100' | 'plus500' | 'allin' = 'plus50', who = 0): Promise<void> {
+  const full = (await adminDb(`rooms/${code}/full`)) as {
+    giftNo: Record<string, number>;
+    progress: { queue: number[]; pos: number; bid: { seq: number } };
+  };
+  const onStage = full.progress.queue[full.progress.pos];
+  const bidder = Object.keys(full.giftNo).filter((id) => full.giftNo[id] !== onStage)[who]; // who: 0 and 1 are two different bidders
+  if (bidder === undefined) throw new Error('no one can bid');
+  // push ids sort by time; this key does too
+  await adminDb(`rooms/${code}/intents/-m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, {
+    method: 'PUT',
+    body: { type: 'bid', playerId: bidder, kind, seq: full.progress.bid.seq, at: { '.sv': 'timestamp' } },
+  });
+}
+
+// What the room's public node says right now (e.g. `phase`).
+export const publicOf = (code: string, key: string): Promise<unknown> => adminDb(`rooms/${code}/public/${key}`);

@@ -13,6 +13,7 @@ import { deleteRoom, loadRoom } from '../../net/room';
 import { newId } from '../../session/newId';
 import { clearHostKey, loadHostKey } from '../../session/storage';
 import { HostAuctionStart } from './HostAuctionStart';
+import { HostBidding } from './HostBidding';
 import { HostElsewhere } from './HostElsewhere';
 import { HostGiftUp } from './HostGiftUp';
 import { HostLobby } from './HostLobby';
@@ -187,6 +188,19 @@ export function HostApp({ code }: { code: string }) {
           break;
         case 'giftUp':
           screen = <HostGiftUp pub={pub} online={online} labels={labels} onBack={onBack} onNext={onNext} />;
+          break;
+        case 'bidding':
+          screen = (
+            <HostBidding
+              pub={pub}
+              online={online}
+              offset={offset}
+              labels={labels}
+              onBack={onBack}
+              onNext={onNext}
+              onCloseLot={() => dispatch({ type: 'closeLot' })}
+            />
+          );
           break;
         default:
           screen = <HostPhase phase={phase} labels={labels} onBack={onBack} onNext={onNext} />;
