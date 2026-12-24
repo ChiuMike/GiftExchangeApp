@@ -30,7 +30,7 @@ describe('navLabels', () => {
   });
 
   it('offers back to lobby once started', () => {
-    const s = reduce(lobbyWith(3), { from: 'host', event: { type: 'next' } });
+    const s = reduce(lobbyWith(3), { from: 'host', event: { type: 'next', seed: 0, now: 0 } });
     expect(navLabels(s)).toEqual({ back: '回到大廳', next: null, nextBlockedReason: null });
   });
 });

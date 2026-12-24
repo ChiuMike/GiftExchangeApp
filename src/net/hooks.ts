@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { onValue, ref } from 'firebase/database';
+import { hydratePrivate, hydratePublic } from '../game/hydrate';
 import type { PlayerId } from '../game/types';
 import type { PrivateState, PublicState } from '../game/projections';
 import { getFirebase } from './firebase';
@@ -14,12 +15,12 @@ const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 
 // RTDB drops null and empty objects, so restore them on read.
 export function normalizePublic(val: unknown): Loadable<PublicState> {
   if (!isObj(val)) return { status: 'missing' };
-  return { status: 'ready', data: { ...(val as unknown as PublicState), players: (val.players ?? {}) as PublicState['players'] } };
+  return { status: 'ready', data: hydratePublic(val) };
 }
 
 export function normalizePrivate(val: unknown): Loadable<PrivateState> {
   if (!isObj(val)) return { status: 'missing' };
-  return { status: 'ready', data: { ...(val as unknown as PrivateState), joinError: (val.joinError ?? null) as PrivateState['joinError'] } };
+  return { status: 'ready', data: hydratePrivate(val) };
 }
 
 export function normalizeMeta(val: unknown): Loadable<RoomMeta> {

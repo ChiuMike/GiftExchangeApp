@@ -104,8 +104,8 @@ describe('referee (emulator)', () => {
       await sendIntent(db, code, joinIntent('p2', '小美', 'a02', 't2'));
       await sendIntent(db, code, joinIntent('p3', '大華', 'a03', 't3'));
       await waitFor(async () => (await intentsEmpty(db, code)) && (await hasPlayer(db, code, 'p3')));
-      await r.dispatchHost({ type: 'next' });
-      expect(await val(db, `${P.pub(code)}/phase`)).toBe('started');
+      await r.dispatchHost({ type: 'next', seed: 0, now: 0 });
+      expect(await val(db, `${P.pub(code)}/phase`)).toBe('numbers');
       expect((await get(ref(db, P.history(code)))).size).toBe(1);
       await r.dispatchHost({ type: 'back' });
       expect(await val(db, `${P.pub(code)}/phase`)).toBe('lobby');
@@ -146,10 +146,10 @@ describe('referee (emulator)', () => {
       await waitFor(async () => (await intentsEmpty(db, code)) && (await hasPlayer(db, code, 'p3')));
       // A host event cannot organically produce an invalid path (kick only targets existing players), so inject the failure.
       vi.mocked(persistDiff).mockRejectedValueOnce(new Error('injected persist failure'));
-      await expect(r.dispatchHost({ type: 'next' })).rejects.toThrow('injected persist failure');
+      await expect(r.dispatchHost({ type: 'next', seed: 0, now: 0 })).rejects.toThrow('injected persist failure');
       expect(await val(db, `${P.pub(code)}/phase`)).toBe('lobby'); // nothing persisted
-      await expect(r.dispatchHost({ type: 'next' })).resolves.toBeUndefined(); // cur did not advance, so this still applies
-      expect(await val(db, `${P.pub(code)}/phase`)).toBe('started');
+      await expect(r.dispatchHost({ type: 'next', seed: 0, now: 0 })).resolves.toBeUndefined(); // cur did not advance, so this still applies
+      expect(await val(db, `${P.pub(code)}/phase`)).toBe('numbers');
     } finally {
       r.stop();
     }
@@ -183,6 +183,6 @@ describe('referee (emulator)', () => {
     await sendIntent(db, code, joinIntent('p1', '阿明', 'a01', 't1'));
     await new Promise((res) => setTimeout(res, 300));
     expect(await intentsEmpty(db, code)).toBe(false);
-    await expect(r.dispatchHost({ type: 'next' })).rejects.toThrow();
+    await expect(r.dispatchHost({ type: 'next', seed: 0, now: 0 })).rejects.toThrow();
   });
 });

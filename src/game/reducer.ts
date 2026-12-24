@@ -1,4 +1,5 @@
-import { MIN_PLAYERS } from './constants';
+import { DEFAULT_AMOUNT, MIN_PLAYERS } from './constants';
+import { emptyProgress } from './hydrate';
 import { joinProblem } from './join';
 import { normalizeNickname } from './nickname';
 import type { GameEvent, GameState, HostEvent, Intent } from './types';
@@ -10,7 +11,11 @@ export function createInitialState(code: string): GameState {
     kicked: {},
     joinErrors: {},
     nextOrder: 0,
-    progress: { phase: 'lobby' },
+    settings: { amount: DEFAULT_AMOUNT },
+    giftNo: {},
+    order: null,
+    bidSeq: 0,
+    progress: emptyProgress(),
     history: [],
   };
 }
@@ -20,7 +25,7 @@ function omit<T>(record: Record<string, T>, key: string): Record<string, T> {
   return rest;
 }
 
-function reduceJoin(state: GameState, intent: Intent): GameState {
+function reduceJoin(state: GameState, intent: Extract<Intent, { type: 'join' }>): GameState {
   if (intent.playerId in state.players) return state;
   const problem = joinProblem(state.players, state.progress.phase === 'lobby', intent);
   if (problem) {
@@ -52,7 +57,7 @@ function reduceHost(state: GameState, event: HostEvent): GameState {
       if (state.progress.phase !== 'lobby' || Object.keys(state.players).length < MIN_PLAYERS) return state;
       return {
         ...state,
-        progress: { phase: 'started' },
+        progress: { ...state.progress, phase: 'numbers' }, // Task 2 assigns the numbers
         history: [...state.history, state.progress],
       };
     case 'back': {
@@ -63,6 +68,11 @@ function reduceHost(state: GameState, event: HostEvent): GameState {
         history: state.history.slice(0, -1),
       };
     }
+    case 'bank':
+    case 'setAmount':
+    case 'closeLot':
+    case 'expire':
+      return state; // later tasks
     case 'kick':
       if (state.progress.phase !== 'lobby' || !(event.playerId in state.players)) return state;
       return {
@@ -74,5 +84,6 @@ function reduceHost(state: GameState, event: HostEvent): GameState {
 }
 
 export function reduce(state: GameState, event: GameEvent): GameState {
-  return event.from === 'player' ? reduceJoin(state, event.intent) : reduceHost(state, event.event);
+  if (event.from === 'host') return reduceHost(state, event.event);
+  return event.intent.type === 'join' ? reduceJoin(state, event.intent) : state; // bids: a later task
 }

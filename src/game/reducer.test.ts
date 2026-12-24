@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { createInitialState, reduce } from './reducer';
 import type { GameState, HostEvent } from './types';
+import { emptyProgress } from './hydrate';
 
 const join = (s: GameState, id: string, nickname: string, avatar: string, attempt = 't1') =>
   reduce(s, { from: 'player', intent: { type: 'join', playerId: id, nickname, avatar, attempt } });
@@ -95,27 +96,27 @@ describe('reduce (lobby)', () => {
     const s = join(fresh(), 'p1', '阿明', 'a01');
     const snapshot = JSON.parse(JSON.stringify(s));
     join(s, 'p2', '小美', 'a02');
-    host(s, { type: 'next' });
+    host(s, { type: 'next', seed: 0, now: 0 });
     expect(s).toEqual(snapshot);
   });
 
   it('next needs 3 players', () => {
     let s = join(join(fresh(), 'p1', '阿明', 'a01'), 'p2', '小美', 'a02');
-    s = host(s, { type: 'next' });
+    s = host(s, { type: 'next', seed: 0, now: 0 });
     expect(s.progress.phase).toBe('lobby');
     expect(s.history).toEqual([]);
-    s = host(three(), { type: 'next' });
-    expect(s.progress.phase).toBe('started');
-    expect(s.history).toEqual([{ phase: 'lobby' }]);
+    s = host(three(), { type: 'next', seed: 0, now: 0 });
+    expect(s.progress.phase).toBe('numbers');
+    expect(s.history).toEqual([emptyProgress()]);
   });
 
   it('rejects joining after start', () => {
-    const s = join(host(three(), { type: 'next' }), 'p4', '新人', 'a04');
+    const s = join(host(three(), { type: 'next', seed: 0, now: 0 }), 'p4', '新人', 'a04');
     expect(s.joinErrors.p4.error).toBe('game-started');
   });
 
   it('back returns to the lobby and keeps players', () => {
-    let s = host(host(three(), { type: 'next' }), { type: 'back' });
+    let s = host(host(three(), { type: 'next', seed: 0, now: 0 }), { type: 'back' });
     expect(s.progress.phase).toBe('lobby');
     expect(s.history).toEqual([]);
     expect(Object.keys(s.players)).toHaveLength(3);
@@ -135,7 +136,7 @@ describe('reduce (lobby)', () => {
   });
 
   it('kick is ignored after start', () => {
-    const started = host(three(), { type: 'next' });
+    const started = host(three(), { type: 'next', seed: 0, now: 0 });
     expect(host(started, { type: 'kick', playerId: 'p2' })).toEqual(started);
   });
 

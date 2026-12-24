@@ -21,10 +21,10 @@ describe('playerScreen', () => {
     ['missing', 'missing', missing, missing, 'missing-room'],
     ['ready (lobby)', 'loading', pub('lobby'), loading, 'loading'],
     ['ready (lobby)', 'missing', pub('lobby'), missing, 'join'],
-    ['ready (started)', 'missing', pub('started'), missing, 'join'],
+    ['ready (started)', 'missing', pub('numbers'), missing, 'join'],
     ['ready (lobby)', 'ready, status none', pub('lobby'), priv('none'), 'join'],
     ['ready (lobby)', 'ready, status joined', pub('lobby'), priv('joined'), 'waiting'],
-    ['ready (started)', 'ready, status joined', pub('started'), priv('joined'), 'started'],
+    ['ready (started)', 'ready, status joined', pub('numbers'), priv('joined'), 'started'],
     ['ready (lobby)', 'ready, status kicked', pub('lobby'), priv('kicked'), 'kicked'],
   ] as const)('pub %s, priv %s', (_p, _q, p, q, expected) => {
     expect(playerScreen(p, q, false)).toBe(expected);

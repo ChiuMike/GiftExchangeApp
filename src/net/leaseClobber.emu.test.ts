@@ -16,7 +16,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const ids = (players: unknown) => Object.keys(players ?? {}).sort();
 
 // Found by the final review: an update the old host queued while offline flushed after a takeover and
-// overwrote the new host's state (a player dropped out, the phase jumped to started). The fence: each
+// overwrote the new host's state (a player dropped out, the phase jumped to numbers). The fence: each
 // referee write carries its lease session in full/writer, and database.rules.json rejects it unless it is
 // the current meta/hostSession.
 describe('host takeover while the old host is offline (emulator)', () => {
@@ -48,7 +48,7 @@ describe('host takeover while the old host is offline (emulator)', () => {
       goOffline(O.db);
       let stale: 'pending' | 'resolved' | 'rejected' = 'pending';
       let staleError: unknown = null;
-      refO.dispatchHost({ type: 'next' }).then(
+      refO.dispatchHost({ type: 'next', seed: 0, now: 0 }).then(
         () => { stale = 'resolved'; },
         (e: unknown) => { stale = 'rejected'; staleError = e; },
       );
@@ -76,8 +76,8 @@ describe('host takeover while the old host is offline (emulator)', () => {
       expect(String(staleError)).toMatch(/permission_denied/i);
 
       // and N keeps refereeing
-      await refN.dispatchHost({ type: 'next' });
-      expect(await read(`${P.pub(code)}/phase`)).toBe('started');
+      await refN.dispatchHost({ type: 'next', seed: 0, now: 0 });
+      expect(await read(`${P.pub(code)}/phase`)).toBe('numbers');
     } finally {
       goOnline(O.db);
       unwatchO();

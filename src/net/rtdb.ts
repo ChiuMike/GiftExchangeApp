@@ -1,3 +1,5 @@
+import { DEFAULT_AMOUNT } from '../game/constants';
+import { hydrateProgress } from '../game/hydrate';
 import type { GameState, Progress } from '../game/types';
 
 // RTDB rejects undefined values; drop them (null is kept).
@@ -14,21 +16,28 @@ export function stripUndefined<T>(v: T): T {
 // RTDB drops empty objects and returns arrays as objects with numeric keys.
 function historyToArray(h: unknown): Progress[] {
   if (h === null || h === undefined) return [];
-  if (Array.isArray(h)) return h as Progress[];
-  return Object.entries(h as Record<string, Progress>)
-    .sort(([a], [b]) => Number(a) - Number(b))
-    .map(([, v]) => v);
+  const entries = Array.isArray(h)
+    ? h
+    : Object.entries(h as Record<string, unknown>)
+        .sort(([a], [b]) => Number(a) - Number(b))
+        .map(([, v]) => v);
+  return entries.map(hydrateProgress);
 }
 
 // `writer` in full is persistDiff's write fence, not game state.
 export function hydrateState(full: unknown, history: unknown): GameState {
   const { writer: _fence, ...f } = full as Partial<GameState> &
-    Pick<GameState, 'code' | 'nextOrder' | 'progress'> & { writer?: unknown };
+    Pick<GameState, 'code' | 'nextOrder'> & { writer?: unknown };
   return {
     ...f,
     players: f.players ?? {},
     kicked: f.kicked ?? {},
     joinErrors: f.joinErrors ?? {},
+    settings: f.settings ?? { amount: DEFAULT_AMOUNT },
+    giftNo: f.giftNo ?? {},
+    order: f.order ? Object.values(f.order) : null,
+    bidSeq: f.bidSeq ?? 0,
+    progress: hydrateProgress(f.progress),
     history: historyToArray(history),
   };
 }

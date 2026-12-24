@@ -25,7 +25,7 @@ describe('toPublic', () => {
   it('has joinOpen true in the lobby and false once started', () => {
     const s = lobby();
     expect(toPublic(s).joinOpen).toBe(true);
-    expect(toPublic(host(s, { type: 'next' })).joinOpen).toBe(false);
+    expect(toPublic(host(s, { type: 'next', seed: 0, now: 0 })).joinOpen).toBe(false);
   });
 
   it('mirrors code, phase and players', () => {

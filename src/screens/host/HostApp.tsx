@@ -141,7 +141,7 @@ export function HostApp({ code }: { code: string }) {
       const { state } = session;
       const labels = navLabels(state);
       const onBack = () => dispatch({ type: 'back' });
-      const onNext = () => dispatch({ type: 'next' });
+      const onNext = () => dispatch({ type: 'next', seed: 0, now: Date.now() });
       const screen = state.progress.phase === 'lobby'
         ? (
           <HostLobby
