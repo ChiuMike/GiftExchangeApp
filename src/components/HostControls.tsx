@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
+import { useEffectEvent, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { NavLabels } from '../game/nav';
 import { ConfirmDialog } from './ConfirmDialog';
 import { keyToNav } from './hostKeys';
@@ -30,6 +30,7 @@ export function HostControls({ labels, onBack, onNext, children }: HostControlsP
   const backRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const keyTimer = useRef<number | null>(null);
+  const mounted = useRef(false); // false once gone: a press in flight then makes no late step
   const [nextTip, setNextTip] = useState(0); // counts the → presses on a blocked ›
   const [askedAt, setAskedAt] = useState<string | null>(null); // the stepKey ‹ was pressed at
   const blocked = labels.nextBlockedReason !== null;
@@ -67,17 +68,22 @@ export function HostControls({ labels, onBack, onNext, children }: HostControlsP
     keyTimer.current = window.setTimeout(() => {
       keyTimer.current = null;
       if (button) setPressed(button, false);
-      step(nav);
+      if (mounted.current) step(nav);
     }, KEY_PRESS_MS);
   });
 
-  useEffect(() => {
+  // A layout effect, not useEffect: React runs a passive cleanup some ms after the screen changed, and a
+  // key pressed in that gap reached the old screen's handler (stale labels, a button already gone) and
+  // was swallowed. Now the handler is swapped in the same commit as the buttons. The press timer is not
+  // cleared here: in development StrictMode tears this effect down and sets it up again a few ms after a
+  // screen mounted, which must not eat a key pressed meanwhile; `mounted` stops only a real late step.
+  useLayoutEffect(() => {
+    mounted.current = true;
     const handler = (e: KeyboardEvent) => onKey(e);
     window.addEventListener('keydown', handler);
     return () => {
+      mounted.current = false;
       window.removeEventListener('keydown', handler);
-      if (keyTimer.current !== null) window.clearTimeout(keyTimer.current); // gone: no late step
-      keyTimer.current = null;
     };
   }, []);
 
