@@ -164,6 +164,8 @@ export function HostApp({ code }: { code: string }) {
             onBack={onBack}
             onNext={onNext}
             onKick={(playerId) => dispatch({ type: 'kick', playerId })}
+            onBank={() => dispatch({ type: 'bank' })}
+            onSetAmount={(amount) => dispatch({ type: 'setAmount', amount })}
           />
         )
         : <HostPhase phase={state.progress.phase} labels={labels} onBack={onBack} onNext={onNext} />;

@@ -22,7 +22,13 @@
   font-weight: 900;
 }
 
+.walletWrap {
+  position: relative;
+}
+
 .wallet {
+  position: relative;
+  z-index: 1; /* over the coins: they drop behind it, as into it */
   margin: 0;
   padding: var(--space-1) var(--space-3);
   font-family: var(--font-display);
@@ -33,4 +39,18 @@
   border: var(--stroke-md) solid var(--color-outline);
   border-radius: var(--radius-pill);
   box-shadow: var(--shadow-sm);
+}
+
+/* waiting-phone.html ?v=bank: the wallet jumps as each of the 5 coins lands (the first at 0.6 s) */
+.bump {
+  animation: wallet-bump 0.16s ease-out 0.6s 5;
+}
+@keyframes wallet-bump {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.14); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bump {
+    animation: none;
+  }
 }

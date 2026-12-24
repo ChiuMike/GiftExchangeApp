@@ -1,6 +1,6 @@
 /// <reference lib="dom" /> // page.evaluate() callbacks run in the browser
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { joinAs, newPhone, pressRecords, recordPresses } from './helpers';
+import { bank, joinAs, newPhone, pressRecords, recordPresses, startGame } from './helpers';
 
 const WAIT = { timeout: 15_000 };
 
@@ -69,15 +69,38 @@ test('with a confirm dialog open, ← and → do nothing', async ({ browser, pag
   }
 });
 
-// Needs a screen with ‹, which an unbanked lobby does not have: enable once Task 9 adds the bank button.
-test.fixme('ArrowLeft twice within 150 ms steps back once', async ({ browser, page: host }) => {
+// In a banked lobby ‹ and a dialog are both there: the arrows must leave the game alone.
+test('with a confirm dialog open in a banked lobby, ← and → do nothing', async ({ browser, page: host }) => {
   const room = await roomWithThreePhones(browser, host);
   try {
-    // TODO(Task 9): press 🏦 銀行 here so that ‹ 「收回發的錢」 shows
+    await bank(host);
+    await host.getByRole('button', { name: '移出 阿明' }).click();
+    const dialog = host.getByRole('alertdialog');
+    await expect(dialog).toBeVisible();
+    await host.keyboard.press('ArrowLeft'); // would take the money back
+    await host.keyboard.press('ArrowRight'); // would start the game
+    await host.waitForTimeout(500);
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: '取消' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(host.getByRole('button', { name: /收回發的錢/ })).toBeVisible(); // still banked
+    await expect(startButton(host)).toBeVisible(); // still the lobby
+  } finally {
+    await room.close();
+  }
+});
+
+test('ArrowLeft twice within 150 ms steps back once', async ({ browser, page: host }) => {
+  const room = await roomWithThreePhones(browser, host);
+  try {
+    await startGame(host); // the numbers screen: ‹ goes back to the banked lobby
     await recordPresses(host);
     await host.keyboard.press('ArrowLeft');
     await host.keyboard.press('ArrowLeft');
-    await expect(host.getByRole('button', { name: /收回發的錢/ })).toBeHidden(WAIT);
+    // one step: the banked lobby (a second would have taken the money back and hidden ‹ 收回發的錢)
+    await expect(host.getByRole('button', { name: /收回發的錢/ })).toBeVisible(WAIT);
+    await host.waitForTimeout(500);
+    await expect(host.getByRole('button', { name: /收回發的錢/ })).toBeVisible();
     const presses = (await pressRecords(host)).filter((p) => p.name.includes('上一步'));
     expect(presses).toHaveLength(1);
   } finally {

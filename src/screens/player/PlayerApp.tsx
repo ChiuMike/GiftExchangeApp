@@ -127,6 +127,10 @@ export function PlayerApp({ code, resumed }: PlayerAppProps) {
   const me = playerId !== null ? players[playerId] : undefined;
   if (me === undefined) return <LoadingPage />;
   const banner = resumed ? <ResumeBanner nickname={me.nickname} onLeave={leave} /> : undefined;
-  if (screen === 'waiting') return <WaitingPage me={me} count={Object.keys(players).length} banner={banner} />;
-  return <PhasePage phase={pub.data.phase} banner={banner} />;
+  // null until this player's private state has loaded (the waiting page judges nothing before then)
+  const money = priv.status === 'ready' ? priv.data.money : null;
+  if (screen === 'waiting') {
+    return <WaitingPage me={me} count={Object.keys(players).length} code={code} money={money} banner={banner} />;
+  }
+  return <PhasePage phase={pub.data.phase} money={money ?? 0} banner={banner} />;
 }

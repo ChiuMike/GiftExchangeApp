@@ -93,3 +93,17 @@ export async function adminDb(
   if (!res.ok) throw new Error(`${init.method} ${path}: ${res.status} ${await res.text()}`);
   return res.json();
 }
+
+// The host presses 🏦 銀行: every player is paid. Returns once ‹ 「收回發的錢」 shows (the coin
+// animation is still running then).
+export async function bank(host: Page): Promise<void> {
+  await host.getByRole('button', { name: '銀行' }).click();
+  await expect(host.getByRole('button', { name: /收回發的錢/ })).toBeVisible();
+}
+
+// Bank, then 開始遊戲: the host is on the numbers screen.
+export async function startGame(host: Page): Promise<void> {
+  await bank(host);
+  await host.getByRole('button', { name: '開始遊戲' }).click();
+  await expect(host.getByRole('button', { name: /回到大廳/ })).toBeVisible();
+}

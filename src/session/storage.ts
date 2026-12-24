@@ -47,3 +47,19 @@ export function saveHostKey(code: string, key: string, st?: Storage): void {
 export function clearHostKey(code: string, st?: Storage): void {
   attempt(undefined, (s) => s.removeItem(hostKeyName(code)), st);
 }
+
+// The money this tab last saw for a player, per room and player (sessionStorage: a reload keeps it, a
+// new tab starts over). useMoneyArrival plays the coins only when money goes from 0 to more.
+const seenMoneyKey = (code: string, playerId: string) => `gift-auction:money:${code}:${playerId}`;
+
+export function loadSeenMoney(code: string, playerId: string): number | null {
+  return attempt(null, () => {
+    const raw = sessionStorage.getItem(seenMoneyKey(code, playerId));
+    const n = raw === null ? NaN : Number(raw);
+    return Number.isFinite(n) ? n : null;
+  });
+}
+
+export function saveSeenMoney(code: string, playerId: string, money: number): void {
+  attempt(undefined, () => sessionStorage.setItem(seenMoneyKey(code, playerId), String(money)));
+}
