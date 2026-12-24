@@ -12,7 +12,7 @@ import { JoinPage } from './JoinPage';
 import { KickedPage, LoadingPage } from './KickedPage';
 import { playerScreen } from './playerScreen';
 import { ResumeBanner } from './ResumeBanner';
-import { StartedPage } from './StartedPage';
+import { PhasePage } from './PhasePage';
 import { WaitingPage } from './WaitingPage';
 
 // The saved player, if it is for this room; one for another room counts as none.
@@ -128,5 +128,5 @@ export function PlayerApp({ code, resumed }: PlayerAppProps) {
   if (me === undefined) return <LoadingPage />;
   const banner = resumed ? <ResumeBanner nickname={me.nickname} onLeave={leave} /> : undefined;
   if (screen === 'waiting') return <WaitingPage me={me} count={Object.keys(players).length} banner={banner} />;
-  return <StartedPage me={me} banner={banner} />;
+  return <PhasePage phase={pub.data.phase} banner={banner} />;
 }

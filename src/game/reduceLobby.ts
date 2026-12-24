@@ -41,7 +41,7 @@ export function kickInLobby(s: GameState, playerId: PlayerId): GameState {
   };
 }
 
-// Where a passed gate leads is Task 3; for now it only moves the phase.
+// The gate and the move to 'numbers'; reduceFlow.assignNumbers deals the numbers.
 export function nextInLobby(s: GameState): GameState {
   if (!inLobby(s) || bankState(s) !== 'done' || Object.keys(s.players).length < MIN_PLAYERS) return s;
   return { ...s, progress: { ...s.progress, phase: 'numbers' }, history: [...s.history, s.progress] };

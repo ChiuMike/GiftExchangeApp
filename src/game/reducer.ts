@@ -2,6 +2,7 @@ import { DEFAULT_AMOUNT } from './constants';
 import { emptyProgress } from './hydrate';
 import { joinProblem } from './join';
 import { normalizeNickname } from './nickname';
+import { assignNumbers, nextAfterLot, nextAuctionStart, nextNumbers } from './reduceFlow';
 import { bank, kickInLobby, nextInLobby, paidOnJoin, setAmount } from './reduceLobby';
 import type { GameEvent, GameState, HostEvent, Intent } from './types';
 
@@ -52,10 +53,24 @@ function reduceJoin(state: GameState, intent: Extract<Intent, { type: 'join' }>)
   }, intent.playerId);
 }
 
+function reduceNext(state: GameState, seed: number): GameState {
+  switch (state.progress.phase) {
+    case 'lobby': {
+      const gated = nextInLobby(state);
+      return gated === state ? state : assignNumbers(gated, seed);
+    }
+    case 'numbers': return nextNumbers(state);
+    case 'auctionStart': return nextAuctionStart(state, seed);
+    case 'sold':
+    case 'passed': return nextAfterLot(state);
+    default: return state; // giftUp / bidding: Tasks 4-5; results: nothing to do
+  }
+}
+
 function reduceHost(state: GameState, event: HostEvent): GameState {
   switch (event.type) {
     case 'next':
-      return nextInLobby(state);
+      return reduceNext(state, event.seed);
     case 'back': {
       if (state.history.length === 0) return state;
       return {

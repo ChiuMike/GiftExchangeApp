@@ -13,7 +13,7 @@ import { newId } from '../../session/newId';
 import { clearHostKey, loadHostKey } from '../../session/storage';
 import { HostElsewhere } from './HostElsewhere';
 import { HostLobby } from './HostLobby';
-import { HostStarted } from './HostStarted';
+import { HostPhase } from './HostPhase';
 import { MissingRoom } from './MissingRoom';
 import { NoHostKey } from './NoHostKey';
 
@@ -154,7 +154,7 @@ export function HostApp({ code }: { code: string }) {
             onKick={(playerId) => dispatch({ type: 'kick', playerId })}
           />
         )
-        : <HostStarted count={Object.keys(state.players).length} labels={labels} onBack={onBack} onNext={onNext} />;
+        : <HostPhase phase={state.progress.phase} labels={labels} onBack={onBack} onNext={onNext} />;
       // Only a window in control of the room shows the toolbar (spec §7).
       return (
         <>

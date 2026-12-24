@@ -1,4 +1,5 @@
 import { MIN_PLAYERS } from './constants';
+import { afterLot } from './auction';
 import { bankState } from './reduceLobby';
 import type { GameState } from './types';
 
@@ -23,5 +24,32 @@ export function navLabels(s: GameState): NavLabels {
       stepKey,
     };
   }
-  return { back: '回到大廳', next: null, nextBlockedReason: null, backConfirm: null, stepKey };
+  const plain = (back: string | null, next: string | null): NavLabels =>
+    ({ back, next, nextBlockedReason: null, backConfirm: null, stepKey });
+  switch (phase) {
+    case 'numbers': return plain('回到大廳', '拍賣開始');
+    case 'auctionStart': return plain('回到禮物號碼', '抽第一件');
+    case 'giftUp': return plain(s.progress.round === 1 && pos === 0 ? '回到拍賣開始' : '回到上一件', '開始出價');
+    case 'bidding':
+      return {
+        back: '取消這件的出價', next: '下一件', nextBlockedReason: '倒數結束後才能按下一件',
+        backConfirm: { question: '取消這件的出價？', note: '這件的出價會全部取消，回到上場畫面', confirmLabel: '取消出價' },
+        stepKey,
+      };
+    case 'sold':
+    case 'passed': {
+      const after = afterLot(s);
+      const next = after === 'nextLot' ? '下一件' : after === 'reauction' ? '流標重拍' : '看結果';
+      return phase === 'sold'
+        ? {
+          ...plain('取消這次成交', next),
+          backConfirm: { question: '取消這次成交？', note: '剛剛這件的成交會取消，錢退回去，這件重新介紹、重新出價', confirmLabel: '取消成交' },
+        }
+        : {
+          ...plain('這件重新出價', next),
+          backConfirm: { question: '這件重新出價？', note: '回到這件的上場畫面，重新出價', confirmLabel: '重新出價' },
+        };
+    }
+    case 'results': return plain('回到最後一件', null);
+  }
 }
