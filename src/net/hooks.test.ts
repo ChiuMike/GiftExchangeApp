@@ -5,7 +5,10 @@ describe('hook normalizers', () => {
   it('public: missing players becomes {}; missing node is missing', () => {
     expect(normalizePublic({ code: 'ABCD', phase: 'lobby', joinOpen: true })).toEqual({
       status: 'ready',
-      data: { code: 'ABCD', phase: 'lobby', joinOpen: true, players: {} },
+      data: {
+        code: 'ABCD', phase: 'lobby', joinOpen: true, players: {}, amount: 1000, banked: false, giftCount: 0,
+        lot: null, bid: null, result: null, holders: {}, reveal: null,
+      },
     });
     expect(normalizePublic(null)).toEqual({ status: 'missing' });
   });
@@ -13,7 +16,7 @@ describe('hook normalizers', () => {
   it('private: missing joinError becomes null; missing node is missing', () => {
     expect(normalizePrivate({ status: 'joined' })).toEqual({
       status: 'ready',
-      data: { status: 'joined', joinError: null },
+      data: { status: 'joined', joinError: null, money: 0, giftNo: null, bidStatus: 'none', myBid: null, drawLost: false },
     });
     expect(normalizePrivate(null)).toEqual({ status: 'missing' });
   });

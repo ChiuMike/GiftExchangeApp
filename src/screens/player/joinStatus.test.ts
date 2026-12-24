@@ -5,7 +5,10 @@ import { joinStatus } from './joinStatus';
 
 const failedOn = (attempt: string): Loadable<PrivateState> => ({
   status: 'ready',
-  data: { status: 'none', joinError: { error: 'avatar-taken', attempt } },
+  data: {
+    status: 'none', joinError: { error: 'avatar-taken', attempt },
+    money: 0, giftNo: null, bidStatus: 'none', myBid: null, drawLost: false,
+  },
 });
 
 describe('joinStatus', () => {

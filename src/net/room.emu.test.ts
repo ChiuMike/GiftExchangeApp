@@ -87,7 +87,7 @@ describe('room persistence (emulator)', () => {
     await set(ref(db, `${P.priv(code, 'player-01')}/marker`), true);
     await persistDiff(db, s1, s2, { writer: null });
     expect((await get(ref(db, `${P.priv(code, 'player-01')}/marker`))).val()).toBe(true);
-    expect((await get(ref(db, P.priv(code, 'player-02')))).val()).toEqual({ status: 'joined' });
+    expect((await get(ref(db, P.priv(code, 'player-02')))).val()).toEqual({ status: 'joined', money: 0, bidStatus: 'none', drawLost: false });
   });
 });
 

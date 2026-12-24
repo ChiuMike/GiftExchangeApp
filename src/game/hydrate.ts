@@ -1,4 +1,6 @@
-import type { PrivateState, PublicState } from './projections';
+import type {
+  BidStatus, PrivateState, PublicBid, PublicLot, PublicResult, PublicState, ResultCard, Reveal,
+} from './projections';
 import type { Bidding, LotResult, Phase, Progress } from './types';
 
 const PHASES: readonly Phase[] = ['lobby', 'numbers', 'auctionStart', 'giftUp', 'bidding', 'sold', 'passed', 'results'];
@@ -54,6 +56,49 @@ export function hydrateProgress(raw: unknown): Progress {
   };
 }
 
+function hydrateLot(raw: unknown): PublicLot | null {
+  if (!isObj(raw)) return null;
+  return { giftNo: Number(raw.giftNo), round: raw.round === 2 ? 2 : 1, n: Number(raw.n ?? 0), total: Number(raw.total ?? 0) };
+}
+
+function hydratePublicBid(raw: unknown): PublicBid | null {
+  if (!isObj(raw)) return null;
+  return {
+    seq: Number(raw.seq ?? 0), price: Number(raw.price ?? 0), count: Number(raw.count ?? 0),
+    deadline: Number(raw.deadline ?? 0), tiedCount: Number(raw.tiedCount ?? 0), open: raw.open === true,
+  };
+}
+
+function hydratePublicResult(raw: unknown): PublicResult | null {
+  if (!isObj(raw)) return null;
+  if (raw.kind === 'sold') {
+    return { kind: 'sold', winner: String(raw.winner), price: Number(raw.price ?? 0), tiedCount: Number(raw.tiedCount ?? 0) };
+  }
+  return raw.kind === 'passed' ? { kind: 'passed' } : null;
+}
+
+function hydrateCard(raw: unknown): ResultCard {
+  const r = isObj(raw) ? raw : {};
+  const g = r.got;
+  return {
+    playerId: String(r.playerId ?? ''),
+    got: isObj(g)
+      ? { giftNo: Number(g.giftNo), owner: String(g.owner), price: Number(g.price ?? 0), byDraw: g.byDraw === true }
+      : null,
+  };
+}
+
+function hydrateReveal(raw: unknown): Reveal | null {
+  if (!isObj(raw)) return null;
+  return {
+    cards: list<unknown>(raw.cards).map(hydrateCard),
+    unsold: list<unknown>(raw.unsold).map((u) => {
+      const r = isObj(u) ? u : {};
+      return { giftNo: Number(r.giftNo), owner: String(r.owner ?? '') };
+    }),
+  };
+}
+
 export function hydratePublic(raw: unknown): PublicState {
   const r = isObj(raw) ? raw : {};
   return {
@@ -61,13 +106,28 @@ export function hydratePublic(raw: unknown): PublicState {
     phase: phaseOf(r.phase),
     players: rec(r.players),
     joinOpen: r.joinOpen === true,
+    amount: r.amount === 500 || r.amount === 2000 ? r.amount : 1000,
+    banked: r.banked === true,
+    giftCount: Number(r.giftCount ?? 0),
+    lot: hydrateLot(r.lot),
+    bid: hydratePublicBid(r.bid),
+    result: hydratePublicResult(r.result),
+    holders: rec<number>(r.holders),
+    reveal: hydrateReveal(r.reveal),
   };
 }
+
+const BID_STATUSES: readonly BidStatus[] = ['none', 'top', 'tied', 'outbid'];
 
 export function hydratePrivate(raw: unknown): PrivateState {
   const r = isObj(raw) ? raw : {};
   return {
     status: r.status === 'joined' || r.status === 'kicked' ? r.status : 'none',
     joinError: isObj(r.joinError) ? (r.joinError as unknown as PrivateState['joinError']) : null,
+    money: Number(r.money ?? 0),
+    giftNo: typeof r.giftNo === 'number' ? r.giftNo : null,
+    bidStatus: BID_STATUSES.includes(r.bidStatus as BidStatus) ? (r.bidStatus as BidStatus) : 'none',
+    myBid: typeof r.myBid === 'number' ? r.myBid : null,
+    drawLost: r.drawLost === true,
   };
 }

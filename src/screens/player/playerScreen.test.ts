@@ -8,11 +8,14 @@ const loading = { status: 'loading' } as const;
 const missing = { status: 'missing' } as const;
 const pub = (phase: Phase): Loadable<PublicState> => ({
   status: 'ready',
-  data: { code: 'K7PQ', phase, players: {}, joinOpen: phase === 'lobby' },
+  data: {
+    code: 'K7PQ', phase, players: {}, joinOpen: phase === 'lobby', amount: 1000, banked: false, giftCount: 0,
+    lot: null, bid: null, result: null, holders: {}, reveal: null,
+  },
 });
 const priv = (status: PrivateState['status']): Loadable<PrivateState> => ({
   status: 'ready',
-  data: { status, joinError: null },
+  data: { status, joinError: null, money: 0, giftNo: null, bidStatus: 'none', myBid: null, drawLost: false },
 });
 
 describe('playerScreen', () => {

@@ -46,7 +46,7 @@ describe('referee (emulator)', () => {
       await waitFor(() => intentsEmpty(db, code));
       expect(Object.keys(await val(db, `${P.pub(code)}/players`))).toEqual(['player-01']);
       expect(await val(db, P.priv(code, 'player-02'))).toEqual({
-        status: 'none',
+        status: 'none', money: 0, bidStatus: 'none', drawLost: false, // RTDB drops the nulls
         joinError: { error: 'avatar-taken', attempt: 'p2-try' },
       });
     } finally {
@@ -88,7 +88,7 @@ describe('referee (emulator)', () => {
     try {
       await waitFor(() => intentsEmpty(db, code));
       expect(await val(db, P.priv(code, 'player-01'))).toEqual({
-        status: 'none',
+        status: 'none', money: 0, bidStatus: 'none', drawLost: false, // RTDB drops the nulls
         joinError: { error: 'nickname-empty', attempt: 'e-try' },
       });
     } finally {
