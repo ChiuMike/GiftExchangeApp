@@ -81,10 +81,12 @@ describe('accepting bids', () => {
 
   it('a tie-list member with more money can raise', () => {
     const s0 = bidding(5, 1000);
-    const [A, B] = bidders(s0);
+    const [A, B, C] = bidders(s0);
     const s1 = withMoney(s0, { [A]: 1500 });
-    const s2 = bid(bid(bid(s1, A, 'plus500'), B, 'allin'), A, 'plus50');
-    expect(s2.progress.bid).toMatchObject({ price: 1050, leaders: [A], outbid: { [B]: true } });
+    const s2 = bid(bid(bid(s1, C, 'plus500'), A, 'plus500'), B, 'allin');
+    expect(s2.progress.bid).toMatchObject({ price: 1000, leaders: [A, B] });
+    const s3 = bid(s2, A, 'plus50');
+    expect(s3.progress.bid).toMatchObject({ price: 1050, leaders: [A], outbid: { [B]: true } });
   });
 });
 
