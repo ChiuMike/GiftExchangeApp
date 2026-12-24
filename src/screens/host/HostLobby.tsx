@@ -172,7 +172,7 @@ export function HostLobby({ state, online, hostKey, labels, onBack, onNext, onKi
       {playing && (
         <div className={styles.coins} aria-hidden="true">
           {coins.map((c) => (
-            <div key={c.id} className={styles.coin} style={c.vars}>
+            <div key={c.id} className={styles.coin} style={c.vars} data-testid="bank-coin">
               <div className={styles.coinArc}><CoinArt /></div>
             </div>
           ))}
