@@ -1,4 +1,4 @@
-import { onChildAdded, orderByKey, query, ref, remove, type Database } from 'firebase/database';
+import { get, onChildAdded, orderByKey, query, ref, remove, type Database } from 'firebase/database';
 import { parseIntent } from '../game/parseIntent';
 import { reduce } from '../game/reducer';
 import type { GameState, HostEvent } from '../game/types';
@@ -6,6 +6,9 @@ import { P } from './paths';
 import { persistDiff } from './room';
 
 export interface Referee {
+  // Resolves once every intent that existed when the referee started has been queued, in key order.
+  // dispatchHost waits for it, so a host event never overtakes an intent that was already waiting.
+  settled: Promise<void>;
   dispatchHost(e: HostEvent): Promise<void>;
   stop(): void;
 }
@@ -43,11 +46,9 @@ export function startReferee(
     return result;
   };
 
-  const unsubscribe = onChildAdded(query(ref(db, P.intents(code)), orderByKey()), (snap) => {
-    const key = snap.key;
+  const queue = (key: string | null, raw: unknown) => {
     if (key === null || seen.has(key)) return;
     seen.add(key);
-    const raw: unknown = snap.val();
     enqueue(async () => {
       const intent = parseIntent(raw);
       if (intent === null) {
@@ -61,19 +62,45 @@ export function startReferee(
     }).catch((e: unknown) => {
       if (!stopped) console.error(`referee: intent ${key} failed`, e);
     });
+  };
+
+  // Read what is already waiting before listening, so it is queued first and in key order. The listener
+  // then reports those children again (the `seen` set drops them) and every later one.
+  const intentsQuery = query(ref(db, P.intents(code)), orderByKey());
+  let unsubscribe: (() => void) | undefined;
+  const listen = () => {
+    if (!stopped) unsubscribe = onChildAdded(intentsQuery, (snap) => queue(snap.key, snap.val()));
+  };
+  const settled = get(intentsQuery).then(
+    (snap) => {
+      snap.forEach((child) => {
+        queue(child.key, child.val());
+      });
+      listen();
+    },
+    (e: unknown) => {
+      listen(); // still serve later intents; the host events fail, as they must not overtake the waiting ones
+      throw e;
+    },
+  );
+  settled.catch((e: unknown) => {
+    if (!stopped) console.error('referee: could not read the waiting intents', e);
   });
 
   return {
+    settled,
     dispatchHost: (event) =>
-      enqueue(async () => {
-        const next = reduce(cur, { from: 'host', event });
-        await persistDiff(db, cur, next, { writer: hostSession });
-        cur = next;
-        notify(next);
-      }),
+      settled.then(() =>
+        enqueue(async () => {
+          const next = reduce(cur, { from: 'host', event });
+          await persistDiff(db, cur, next, { writer: hostSession });
+          cur = next;
+          notify(next);
+        }),
+      ),
     stop: () => {
       stopped = true;
-      unsubscribe();
+      unsubscribe?.();
     },
   };
 }

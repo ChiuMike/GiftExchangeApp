@@ -7,6 +7,7 @@ import { getFirebase } from './firebase';
 import { P } from './paths';
 import { watchPresence } from './presence';
 import type { RoomMeta } from './room';
+import { watchServerOffset } from './serverTime';
 
 export type Loadable<T> = { status: 'loading' } | { status: 'missing' } | { status: 'ready'; data: T };
 
@@ -67,3 +68,10 @@ export function usePresence(code: string): Record<PlayerId, true> {
   return state.code === code ? state.online : {};
 }
 
+
+// Server time minus this machine's clock; 0 until the database has reported it.
+export function useServerOffset(): number {
+  const [offset, setOffset] = useState(0);
+  useEffect(() => watchServerOffset(getFirebase().db, setOffset), []);
+  return offset;
+}

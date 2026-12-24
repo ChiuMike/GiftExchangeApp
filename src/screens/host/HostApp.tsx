@@ -6,7 +6,7 @@ import { navLabels } from '../../game/nav';
 import type { GameState, HostEvent } from '../../game/types';
 import { getFirebase } from '../../net/firebase';
 import { claimHostLease, watchHostLease } from '../../net/hostLease';
-import { useMeta, usePresence } from '../../net/hooks';
+import { useMeta, usePresence, useServerOffset } from '../../net/hooks';
 import { startReferee, type Referee } from '../../net/referee';
 import { deleteRoom, loadRoom } from '../../net/room';
 import { newId } from '../../session/newId';
@@ -14,12 +14,16 @@ import { clearHostKey, loadHostKey } from '../../session/storage';
 import { HostElsewhere } from './HostElsewhere';
 import { HostLobby } from './HostLobby';
 import { HostPhase } from './HostPhase';
+import { randomSeed, useLotExpiry } from './useLotExpiry';
 import { MissingRoom } from './MissingRoom';
 import { NoHostKey } from './NoHostKey';
 
 // After the lease is ours, wait this long before loading the room, so a window that just lost the
 // lease has stopped its referee. Any write it still sends is rejected by the rules (see persistDiff).
 const LEASE_SETTLE_MS = 1000;
+
+// What a screen may dispatch: next and closeLot carry no seed or clock.
+type ScreenEvent = Exclude<HostEvent, { type: 'next' | 'closeLot' | 'expire' }> | { type: 'next' } | { type: 'closeLot' };
 
 type Session =
   | { kind: 'connecting' } // claiming the lease, waiting, loading the room
@@ -37,6 +41,7 @@ export function HostApp({ code }: { code: string }) {
   const [attempt, setAttempt] = useState(0); // bumped by 「改在這裡控制」 to claim the lease again
   const [session, setSession] = useState<Session>({ kind: 'connecting' });
   const referee = useRef<Referee | null>(null);
+  const offset = useServerOffset();
 
   const authorized = meta.status === 'ready' && hostKey !== null && meta.data.hostKey === hostKey;
 
@@ -110,9 +115,16 @@ export function HostApp({ code }: { code: string }) {
     setSession({ kind: 'connecting' });
     setAttempt((n) => n + 1);
   };
-  const dispatch = (event: HostEvent) => {
+  // The screens send events without a seed or a clock; the draws' seed and server time are filled in here.
+  const dispatch = (input: ScreenEvent | HostEvent) => {
+    const event: HostEvent = input.type === 'next' || input.type === 'expire'
+      ? { ...input, seed: randomSeed(), now: Date.now() + offset }
+      : input.type === 'closeLot'
+        ? { type: 'closeLot', seed: randomSeed() }
+        : input;
     referee.current?.dispatchHost(event).catch((e: unknown) => console.error(`host: ${event.type} failed`, e));
   };
+  useLotExpiry(session.kind === 'running' ? session.state : null, offset, dispatch);
   // 結束並刪除 (spec §7), all inside the click: React renders the route change together with the local
   // delete's events (meta missing, lease lost), so this screen goes straight home and never shows
   // 找不到這個房間 or 主畫面已經在其他視窗開啟. replace: Back does not lead to the deleted room. Offline,
@@ -141,7 +153,7 @@ export function HostApp({ code }: { code: string }) {
       const { state } = session;
       const labels = navLabels(state);
       const onBack = () => dispatch({ type: 'back' });
-      const onNext = () => dispatch({ type: 'next', seed: 0, now: Date.now() });
+      const onNext = () => dispatch({ type: 'next' });
       const screen = state.progress.phase === 'lobby'
         ? (
           <HostLobby

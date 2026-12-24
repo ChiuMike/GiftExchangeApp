@@ -1,5 +1,6 @@
-import { endAt, get, onValue, orderByValue, query, ref, update, type Database } from 'firebase/database';
+import { endAt, get, orderByValue, query, ref, update, type Database } from 'firebase/database';
 import { ACTIVITY_ROOT, P } from './paths';
+import { watchServerOffset } from './serverTime';
 
 // Spec §9 房間清理: a room with no activity (no host game-state write) for more than a day is deleted
 // when someone creates a room.
@@ -8,14 +9,13 @@ export const STALE_AFTER_MS = 24 * 60 * 60 * 1000;
 // The server's clock: activity is stamped with server time, so a computer whose clock is a day off
 // must not decide which rooms are stale by its own.
 export function serverNow(db: Database): Promise<number> {
-  return new Promise((resolve, reject) => {
-    onValue(
-      ref(db, '.info/serverTimeOffset'),
-      (snap) => resolve(Date.now() + (Number(snap.val()) || 0)),
-      reject,
-      { onlyOnce: true },
-    );
+  let stop: (() => void) | undefined;
+  const now = new Promise<number>((resolve, reject) => {
+    stop = watchServerOffset(db, (offset) => resolve(Date.now() + offset), reject);
   });
+  const done = () => stop?.();
+  now.then(done, done);
+  return now;
 }
 
 // Deletes every room whose activity is older than STALE_AFTER_MS before `now`, with its activity entry,
