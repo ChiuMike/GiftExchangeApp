@@ -41,14 +41,14 @@ button {
 [data-press="sink"] {
   position: relative; /* anchors the hit-area strip below */
 }
-[data-press="sink"]:not(:disabled):is(:active, [data-pressed]) {
+[data-press="sink"]:not(:disabled):not([aria-disabled="true"]):is(:active, [data-pressed]) {
   transform: translateY(var(--sink));
   box-shadow: 0 0 0 var(--color-outline);
 }
 /* The press moves the button's hit area down with it. While pressed, and for a moment after
    ([data-settling], pressFeedback.ts), an invisible strip covers where the top of the button was
    (plus the 2px hover lift and the 4px widest border), so a press that started there still clicks. */
-[data-press="sink"]:not(:disabled):is(:active, [data-pressed], [data-settling])::after {
+[data-press="sink"]:not(:disabled):not([aria-disabled="true"]):is(:active, [data-pressed], [data-settling])::after {
   content: '';
   position: absolute;
   left: -4px;
@@ -56,11 +56,11 @@ button {
   bottom: 100%;
   height: calc(var(--sink) + 6px);
 }
-[data-press="shrink"]:not(:disabled):is(:active, [data-pressed]) {
+[data-press="shrink"]:not(:disabled):not([aria-disabled="true"]):is(:active, [data-pressed]) {
   transform: scale(0.94);
 }
 @media (hover: hover) {
-  [data-press="sink"]:not(:disabled):not(:active):not([data-pressed]):hover {
+  [data-press="sink"]:not(:disabled):not([aria-disabled="true"]):not(:active):not([data-pressed]):hover {
     transform: translateY(-2px);
     box-shadow: 0 calc(var(--sink) + 2px) 0 var(--color-outline);
   }

@@ -1,0 +1,35 @@
+/* The reason a host button is blocked, as a tooltip (lobby-host.html ?v=next-tip, ?v=bank-tip; style
+   guide 4.2): dark label, white 16/800, --radius-sm, above the button and flush with its outer edge.
+   It takes no room in the layout. */
+.wrap {
+  position: relative;
+  display: inline-flex;
+}
+.tip {
+  position: absolute;
+  bottom: calc(100% + var(--space-2));
+  z-index: 2;
+  margin: 0;
+  padding: 4px 10px;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--color-text-on-dark);
+  background: var(--color-text);
+  border-radius: var(--radius-sm);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.next .tip { right: 0; }
+.tool .tip { left: 0; }
+
+@media (hover: hover) {
+  .wrap:hover .tip { opacity: 1; }
+}
+.wrap:has(:focus-visible) .tip,
+.tip[data-shown] { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tip { transition: none; }
+}

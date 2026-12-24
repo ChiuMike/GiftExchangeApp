@@ -1,54 +1,30 @@
-/* Values from docs/design/phase-1/lobby-host.html and host-started.html. */
+/* Values from docs/design/phase-2/lobby-host.html and bidding-host.html (‹ › are 68 high, style guide 4.2). */
 .nav {
   display: flex;
   align-items: center;
   gap: var(--space-6);
 }
 
-/* why › is disabled, in a bubble whose tail points at it */
-.hint {
-  position: relative;
-  margin: 0;
-  padding: var(--space-2) var(--space-4);
-  font-size: 20px;
-  font-weight: 800;
-  background: var(--color-card);
-  border: var(--stroke-md) solid var(--color-outline);
-  border-radius: var(--radius-md);
-}
-.hint::after {
-  content: "";
-  position: absolute;
-  right: -10px;
-  top: 50%;
-  width: 15px;
-  height: 15px;
-  background: var(--color-card);
-  border-top: var(--stroke-md) solid var(--color-outline);
-  border-right: var(--stroke-md) solid var(--color-outline);
-  transform: translateY(-50%) rotate(45deg);
-}
-
 .btn {
-  height: 84px;
+  height: 68px;
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   font-weight: 900;
   background: var(--color-card);
   border: var(--stroke-lg) solid var(--color-outline);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
   --sink: 5px; /* = the shadow's length: how far a press moves it (global.css) */
 }
 .btn svg {
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: 24px;
+  height: 24px;
 }
 
 .back {
-  padding: 0 var(--space-5) 0 var(--space-3);
+  padding: 0 var(--space-4) 0 var(--space-2);
   text-align: left;
 }
 .lines {
@@ -56,21 +32,22 @@
   flex-direction: column;
 }
 .step {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--color-text-muted);
 }
 .where {
-  font-size: 22px;
+  font-size: 19px;
 }
 
 .next {
-  padding: 0 var(--space-4) 0 var(--space-6);
-  font-size: 30px;
+  padding: 0 var(--space-3) 0 var(--space-5);
+  font-size: 24px;
   background: var(--color-primary);
 }
 
-.btn:disabled {
+/* blocked: aria-disabled, not disabled, so it still takes hover and focus (TipButton) */
+.btn[aria-disabled="true"] {
   color: var(--color-disabled-text);
   background: var(--color-disabled);
   border-color: var(--color-disabled-text);

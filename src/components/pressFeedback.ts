@@ -54,7 +54,7 @@ export function installPressFeedback(doc: Document): () => void {
     if (e.button !== 0) return; // only the primary button (and touch, and pen) presses
     releaseNow(e.pointerId); // a new press by the same pointer ends the old one
     const el = e.target instanceof Element ? e.target.closest('[data-press]') : null;
-    if (!el || el.matches(':disabled')) return;
+    if (!el || el.matches(':disabled, [aria-disabled="true"]')) return;
     win.clearTimeout(timers.get(el));
     setPressed(el, true);
     presses.set(e.pointerId, { el, at: performance.now() });
