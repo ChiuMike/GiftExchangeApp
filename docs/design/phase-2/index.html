@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 階段：拍賣核心設計稿</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: var(--space-7);
+    font-family: var(--font-body);
+    color: var(--color-text);
+    background: var(--color-bg);
+  }
+  h1 {
+    margin: 0 0 var(--space-4);
+    font-size: 30px;
+    font-weight: 900;
+  }
+  /* 區塊標題和說明直接壓在綠色底色上，一律用主要文字色（灰紫色在綠底上只有 1.8:1） */
+  h2 {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin: var(--space-8) 0 var(--space-4);
+    font-size: 24px;
+    font-weight: 900;
+  }
+  h2 small { font-size: 15px; font-weight: 700; }
+  a { color: inherit; }
+
+  /* 頭像：24 個，標上編號和角色 */
+  .avatar-note {
+    max-width: 1100px;
+    padding: var(--space-5) var(--space-6);
+    background: var(--color-card);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+  .avatar-note p {
+    margin: 0 0 var(--space-4);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+  .avatars {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: var(--space-4) var(--space-2);
+  }
+  .avatars li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.3;
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+  .avatars img { display: block; width: 64px; height: 64px; }
+  .avatars b { font-family: var(--font-display); font-weight: 700; color: var(--color-text); }
+
+  /* 預覽 */
+  .previews {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-6) var(--space-7);
+  }
+  figure { margin: 0; }
+  figcaption {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    margin-bottom: var(--space-2);
+    font-size: 18px;
+    font-weight: 900;
+  }
+  figcaption small { font-size: 15px; font-weight: 700; color: var(--color-text); }
+  figcaption a { font-size: 15px; font-weight: 700; }
+  .frame {
+    overflow: hidden;
+    background: var(--color-card);
+    border: var(--stroke-md) solid var(--color-outline);
+    box-shadow: var(--shadow-md);
+  }
+  /* 主畫面：1280×720 縮成 50% */
+  .frame-host {
+    width: calc(640px + 2 * var(--stroke-md));
+    height: calc(360px + 2 * var(--stroke-md));
+    border-radius: var(--radius-md);
+  }
+  .frame-host iframe {
+    display: block;
+    width: 1280px;
+    height: 720px;
+    border: 0;
+    transform: scale(0.5);
+    transform-origin: 0 0;
+  }
+  /* 手機：390×844 原尺寸 */
+  .frame-phone {
+    width: calc(390px + 2 * var(--stroke-md));
+    height: calc(844px + 2 * var(--stroke-md));
+    border-radius: var(--radius-lg);
+  }
+  .frame-phone iframe {
+    display: block;
+    width: 390px;
+    height: 844px;
+    border: 0;
+  }
+  .phone-fig { width: calc(390px + 2 * var(--stroke-md)); }
+</style>
+</head>
+<body>
+<h1>第 2 階段：拍賣核心設計稿</h1>
+
+<section class="avatar-note" aria-label="說明">
+  <p>依遊戲流程排列，每一段先放主畫面（1280×720，縮成 50%），再放手機（390×844，原尺寸）。範例：16 人、每人 1,000 元；台上是 7 號禮物（其實是阿傑帶的），手機大多是小美的。</p>
+  <p>規則和文案的依據：<a href="../../superpowers/specs/2026-12-22-phase-2-auction-core-design.md">第 2 階段設計文件</a>。動畫畫面是靜止的一格，另開完整畫面並在網址加上 <code>&amp;play</code> 可以看動畫。</p>
+</section>
+
+<h2>大廳：銀行發錢</h2>
+<div class="previews">
+  <figure>
+    <figcaption>主畫面：還沒發錢<small>🏦 銀行可以按；› 停用（原因在 tooltip）</small><a href="lobby-host.html" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="lobby-host.html" title="主畫面：還沒發錢"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：人數不夠<small>只有 2 人：銀行和 › 都停用</small><a href="lobby-host.html?v=few" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="lobby-host.html?v=few" title="主畫面：人數不夠"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：停用的 › 的 tooltip<small>滑鼠移上去、Tab 或按 → 時才出現</small><a href="lobby-host.html?v=next-tip" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="lobby-host.html?v=next-tip" title="主畫面：停用的 › 的 tooltip"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：停用的銀行的 tooltip<small>只有 2 人時</small><a href="lobby-host.html?v=bank-tip" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="lobby-host.html?v=bank-tip" title="主畫面：停用的銀行的 tooltip"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：發錢動畫<small>按下 🏦 銀行的瞬間；網址加 &play 看動畫</small><a href="lobby-host.html?v=bank" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="lobby-host.html?v=bank" title="主畫面：發錢動畫"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：發完錢<small>銀行變成「已發錢」；‹ 收回發的錢；› 可以開始</small><a href="lobby-host.html?v=banked" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="lobby-host.html?v=banked" title="主畫面：發完錢"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：「已發錢」的 tooltip<small>要重發的話，先按 ‹ 收回</small><a href="lobby-host.html?v=banked-tip" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="lobby-host.html?v=banked-tip" title="主畫面：「已發錢」的 tooltip"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：設定：每人金額<a href="lobby-host.html?v=settings" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="lobby-host.html?v=settings" title="主畫面：設定：每人金額"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：設定：發錢後鎖住<a href="lobby-host.html?v=settings-locked" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="lobby-host.html?v=settings-locked" title="主畫面：設定：發錢後鎖住"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：20 人<a href="lobby-host.html?v=twenty" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="lobby-host.html?v=twenty" title="主畫面：20 人"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：等主持人開始<small>💰 0</small><a href="waiting-phone.html" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="waiting-phone.html" title="手機：等主持人開始"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：錢到手<small>網址加 &play 看動畫；發錢後才加入的人也看到這個</small><a href="waiting-phone.html?v=bank" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="waiting-phone.html?v=bank" title="手機：錢到手"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：發完錢<a href="waiting-phone.html?v=banked" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="waiting-phone.html?v=banked" title="手機：發完錢"></iframe></div>
+  </figure>
+</div>
+
+<h2>禮物號碼</h2>
+<div class="previews">
+  <figure>
+    <figcaption>主畫面：禮物號碼<a href="numbers-host.html" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="numbers-host.html" title="主畫面：禮物號碼"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：20 人<a href="numbers-host.html?v=twenty" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="numbers-host.html?v=twenty" title="主畫面：20 人"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：你的禮物是 12 號<small>只有這一刻手機顯示私人內容</small><a href="numbers-phone.html" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="numbers-phone.html" title="手機：你的禮物是 12 號"></iframe></div>
+  </figure>
+</div>
+
+<h2>拍賣開始</h2>
+<div class="previews">
+  <figure>
+    <figcaption>主畫面：拍賣開始<a href="auction-start-host.html" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="auction-start-host.html" title="主畫面：拍賣開始"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：20 人<a href="auction-start-host.html?v=twenty" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="auction-start-host.html?v=twenty" title="主畫面：20 人"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：準備好血拚了嗎？<a href="auction-start-phone.html" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="auction-start-phone.html" title="手機：準備好血拚了嗎？"></iframe></div>
+  </figure>
+</div>
+
+<h2>禮物上場</h2>
+<div class="previews">
+  <figure>
+    <figcaption>主畫面：第 3 件<a href="gift-up-host.html" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="gift-up-host.html" title="主畫面：第 3 件"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：第 1 件<small>‹ 回到拍賣開始</small><a href="gift-up-host.html?v=first" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="gift-up-host.html?v=first" title="主畫面：第 1 件"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：流標重拍<a href="gift-up-host.html?v=reauction" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="gift-up-host.html?v=reauction" title="主畫面：流標重拍"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：第 3 件<small>每支手機都一樣</small><a href="gift-up-phone.html" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="gift-up-phone.html" title="手機：第 3 件"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：流標重拍<a href="gift-up-phone.html?v=reauction" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="gift-up-phone.html?v=reauction" title="手機：流標重拍"></iframe></div>
+  </figure>
+</div>
+
+<h2>出價</h2>
+<div class="previews">
+  <figure>
+    <figcaption>主畫面：還可以加價<small>› 停用（原因在 tooltip）</small><a href="bidding-host.html" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="bidding-host.html" title="主畫面：還可以加價"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：停用的 › 的 tooltip<small>倒數結束後才能按下一件</small><a href="bidding-host.html?v=next-tip" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="bidding-host.html?v=next-tip" title="主畫面：停用的 › 的 tooltip"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：還沒有人出價<small>按鈕變成「提早流標」</small><a href="bidding-host.html?v=none" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="bidding-host.html?v=none" title="主畫面：還沒有人出價"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：3 個人同價<a href="bidding-host.html?v=tie" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="bidding-host.html?v=tie" title="主畫面：3 個人同價"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：沒有人能再加價了<a href="bidding-host.html?v=closed" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="bidding-host.html?v=closed" title="主畫面：沒有人能再加價了"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：流標重拍<a href="bidding-host.html?v=reauction" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="bidding-host.html?v=reauction" title="主畫面：流標重拍"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：提早成交的確認<a href="bidding-host.html?v=confirm-sell" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="bidding-host.html?v=confirm-sell" title="主畫面：提早成交的確認"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：提早成交：同價時<a href="bidding-host.html?v=confirm-tie" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="bidding-host.html?v=confirm-tie" title="主畫面：提早成交：同價時"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：提早流標的確認<a href="bidding-host.html?v=confirm-nobid" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="bidding-host.html?v=confirm-nobid" title="主畫面：提早流標的確認"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：倒數中按 ‹<small>取消這件的出價</small><a href="bidding-host.html?v=cancel" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="bidding-host.html?v=cancel" title="主畫面：倒數中按 ‹"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：20 人<a href="bidding-host.html?v=twenty" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="bidding-host.html?v=twenty" title="主畫面：20 人"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：第 3 階段預覽：加回爆料<small>第 2 階段不會出現；確認這個版面之後放得下爆料</small><a href="bidding-host.html?v=blurb" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="bidding-host.html?v=blurb" title="主畫面：第 3 階段預覽：加回爆料"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：一般<small>650 元；+500 錢不夠</small><a href="bidding-phone.html" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="bidding-phone.html" title="手機：一般"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：還沒有人出價<a href="bidding-phone.html?v=none" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="bidding-phone.html?v=none" title="手機：還沒有人出價"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：唯一最高價<a href="bidding-phone.html?v=top" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="bidding-phone.html?v=top" title="手機：唯一最高價"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：同價，等抽籤<a href="bidding-phone.html?v=tied" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="bidding-phone.html?v=tied" title="手機：同價，等抽籤"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：被超過了<a href="bidding-phone.html?v=outbid" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="bidding-phone.html?v=outbid" title="手機：被超過了"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：全押跟價<a href="bidding-phone.html?v=follow" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="bidding-phone.html?v=follow" title="手機：全押跟價"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：全押確認<a href="bidding-phone.html?v=confirm" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="bidding-phone.html?v=confirm" title="手機：全押確認"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：主人的手機：按下前<small>和「一般」逐像素相同</small><a href="bidding-phone.html?v=own-before" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="bidding-phone.html?v=own-before" title="手機：主人的手機：按下前"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：主人按下出價後<small>只有他看得到的小提示，出價不會送出</small><a href="bidding-phone.html?v=own" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="bidding-phone.html?v=own" title="手機：主人按下出價後"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：已經拿到禮物<a href="bidding-phone.html?v=won" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="bidding-phone.html?v=won" title="手機：已經拿到禮物"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：流標重拍<a href="bidding-phone.html?v=reauction" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="bidding-phone.html?v=reauction" title="手機：流標重拍"></iframe></div>
+  </figure>
+</div>
+
+<h2>成交／流標</h2>
+<div class="previews">
+  <figure>
+    <figcaption>主畫面：成交<small>› 下一件</small><a href="sold-host.html" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="sold-host.html" title="主畫面：成交"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：同價抽籤<a href="sold-host.html?v=tie" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="sold-host.html?v=tie" title="主畫面：同價抽籤"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：流標<a href="sold-host.html?v=unsold" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="sold-host.html?v=unsold" title="主畫面：流標"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：重拍又流標<a href="sold-host.html?v=unsold-again" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="sold-host.html?v=unsold-again" title="主畫面：重拍又流標"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：第一輪最後一件<small>› 流標重拍</small><a href="sold-host.html?v=reauction-next" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="sold-host.html?v=reauction-next" title="主畫面：第一輪最後一件"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：最後一件<small>› 看結果</small><a href="sold-host.html?v=last" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="sold-host.html?v=last" title="主畫面：最後一件"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：成交後按 ‹<a href="sold-host.html?v=undo" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="sold-host.html?v=undo" title="主畫面：成交後按 ‹"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：流標後按 ‹<a href="sold-host.html?v=undo-unsold" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="sold-host.html?v=undo-unsold" title="主畫面：流標後按 ‹"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：得標者<a href="sold-phone.html" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="sold-phone.html" title="手機：得標者"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：其他人<a href="sold-phone.html?v=others" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="sold-phone.html?v=others" title="手機：其他人"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：抽籤抽中<a href="sold-phone.html?v=tie-won" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="sold-phone.html?v=tie-won" title="手機：抽籤抽中"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：抽籤沒抽中<a href="sold-phone.html?v=tie-lost" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="sold-phone.html?v=tie-lost" title="手機：抽籤沒抽中"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：流標<a href="sold-phone.html?v=unsold" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="sold-phone.html?v=unsold" title="手機：流標"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：重拍又流標<a href="sold-phone.html?v=unsold-again" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="sold-phone.html?v=unsold-again" title="手機：重拍又流標"></iframe></div>
+  </figure>
+</div>
+
+<h2>結果</h2>
+<div class="previews">
+  <figure>
+    <figcaption>主畫面：16 人<small>沒有 ›</small><a href="results-host.html" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="results-host.html" title="主畫面：16 人"></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>主畫面：20 人<a href="results-host.html?v=twenty" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-host"><iframe src="results-host.html?v=twenty" title="主畫面：20 人"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：自己置頂<small>可以往下捲</small><a href="results-phone.html" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="results-phone.html" title="手機：自己置頂"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：捲到最下面<a href="results-phone.html?v=end" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="results-phone.html?v=end" title="手機：捲到最下面"></iframe></div>
+  </figure>
+  <figure class="phone-fig">
+    <figcaption>手機：沒拿到禮物的人<a href="results-phone.html?v=nogift" target="_blank">另開完整畫面</a></figcaption>
+    <div class="frame frame-phone"><iframe src="results-phone.html?v=nogift" title="手機：沒拿到禮物的人"></iframe></div>
+  </figure>
+</div>
+</body>
+</html>

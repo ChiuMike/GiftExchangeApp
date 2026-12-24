@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>出價（手機）｜第 2 階段設計稿</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    font-family: var(--font-body);
+    color: var(--color-text);
+    background: var(--color-bg); /* 雪花見 .snow */
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  /* 設計稿用 hidden 切換各版本；有些元素設了 display，要明確蓋掉 */
+  [hidden] { display: none !important; }
+
+  /* 手機以 390 寬為基準；比較寬的螢幕置中。第 2 階段沒有彈幕輸入列（第 6 階段才有），底部只留 iPhone 的安全區 */
+  .app {
+    max-width: 430px;
+    min-height: 100vh;
+    min-height: 100dvh; /* 手機瀏覽器的網址列收合時，高度跟著變 */
+    margin: 0 auto;
+    padding: 0 var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  /* 燈串（滿版） */
+  .garland {
+    display: block;
+    width: calc(100% + 2 * var(--space-4));
+    height: 30px;
+    margin: 0 calc(var(--space-4) * -1) calc(var(--space-1) * -1);
+  }
+  .garland .wire { fill: none; stroke: var(--color-outline); stroke-width: var(--stroke-md); }
+  /* 燈泡的描邊從 <use> 繼承進去；文件裡的 CSS 選不到 <use> 複製出來的元素 */
+  .garland use { stroke: var(--color-outline); stroke-width: var(--stroke-md); }
+  /* 燈泡顏色；第 3 色用奶油黃，綠色燈泡在綠底上會看不見 */
+  .b1 { fill: var(--color-berry); }
+  .b2 { fill: var(--color-accent); }
+  .b3 { fill: var(--color-accent-soft); }
+  .b4 { fill: var(--color-team-a); }
+  .b5 { fill: var(--color-primary); }
+  .g1 { fill: url(#glow-1); }
+  .g2 { fill: url(#glow-2); }
+  .g3 { fill: url(#glow-3); }
+  .g4 { fill: url(#glow-4); }
+  .g5 { fill: url(#glow-5); }
+  /* 燈泡忽明忽暗：亮的時候燈泡周圍有一圈光暈；變暗時燈泡蓋上一層深色、光暈淡掉。
+     每顆燈的週期（--tw）、起點（--tw-delay）、最暗程度（--dim）由下方的 script 給。
+     大部分時間亮著，中間慢慢暗下去再亮回來；一個循環至少 2.2 秒。只動 opacity。 */
+  .garland .shade {
+    fill: var(--color-outline);
+    stroke: none;
+    opacity: 0;
+    animation: bulb-dim var(--tw) ease-in-out var(--tw-delay) infinite;
+  }
+  .garland .glow { animation: bulb-glow var(--tw) ease-in-out var(--tw-delay) infinite; }
+  @keyframes bulb-dim { 0%, 30%, 100% { opacity: 0; } 62% { opacity: var(--dim); } }
+  @keyframes bulb-glow { 0%, 30%, 100% { opacity: 1; } 62% { opacity: 0; } }
+
+  /* ── 雪花：鋪滿整個畫面，在所有內容後面，不擋點擊 ── */
+  .snow { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .snow-shapes { position: absolute; }
+  /* 三層各動一件事，都只動 transform：.flake 往下飄、.flake-sway 左右擺、.flake-art 慢慢轉。
+     每片的數值（位置、大小、速度、擺幅、起點）由 makeSnow() 給。 */
+  .flake {
+    position: absolute;
+    top: 0;
+    left: var(--x);
+    width: var(--size);
+    height: var(--size);
+    margin-left: calc(var(--size) / -2);
+    opacity: var(--alpha);
+    transform: translateY(var(--rest)); /* 減少動態時就停在這裡 */
+    animation: snow-fall var(--fall) linear var(--delay) infinite;
+  }
+  .flake-sway {
+    height: 100%;
+    animation: snow-sway var(--sway-time) ease-in-out var(--sway-delay) infinite alternate;
+  }
+  .flake-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--color-snow);
+    stroke-width: var(--line);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: rotate(var(--tilt));
+    animation: snow-spin var(--spin) linear infinite;
+    animation-direction: var(--spin-dir);
+  }
+  @keyframes snow-fall {
+    from { transform: translateY(calc(var(--size) * -1)); }
+    to { transform: translateY(100vh); }
+  }
+  @keyframes snow-sway {
+    from { transform: translateX(calc(var(--sway) * -1)); }
+    to { transform: translateX(var(--sway)); }
+  }
+  @keyframes snow-spin {
+    from { transform: rotate(var(--tilt)); }
+    to { transform: rotate(calc(var(--tilt) + 360deg)); }
+  }
+
+  /* 系統設定「減少動態」：雪花靜止散落，燈泡一直亮著 */
+  @media (prefers-reduced-motion: reduce) {
+    .flake, .flake-sway, .flake-art, .garland .shade, .garland .glow { animation: none; }
+  }
+
+  .card {
+    background: var(--color-card);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+  .num { font-family: var(--font-display); font-weight: 700; }
+
+  /* ── 上方：標題和錢包 ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 40px;
+  }
+  .app-title {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 900;
+  }
+  .wallet {
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    white-space: nowrap;
+    background: var(--color-accent);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ── 台上的禮物：上場、出價、成交三個畫面共用這一塊，位置和高度都一樣，切換時畫面不跳。
+     第 2 階段沒有匿名爆料（第 3 階段才有），只有件數、禮物盒和「N 號禮物」 ── */
+  .gift-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  }
+  .gift { position: relative; flex: none; width: 88px; }
+  .gift img { display: block; width: 100%; }
+  /* 號碼疊在禮物盒的白色圓牌上：寬 50%、高 68% */
+  .gift-no {
+    position: absolute;
+    left: 50%;
+    top: 68%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .gift-info { min-width: 0; flex: 1; }
+  .lot {
+    margin: 0 0 var(--space-1);
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--color-text-muted);
+  }
+  .gift-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-2);
+  }
+  .gift-title {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1.2;
+  }
+  /* 「流標重拍」標籤：手機小標籤 13/800，金幣黃的淺色版 */
+  .round-tag {
+    padding: 0 var(--space-2);
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.6;
+    white-space: nowrap;
+    background: var(--color-accent-soft);
+    border: var(--stroke-sm) solid var(--color-outline);
+    border-radius: var(--radius-pill);
+  }
+  .round-note {
+    margin: var(--space-1) 0 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  /* ── 目前價格和倒數 ── */
+  .price-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+  }
+  .price-label {
+    margin: 0 0 2px;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--color-text-muted);
+  }
+  .price {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 64px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .price .unit { font-size: 28px; font-weight: 900; }
+  /* 還沒有人出價時，價格下面多一行說明；價格卡的高度由倒數圈決定，所以卡片不會變高 */
+  .price-note {
+    margin: var(--space-1) 0 0;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .timer { position: relative; flex: none; width: 108px; height: 108px; }
+  .timer svg { display: block; width: 100%; height: 100%; }
+  .timer .face { fill: var(--color-card); stroke: var(--color-outline); stroke-width: var(--stroke-md); }
+  .timer .track { fill: none; stroke: var(--color-disabled); stroke-width: 10; }
+  .timer .left {
+    fill: none;
+    stroke: var(--color-success);
+    stroke-width: 10;
+    stroke-linecap: round;
+  }
+  .timer .sec {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: 48px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  /* ── 出價操作靠下，拇指比較好按；螢幕矮的時候上面的空白會自動縮掉 ── */
+  .controls {
+    position: relative; /* 私人提示從這裡往上浮 */
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  /* 你被超過了！：手機的提醒（橘底、轉 −1.5°） */
+  .alert {
+    margin: 0 0 var(--space-1);
+    padding: var(--space-2) var(--space-4);
+    font-size: 24px;
+    font-weight: 900;
+    text-align: center;
+    background: var(--color-warning);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    transform: rotate(-1.5deg);
+  }
+
+  /* +50、+100、+500 同一排，全押佔一整行 */
+  .bids {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-3);
+  }
+  .bid-btn, .allin {
+    font-family: var(--font-display);
+    font-weight: 700;
+    border: var(--stroke-lg) solid var(--color-outline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+  }
+  .bid-btn {
+    height: 80px;
+    font-size: 30px;
+    background: var(--color-primary);
+  }
+  .allin {
+    height: 68px;
+    font-size: 26px;
+    background: var(--color-accent);
+  }
+  .bid-btn:disabled, .allin:disabled {
+    color: var(--color-disabled-text);
+    background: var(--color-disabled);
+    border-color: var(--color-disabled-text);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  /* 按鈕為什麼變灰：泡泡夾在 +50/+100/+500 和全押之間，尾巴往上指著變灰的按鈕。
+     這一格的高度一直保留著，有沒有泡泡，按鈕的位置都不變，手指不會按錯。
+     尾巴畫在 .why 上（寬度跟按鈕排一樣），才算得出每一欄的中心：欄寬 =（寬 − 兩個間距）÷ 3 */
+  .why {
+    --why-bg: var(--color-card);
+    position: relative;
+    min-height: 44px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .why-bubble {
+    margin: 0;
+    padding: 6px var(--space-3);
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.4;
+    text-align: center;
+    background: var(--why-bg);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-md);
+  }
+  .why-bubble .num { font-weight: 700; }
+  .why.has-bubble::before {
+    content: "";
+    position: absolute;
+    top: -7px;
+    left: calc(50% - 7.5px); /* 預設指著整排的中間 */
+    width: 15px;
+    height: 15px;
+    background: var(--why-bg);
+    border-top: var(--stroke-md) solid var(--color-outline);
+    border-left: var(--stroke-md) solid var(--color-outline);
+    transform: rotate(45deg);
+  }
+  /* 只有 +500 變灰：泡泡靠右，尾巴指著第三欄的中心 */
+  .why.at-500 { justify-content: flex-end; }
+  .why.at-500::before { left: auto; right: calc((100% - 2 * var(--space-3)) / 6 - 7.5px); }
+  /* 你現在出價最高！：綠色（同「還可以加價！」的成功色）；同價等抽籤：金幣黃 */
+  .why.is-top { --why-bg: var(--color-success-soft); }
+  .why.is-tied { --why-bg: var(--color-accent-soft); }
+  /* 這兩句是自己現在的狀態，字放大一級 */
+  .why.is-top .why-bubble, .why.is-tied .why-bubble { font-size: 18px; font-weight: 900; }
+
+  /* 你對這件出到多少（使用者決定，2026-12-22）。錢一律看右上角的錢包，這裡不再寫「你還有 X 元」。
+     還沒出價時這一行看不見但留著位置：出價後出現時按鈕不會移動；主人不能出價，他的手機永遠是這個空的樣子，
+     和「同樣金額、還沒出價的人」一模一樣。在綠色底色上，用主要文字色（style guide 1.1）。 */
+  .my-bid {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    text-align: center;
+  }
+  .my-bid.is-empty { visibility: hidden; }
+
+  /* ── 已經拿到禮物：出價按鈕整塊換成這張卡片 ── */
+  .done {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-5);
+  }
+  .done-icon { flex: none; font-size: 40px; line-height: 1; }
+  .done-text {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 900;
+    line-height: 1.4;
+  }
+
+  /* ── 私人提示：只有按下按鈕的主人自己看得到，浮在出價按鈕上方，幾秒後消失。
+     不佔版面（絕對定位），按之前的畫面和別人完全一樣。深色底白字，同工具列的小標籤 ── */
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + var(--space-3));
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-3) var(--space-5);
+    font-size: 18px;
+    font-weight: 800;
+    white-space: nowrap;
+    color: var(--color-text-on-dark);
+    background: var(--color-text);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-float);
+    transform: translateX(-50%);
+  }
+  .toast-icon { font-size: 22px; line-height: 1; }
+  /* 實際播放：彈出來、停一下、淡掉（約 2.6 秒）。設計稿預設停在看得到的那一格；網址加 &play 才播 */
+  .toast.play { animation: toast-pop 2.6s ease-out both; }
+  @keyframes toast-pop {
+    0% { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.92); }
+    10%, 82% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(0) scale(1); }
+  }
+  /* 減少動態：不彈跳，只淡入淡出 */
+  @keyframes toast-fade { 0%, 100% { opacity: 0; } 8%, 85% { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .toast.play { animation-name: toast-fade; }
+  }
+
+  /* ── 全押確認：深色半透明底蓋住整個畫面；卡片靠下，確認鍵就在剛剛按的全押附近 ── */
+  .modal-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: var(--space-4) var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
+  }
+  .modal-backdrop { position: absolute; inset: 0; background: var(--color-outline); opacity: 0.45; }
+  /* 浮在畫面上的彈窗：卡片的貼紙陰影，再加一層 --shadow-float */
+  .dialog {
+    position: relative;
+    width: 100%;
+    max-width: 398px;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-5) var(--space-5);
+    text-align: center;
+    box-shadow: var(--shadow-md), var(--shadow-float);
+  }
+  .dialog-q {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1.35;
+  }
+  .dialog-d {
+    margin: var(--space-2) 0 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--color-text-muted);
+  }
+  /* 兩顆按鈕並排：取消是白底，確定用全押的金幣黃 */
+  .dialog-actions {
+    display: flex;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+  }
+  .btn-cancel, .btn-confirm {
+    flex: 1;
+    height: 64px;
+    font-size: 24px;
+    font-weight: 900;
+    border: var(--stroke-lg) solid var(--color-outline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+  }
+  .btn-cancel { background: var(--color-card); }
+  .btn-confirm { background: var(--color-accent); }
+
+  /* 螢幕比較矮（例如 iPhone SE 的 667）：間距收一點，出價按鈕不用捲動就按得到 */
+  @media (max-height: 700px) {
+    .app { gap: var(--space-3); padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom)); }
+    .controls { gap: 10px; }
+    /* 「你被超過了！」出現時也要放得下最下面那一行「你出到 X 元」：按鈕和提醒小一號（按鈕仍遠大於 44px） */
+    .bid-btn { height: 64px; font-size: 26px; }
+    .allin { height: 56px; font-size: 22px; }
+    .alert { margin-bottom: 0; padding: var(--space-1) var(--space-4); font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+<!-- 雪花：一片片由下方的 makeSnow() 產生；三種六角雪花的形狀定義在這裡 -->
+<div class="snow" id="snow" aria-hidden="true">
+  <svg class="snow-shapes" width="0" height="0">
+    <defs>
+      <g id="flake-a"><path d="M0 0L0 -8.6M0 -5L2.8 -7.6M0 -5L-2.8 -7.6M0 -2.6L1.8 -4.2M0 -2.6L-1.8 -4.2M0 0L7.45 -4.3M4.33 -2.5L7.98 -1.38M4.33 -2.5L5.18 -6.22M2.25 -1.3L4.54 -0.54M2.25 -1.3L2.74 -3.66M0 0L7.45 4.3M4.33 2.5L5.18 6.22M4.33 2.5L7.98 1.38M2.25 1.3L2.74 3.66M2.25 1.3L4.54 0.54M0 0L0 8.6M0 5L-2.8 7.6M0 5L2.8 7.6M0 2.6L-1.8 4.2M0 2.6L1.8 4.2M0 0L-7.45 4.3M-4.33 2.5L-7.98 1.38M-4.33 2.5L-5.18 6.22M-2.25 1.3L-4.54 0.54M-2.25 1.3L-2.74 3.66M0 0L-7.45 -4.3M-4.33 -2.5L-5.18 -6.22M-4.33 -2.5L-7.98 -1.38M-2.25 -1.3L-2.74 -3.66M-2.25 -1.3L-4.54 -0.54"/></g>
+      <g id="flake-b"><path d="M0 -2.4L0 -8.6M0 -6.2L2.4 -8.2M0 -6.2L-2.4 -8.2M2.08 -1.2L7.45 -4.3M5.37 -3.1L8.3 -2.02M5.37 -3.1L5.9 -6.18M2.08 1.2L7.45 4.3M5.37 3.1L5.9 6.18M5.37 3.1L8.3 2.02M0 2.4L0 8.6M0 6.2L-2.4 8.2M0 6.2L2.4 8.2M-2.08 1.2L-7.45 4.3M-5.37 3.1L-8.3 2.02M-5.37 3.1L-5.9 6.18M-2.08 -1.2L-7.45 -4.3M-5.37 -3.1L-5.9 -6.18M-5.37 -3.1L-8.3 -2.02M1.2 -2.08L2.4 0L1.2 2.08L-1.2 2.08L-2.4 0L-1.2 -2.08Z"/></g>
+      <g id="flake-c"><path d="M0 0L0 -8.4M0 -5.4L2.4 -7.6M0 -5.4L-2.4 -7.6M0 0L7.27 -4.2M4.68 -2.7L7.78 -1.72M4.68 -2.7L5.38 -5.88M0 0L7.27 4.2M4.68 2.7L5.38 5.88M4.68 2.7L7.78 1.72M0 0L0 8.4M0 5.4L-2.4 7.6M0 5.4L2.4 7.6M0 0L-7.27 4.2M-4.68 2.7L-7.78 1.72M-4.68 2.7L-5.38 5.88M0 0L-7.27 -4.2M-4.68 -2.7L-5.38 -5.88M-4.68 -2.7L-7.78 -1.72"/></g>
+    </defs>
+  </svg>
+</div>
+<div class="app">
+  <svg class="garland" viewBox="0 0 1280 40" preserveAspectRatio="xMinYMin slice" aria-hidden="true">
+    <defs>
+      <g id="bulb"><rect x="-4" y="-1" width="8" height="6" rx="1.5" style="fill: var(--color-outline)"/><ellipse cx="0" cy="13" rx="6.5" ry="9"/></g>
+      <!-- 變暗時蓋在燈泡上的深色，比燈泡小一圈，不蓋到描邊 -->
+      <ellipse id="bulb-shade" cx="0" cy="13" rx="5.5" ry="8"/>
+      <!-- 燈泡亮時的光暈，每種燈色一個 -->
+      <radialGradient id="glow-1"><stop offset="0.45" style="stop-color: var(--color-berry); stop-opacity: 0.7"/><stop offset="1" style="stop-color: var(--color-berry); stop-opacity: 0"/></radialGradient>
+      <radialGradient id="glow-2"><stop offset="0.45" style="stop-color: var(--color-accent); stop-opacity: 0.7"/><stop offset="1" style="stop-color: var(--color-accent); stop-opacity: 0"/></radialGradient>
+      <radialGradient id="glow-3"><stop offset="0.45" style="stop-color: var(--color-accent-soft); stop-opacity: 0.7"/><stop offset="1" style="stop-color: var(--color-accent-soft); stop-opacity: 0"/></radialGradient>
+      <radialGradient id="glow-4"><stop offset="0.45" style="stop-color: var(--color-team-a); stop-opacity: 0.7"/><stop offset="1" style="stop-color: var(--color-team-a); stop-opacity: 0"/></radialGradient>
+      <radialGradient id="glow-5"><stop offset="0.45" style="stop-color: var(--color-primary); stop-opacity: 0.7"/><stop offset="1" style="stop-color: var(--color-primary); stop-opacity: 0"/></radialGradient>
+    </defs>
+    <g class="glows"></g>
+    <path class="wire" d="M0 4 Q80 24 160 4 Q240 24 320 4 Q400 24 480 4 Q560 24 640 4"/>
+    <!-- 12 顆燈泡由下方的 script 產生 -->
+    <g class="bulbs"></g>
+  </svg>
+
+  <!-- 上方：標題和錢包 -->
+  <header class="topbar">
+    <h1 class="app-title">交換禮物拍賣會</h1>
+    <p class="wallet">💰 1,000</p>
+  </header>
+
+  <!-- 台上的禮物：和上場畫面同一塊。每支手機完全一樣，主人的也一樣（防偷看） -->
+  <section class="gift-card card" aria-label="台上的禮物">
+    <div class="gift"><img src="../assets/gift-box.svg" alt=""><span class="gift-no">7</span></div>
+    <div class="gift-info">
+      <p class="lot">第 <span class="num">3</span> 件／共 <span class="num">16</span> 件</p>
+      <div class="gift-head">
+        <h2 class="gift-title"><span class="num">7</span> 號禮物</h2>
+        <span class="round-tag" hidden>流標重拍</span>
+      </div>
+      <p class="round-note" hidden>只有還沒拿到禮物的人能出價</p>
+    </div>
+  </section>
+
+  <!-- 目前價格和倒數 -->
+  <section class="price-card card" aria-label="目前價格和倒數">
+    <div>
+      <p class="price-label">目前價格</p>
+      <p class="price"><span class="price-num">650</span><span class="unit"> 元</span></p>
+      <p class="price-note" hidden>還沒有人出價</p>
+    </div>
+    <div class="timer" role="timer" aria-label="倒數 12 秒">
+      <!-- 15 秒倒數：綠色弧線是剩下的時間，圓周 2π×38 ≈ 238.76，由 setTimer() 設定 -->
+      <svg viewBox="0 0 96 96" aria-hidden="true">
+        <circle class="face" cx="48" cy="48" r="45"/>
+        <circle class="track" cx="48" cy="48" r="38"/>
+        <circle class="left" cx="48" cy="48" r="38" stroke-dasharray="191.01 238.76" transform="rotate(-90 48 48)"/>
+      </svg>
+      <span class="sec">12</span>
+    </div>
+  </section>
+
+  <!-- 我的出價 -->
+  <section class="controls" aria-label="我的出價">
+    <p class="alert" role="status" hidden>你被超過了！</p>
+    <div class="bids">
+      <button class="bid-btn" id="bid-50" type="button">+50</button>
+      <button class="bid-btn" id="bid-100" type="button">+100</button>
+      <button class="bid-btn" id="bid-500" type="button" disabled aria-describedby="why-text">+500</button>
+    </div>
+    <!-- 變灰的原因。預設：650 + 500 = 1,150，超過 1,000，所以 +500 變灰 -->
+    <div class="why at-500 has-bubble">
+      <p class="why-bubble" id="why-text">出到 <span class="num">1,150</span> 元，錢不夠</p>
+    </div>
+    <button class="allin" type="button">全押 1,000</button>
+    <p class="my-bid is-empty">你出到 <span class="num">0</span> 元，得標才扣錢</p>
+
+    <!-- 主人按下任何出價按鈕時，只有他自己的手機跳出這個私人提示；出價不會送出 -->
+    <p class="toast" role="status" hidden><span class="toast-icon" aria-hidden="true">🤫</span>這是你帶的，不能標喔</p>
+  </section>
+
+  <!-- 已經拿到禮物的人：出價按鈕隱藏，換成這張卡片 -->
+  <section class="done card" aria-label="我的出價" hidden>
+    <span class="done-icon" aria-hidden="true">🍿</span>
+    <p class="done-text">你已經拿到 <span class="num">3</span> 號禮物了，接下來看戲吧！</p>
+  </section>
+
+  <!-- 全押確認（全押跟價也一樣要確認）。這件在確認前就結束的話，視窗自動關閉 -->
+  <div class="modal-layer" id="modal-allin" hidden>
+    <div class="modal-backdrop"></div>
+    <section class="dialog card" role="alertdialog" aria-modal="true" aria-labelledby="allin-q" aria-describedby="allin-d">
+      <h2 class="dialog-q" id="allin-q">確定全押 <span class="num">1,000</span> 元？</h2>
+      <p class="dialog-d" id="allin-d">拍到就花光，不能再標別的了</p>
+      <div class="dialog-actions">
+        <button class="btn-cancel" type="button">取消</button>
+        <button class="btn-confirm" type="button">確定全押</button>
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+  // 設計稿的變化版：網址加 ?v=… 切換；index.html 把每個版本並排顯示。
+  // 沒有特別寫的都是小美的手機、💰 1,000，台上是 7 號禮物（第 3 件／共 16 件）。
+  // 防偷看：主人的手機和「同樣金額、還沒出價的人」完全一樣，只有按下按鈕後的私人提示不同。
+  // 錢一律看右上角的錢包；按鈕下方只在對這件出過價後顯示「你出到 X 元，得標才扣錢」（使用者決定，2026-12-22）。
+  //   （沒有 ?v）一般：目前 650 元、倒數 12。+50（700）、+100（750）可以按；
+  //              +500（1,150）超過 1,000 變灰，泡泡寫「出到 1,150 元，錢不夠」；「全押 1,000」
+  //              （泡泡寫出按下去會出到多少，不寫「錢不夠加 500」：+500 不是付 500 元。使用者決定，2026-12-22）
+  //   none：還沒有人出價：0 元、「還沒有人出價」、倒數 15；按鈕都能按
+  //   top：小美是唯一最高價（700）：所有按鈕都變灰，全押也是（照參考網站，使用者決定，2026-12-24），泡泡寫「你現在出價最高！」；最下面「你出到 700 元，得標才扣錢」。倒數 13
+  //   tied：1,000 元，小美全押、在同價名單裡：按鈕全部變灰，「你跟別人同價，等倒數結束抽籤」；「你出到 1,000 元，得標才扣錢」。倒數 9
+  //   outbid：小美出 700，別人出 750：「你被超過了！」；+50、+100 可以按，+500 錢不夠（「出到 1,250 元，錢不夠」）；「你出到 700 元，得標才扣錢」。倒數 14
+  //   follow：有人全押到 1,000，小美還沒跟：+50/+100/+500 錢不夠，全押鈕寫「全押跟價 1,000」。倒數 14
+  //   confirm：一般狀態按了全押：確認視窗「確定全押 1,000 元？拍到就花光，不能再標別的了」
+  //   own：阿傑的手機，台上 7 號是他帶的，他按了 +50：只有他看得到的私人提示「這是你帶的，不能標喔」
+  //        浮在畫面上，其他地方和一般狀態一模一樣。提示實際會彈出、停約 2 秒、淡掉；
+  //        設計稿停在看得到的那一格，網址加 &play 才播放
+  //   own-before：同一支手機按下之前：必須和一般狀態（沒有 ?v）逐像素相同
+  //   won：阿傑已經用 400 元拿到 3 號禮物（💰 600）：出價按鈕隱藏，
+  //        「你已經拿到 3 號禮物了，接下來看戲吧！」
+  //   reauction：流標重拍，14 號禮物（件數和標籤同上場畫面）。照範例資料 14 號重拍後還是流標，
+  //              所以停在還沒有人出價的時候：0 元、倒數 8；按鈕都能按。
+  //              這時還沒拿到禮物、錢還有 1,000 的人才會看到出價按鈕（例如怡君）
+  const params = new URLSearchParams(location.search);
+  const variant = params.get('v');
+  const $ = (sel) => document.querySelector(sel);
+
+  // 倒數圈：剩下 sec / 15 的圓周
+  const setTimer = (sec) => {
+    const full = 2 * Math.PI * 38;
+    $('.timer .left').setAttribute('stroke-dasharray', `${(full * sec / 15).toFixed(2)} ${full.toFixed(2)}`);
+    $('.timer .sec').textContent = sec;
+    $('.timer').setAttribute('aria-label', `倒數 ${sec} 秒`);
+  };
+  const setPrice = (text) => { $('.price-num').textContent = text; };
+  // 變灰原因的泡泡：where = 'at-500'（只有 +500）或 'at-all'（整排）；kind = '' / 'is-top' / 'is-tied'
+  const setWhy = (html, where = 'at-all', kind = '') => {
+    const why = $('.why');
+    why.className = `why ${where} ${kind} has-bubble`;
+    $('.why-bubble').innerHTML = html;
+  };
+  const clearWhy = () => {
+    $('.why').className = 'why';
+    $('.why-bubble').hidden = true;
+  };
+  // 你出到多少：只在對這件出過價之後顯示
+  const setMyBid = (text) => {
+    $('.my-bid .num').textContent = text;
+    $('.my-bid').classList.remove('is-empty');
+  };
+  const setBids = (b50, b100, b500, allin) => {
+    $('#bid-50').disabled = !b50;
+    $('#bid-100').disabled = !b100;
+    $('#bid-500').disabled = !b500;
+    $('.allin').disabled = !allin;
+  };
+
+  if (variant === 'none') {
+    setPrice('0');
+    $('.price-note').hidden = false;
+    setTimer(15);
+    setBids(true, true, true, true);
+    clearWhy();
+  }
+  if (variant === 'top') {
+    setPrice('700');
+    setTimer(13);
+    setBids(false, false, false, false); // 全押也不能按：唯一最高價不能再出任何價（照參考網站，使用者決定，2026-12-24）
+    setWhy('你現在出價最高！', 'at-all', 'is-top');
+    setMyBid('700');
+  }
+  if (variant === 'tied') {
+    setPrice('1,000');
+    setTimer(9);
+    setBids(false, false, false, false);
+    setWhy('你跟別人同價，等倒數結束抽籤', 'at-all', 'is-tied');
+    setMyBid('1,000');
+  }
+  if (variant === 'outbid') {
+    setPrice('750');
+    setTimer(14);
+    $('.alert').hidden = false;
+    setWhy('出到 <span class="num">1,250</span> 元，錢不夠', 'at-500');
+    setMyBid('700');
+  }
+  if (variant === 'follow') {
+    setPrice('1,000');
+    setTimer(14);
+    setBids(false, false, false, true);
+    setWhy('錢不夠再加價了', 'at-all');
+    $('.allin').textContent = '全押跟價 1,000';
+  }
+  if (variant === 'confirm') {
+    $('#modal-allin').hidden = false;
+  }
+  if (variant === 'own') {
+    const toast = $('.toast');
+    toast.hidden = false;
+    if (params.has('play')) toast.classList.add('play');
+  }
+  // own-before：什麼都不改，就是一般狀態
+  if (variant === 'won') {
+    $('.wallet').textContent = '💰 600';
+    $('.controls').hidden = true;
+    $('.done').hidden = false;
+  }
+  if (variant === 'reauction') {
+    $('.lot').innerHTML = '流標重拍 第 <span class="num">1</span> 件／共 <span class="num">2</span> 件';
+    $('.gift-no').textContent = '14';
+    $('.gift-title .num').textContent = '14';
+    $('.round-tag').hidden = false;
+    $('.round-note').hidden = false;
+    setPrice('0');
+    $('.price-note').hidden = false;
+    setTimer(8);
+    setBids(true, true, true, true);
+    clearWhy();
+  }
+</script>
+<script>
+  // 固定種子的亂數（mulberry32）：同一個種子每次得到同一串數字。雪花和燈泡看起來隨機，
+  // 但每次打開頁面都一樣，方便比對截圖。
+  const seeded = (seed) => () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+
+  // 雪花：每片的橫向位置、大小、落下速度、左右擺動、旋轉和起點都不一樣。
+  // 橫向分成 count 格、每格隨機放一片：散得開，又不會排得整整齊齊。
+  // depth 是遠近：遠的雪花小、淡、落得慢。手機上片數少、尺寸小。
+  const SNOW = {
+    count: 20,
+    sizes: [11, 15, 20, 26],      // 四種大小（px）
+    lines: [2.2, 1.9, 1.6, 1.4],  // 線寬（雪花自己的座標，全寬 20）：小雪花線條粗一點才看得清楚
+    alphas: [0.55, 0.7, 0.85, 1], // 再乘上 --color-snow 本身的透明度
+    sway: [5, 16],                // 左右擺幅（px）
+  };
+  const makeSnow = (box, { count, sizes, lines, alphas, sway }, seed) => {
+    const rand = seeded(seed);
+    const between = (a, b) => a + (b - a) * rand();
+    let html = '';
+    for (let i = 0; i < count; i++) {
+      const depth = rand();
+      const k = depth < 0.35 ? 0 : depth < 0.7 ? 1 : depth < 0.9 ? 2 : 3;
+      const shape = k === 0 ? 'c' : 'abc'[Math.floor(rand() * 3)];
+      const fall = (20 - 9 * depth) * between(0.85, 1.15); // 由上到下 9.4–23 秒
+      const swayTime = between(2.5, 5);
+      const vars = [
+        `--x: ${((i + rand()) / count * 100).toFixed(2)}%`,
+        `--size: ${sizes[k]}px`, `--line: ${lines[k]}`, `--alpha: ${alphas[k]}`,
+        `--fall: ${fall.toFixed(2)}s`, `--delay: ${(-rand() * fall).toFixed(2)}s`,
+        `--rest: ${between(2, 94).toFixed(1)}vh`,
+        `--sway: ${between(sway[0], sway[1]).toFixed(1)}px`,
+        `--sway-time: ${swayTime.toFixed(2)}s`, `--sway-delay: ${(-rand() * 2 * swayTime).toFixed(2)}s`,
+        `--spin: ${between(10, 24).toFixed(1)}s`, `--spin-dir: ${rand() < 0.5 ? 'normal' : 'reverse'}`,
+        `--tilt: ${Math.round(rand() * 60)}deg`,
+      ].join('; ');
+      html += `<div class="flake" style="${vars}"><div class="flake-sway">`
+        + `<svg class="flake-art" viewBox="-10 -10 20 20"><use href="#flake-${shape}"/></svg></div></div>`;
+    }
+    box.insertAdjacentHTML('beforeend', html);
+  };
+  makeSnow(document.getElementById('snow'), SNOW, 390);
+
+  // 燈串的 12 顆燈泡：每 160 一段掛三顆 [x, y, 旋轉角度]，顏色 b1–b5 依序循環，
+  // 跟主畫面同一套。閃爍節奏用燈泡編號當種子：每顆燈的速度、起點、最暗程度都不同。
+  const garland = document.querySelector('.garland');
+  const BULBS = [[40, 11.5, 10], [80, 14, -4], [120, 11.5, -10]];
+  let glows = '';
+  let lights = '';
+  for (let i = 0; i < 4; i++) {
+    BULBS.forEach(([x, y, angle], j) => {
+      const n = 3 * i + j;
+      const color = n % 5 + 1;
+      const rand = seeded(n * 7919 + 101);
+      const cycle = 2.2 + rand() * 3.8;  // 一個循環 2.2–6 秒
+      const dim = 0.3 + rand() * 0.25;   // 最暗時蓋上 30–55% 的深色
+      const delay = -rand() * cycle;
+      const place = `transform="translate(${i * 160 + x} ${y}) rotate(${angle})"`;
+      const timing = `style="--tw: ${cycle.toFixed(2)}s; --tw-delay: ${delay.toFixed(2)}s; --dim: ${dim.toFixed(2)}"`;
+      glows += `<circle class="glow g${color}" cx="0" cy="13" r="12.5" ${place} ${timing}/>`;
+      lights += `<g class="b${color}" ${place} ${timing}><use href="#bulb"/><use href="#bulb-shade" class="shade"/></g>`;
+    });
+  }
+  garland.querySelector('.glows').innerHTML = glows;
+  garland.querySelector('.bulbs').innerHTML = lights;
+</script>
+</body>
+</html>

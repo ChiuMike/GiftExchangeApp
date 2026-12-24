@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>等主持人開始、錢到手（手機）｜第 2 階段設計稿</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    font-family: var(--font-body);
+    color: var(--color-text);
+    background: var(--color-bg); /* 雪花見 .snow */
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  /* 設計稿用 hidden 切換各版本；有些元素設了 display，要明確蓋掉 */
+  [hidden] { display: none !important; }
+
+  /* 手機以 390 寬為基準；比較寬的螢幕置中。第 2 階段沒有彈幕輸入列，底部只留 iPhone 的安全區 */
+  .app {
+    max-width: 430px;
+    min-height: 100vh;
+    min-height: 100dvh; /* 手機瀏覽器的網址列收合時，高度跟著變 */
+    margin: 0 auto;
+    padding: 0 var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  /* 燈串（滿版） */
+  .garland {
+    display: block;
+    width: calc(100% + 2 * var(--space-4));
+    height: 30px;
+    margin: 0 calc(var(--space-4) * -1) calc(var(--space-1) * -1);
+  }
+  .garland .wire { fill: none; stroke: var(--color-outline); stroke-width: var(--stroke-md); }
+  /* 燈泡的描邊從 <use> 繼承進去；文件裡的 CSS 選不到 <use> 複製出來的元素 */
+  .garland use { stroke: var(--color-outline); stroke-width: var(--stroke-md); }
+  /* 燈泡顏色；第 3 色用奶油黃，綠色燈泡在綠底上會看不見 */
+  .b1 { fill: var(--color-berry); }
+  .b2 { fill: var(--color-accent); }
+  .b3 { fill: var(--color-accent-soft); }
+  .b4 { fill: var(--color-team-a); }
+  .b5 { fill: var(--color-primary); }
+  .g1 { fill: url(#glow-1); }
+  .g2 { fill: url(#glow-2); }
+  .g3 { fill: url(#glow-3); }
+  .g4 { fill: url(#glow-4); }
+  .g5 { fill: url(#glow-5); }
+  /* 燈泡忽明忽暗：亮的時候燈泡周圍有一圈光暈；變暗時燈泡蓋上一層深色、光暈淡掉。
+     每顆燈的週期（--tw）、起點（--tw-delay）、最暗程度（--dim）由下方的 script 給。
+     大部分時間亮著，中間慢慢暗下去再亮回來；一個循環至少 2.2 秒。只動 opacity。 */
+  .garland .shade {
+    fill: var(--color-outline);
+    stroke: none;
+    opacity: 0;
+    animation: bulb-dim var(--tw) ease-in-out var(--tw-delay) infinite;
+  }
+  .garland .glow { animation: bulb-glow var(--tw) ease-in-out var(--tw-delay) infinite; }
+  @keyframes bulb-dim { 0%, 30%, 100% { opacity: 0; } 62% { opacity: var(--dim); } }
+  @keyframes bulb-glow { 0%, 30%, 100% { opacity: 1; } 62% { opacity: 0; } }
+
+  /* ── 雪花：鋪滿整個畫面，在所有內容後面，不擋點擊 ── */
+  .snow { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .snow-shapes { position: absolute; }
+  /* 三層各動一件事，都只動 transform：.flake 往下飄、.flake-sway 左右擺、.flake-art 慢慢轉。
+     每片的數值（位置、大小、速度、擺幅、起點）由 makeSnow() 給。 */
+  .flake {
+    position: absolute;
+    top: 0;
+    left: var(--x);
+    width: var(--size);
+    height: var(--size);
+    margin-left: calc(var(--size) / -2);
+    opacity: var(--alpha);
+    transform: translateY(var(--rest)); /* 減少動態時就停在這裡 */
+    animation: snow-fall var(--fall) linear var(--delay) infinite;
+  }
+  .flake-sway {
+    height: 100%;
+    animation: snow-sway var(--sway-time) ease-in-out var(--sway-delay) infinite alternate;
+  }
+  .flake-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--color-snow);
+    stroke-width: var(--line);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: rotate(var(--tilt));
+    animation: snow-spin var(--spin) linear infinite;
+    animation-direction: var(--spin-dir);
+  }
+  @keyframes snow-fall {
+    from { transform: translateY(calc(var(--size) * -1)); }
+    to { transform: translateY(100vh); }
+  }
+  @keyframes snow-sway {
+    from { transform: translateX(calc(var(--sway) * -1)); }
+    to { transform: translateX(var(--sway)); }
+  }
+  @keyframes snow-spin {
+    from { transform: rotate(var(--tilt)); }
+    to { transform: rotate(calc(var(--tilt) + 360deg)); }
+  }
+
+  /* 系統設定「減少動態」：雪花靜止散落，燈泡一直亮著 */
+  @media (prefers-reduced-motion: reduce) {
+    .flake, .flake-sway, .flake-art, .garland .shade, .garland .glow { animation: none; }
+  }
+
+  .card {
+    background: var(--color-card);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* ── 上方：標題和錢包 ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 40px;
+  }
+  .app-title {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 900;
+  }
+  /* 錢包外面包一層，讓掉下來的金幣、閃光和「到手」泡泡以錢包為準來定位 */
+  .wallet-wrap { position: relative; }
+  .wallet {
+    position: relative;
+    z-index: 1; /* 蓋在金幣上面：金幣掉到錢包後面，看起來像掉進去 */
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    white-space: nowrap;
+    background: var(--color-accent);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ── 等待：自己的頭像和暱稱、「等主持人開始」，下面是人數。在剩下的高度裡上下置中 ── */
+  .waiting {
+    margin: auto 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-5);
+  }
+  .me {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-6) var(--space-5) var(--space-5);
+  }
+  .me-avatar { display: block; width: 112px; height: 112px; }
+  .me-name {
+    margin: var(--space-3) 0 0;
+    font-size: 24px;
+    font-weight: 900;
+  }
+  .me-status {
+    width: 100%;
+    margin: var(--space-5) 0 0;
+    padding-top: var(--space-4);
+    font-size: 21px;
+    font-weight: 900;
+    text-align: center;
+    border-top: var(--stroke-sm) dashed var(--color-disabled-text);
+  }
+  /* 發完錢之後留在卡片裡的小標籤：動畫的「到手」泡泡收起來後，改用這行安靜地留著 */
+  .me-money {
+    margin: var(--space-3) 0 0;
+    padding: 0 var(--space-3);
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.8;
+    background: var(--color-accent-soft);
+    border: var(--stroke-sm) solid var(--color-outline);
+    border-radius: var(--radius-pill);
+  }
+  .me-money .num, .bank-toast .num { font-family: var(--font-display); font-weight: 700; }
+  /* 人數直接壓在綠色底上，用主要文字色；數字用 Fredoka 加黃色螢光筆底線（同大廳） */
+  .joined {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 900;
+  }
+  .joined b {
+    padding: 0 var(--space-1);
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    background: linear-gradient(transparent 55%, var(--color-accent) 55%);
+  }
+
+  /* ── 銀行發錢：金幣掉進錢包，錢包跳一下，下方跳出「🪙 1,000 元到手！」 ──
+     時間軸（秒）：金幣每 0.16 秒掉一枚，共 5 枚，各花 0.7 秒；每掉進一枚錢包就跳一下。
+     第一枚掉進去（0.6 秒）時錢包的數字從 0 換成 1,000，閃光和泡泡同時出現。
+     每個動畫的起點寫在 --start。設計稿要定格時，在 body 設 --t（定格在第幾秒）並暫停，
+     動畫的延遲 = --start − --t，就會停在那一格。正式版不需要 --t。 */
+  .coins, .sparkle, .bank-toast { display: none; }
+  .banking .coins, .banking .sparkle, .banking .bank-toast { display: block; }
+  .coins { position: absolute; inset: 0; pointer-events: none; }
+  .coin {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 30px;
+    height: 30px;
+    margin: -15px 0 0 calc(-15px + var(--dx));
+    opacity: 0;
+    animation: coin-drop 0.7s cubic-bezier(0.4, 0, 0.8, 0.6) calc(var(--start) - var(--t, 0s)) both;
+  }
+  /* 金幣的顏色寫在 <g id="coin"> 的 style 裡：文件裡的 CSS 選不到 <use> 複製出來的元素 */
+  .coin svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  /* 從畫面上緣外面、錢包左右兩側斜斜掉下來，邊掉邊轉；掉到錢包中間時被錢包蓋住 */
+  @keyframes coin-drop {
+    0% { opacity: 1; transform: translate(var(--from-x), -84px) rotate(var(--turn)); }
+    85% { opacity: 1; transform: translate(0, 0) rotate(0deg); }
+    100% { opacity: 0; transform: translate(0, 4px) rotate(0deg); }
+  }
+  .banking .wallet {
+    animation: wallet-bump 0.16s ease-out calc(0.6s - var(--t, 0s)) 5;
+  }
+  @keyframes wallet-bump {
+    0%, 100% { transform: scale(1); }
+    45% { transform: scale(1.14); }
+  }
+  /* 錢包兩邊冒出的閃光（跟禮物盒素材的亮晶晶同一個形狀） */
+  .sparkle {
+    position: absolute;
+    z-index: 2;
+    width: 22px;
+    height: 22px;
+    opacity: 0;
+    animation: sparkle-pop 1.1s ease-out calc(var(--start) - var(--t, 0s)) both;
+  }
+  .sparkle svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .sparkle path { stroke: var(--color-outline); stroke-width: 2.5; stroke-linejoin: round; }
+  .sparkle.s1 { --start: 0.6s; left: -18px; top: -12px; }
+  .sparkle.s1 path { fill: var(--color-card); }
+  .sparkle.s2 { --start: 0.72s; right: -14px; top: -16px; width: 18px; height: 18px; }
+  .sparkle.s2 path { fill: var(--color-accent-soft); }
+  @keyframes sparkle-pop {
+    0% { opacity: 0; transform: scale(0.2) rotate(-30deg); }
+    25% { opacity: 1; transform: scale(1.15) rotate(0deg); }
+    70% { opacity: 1; transform: scale(1) rotate(8deg); }
+    100% { opacity: 0; transform: scale(0.6) rotate(15deg); }
+  }
+  /* 「🪙 1,000 元到手！」：白色泡泡，尾巴往上指著錢包 */
+  .bank-toast {
+    position: absolute;
+    z-index: 2;
+    top: calc(100% + 16px);
+    right: -4px;
+    margin: 0;
+    padding: var(--space-3) var(--space-5);
+    font-size: 26px;
+    font-weight: 900;
+    white-space: nowrap;
+    background: var(--color-card);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    transform-origin: calc(100% - 52px) 0;
+    animation: toast-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) calc(0.6s - var(--t, 0s)) both;
+  }
+  .bank-toast::before {
+    content: "";
+    position: absolute;
+    top: -10px;
+    right: 44px;
+    width: 15px;
+    height: 15px;
+    background: var(--color-card);
+    border-top: var(--stroke-md) solid var(--color-outline);
+    border-left: var(--stroke-md) solid var(--color-outline);
+    transform: rotate(45deg);
+  }
+  .bank-toast .num { font-size: 30px; }
+  @keyframes toast-pop {
+    from { opacity: 0; transform: scale(0.3); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  /* 定格：設計稿的 bank 版本停在 --t 那一格 */
+  .frozen .coin, .frozen .wallet, .frozen .sparkle, .frozen .bank-toast { animation-play-state: paused; }
+
+  /* 播完之後（?v=bank&play 才看得到）：泡泡縮回錢包，卡片裡的小標籤淡入 */
+  .settled .bank-toast { animation: toast-leave 0.3s ease-in both; }
+  @keyframes toast-leave { to { opacity: 0; transform: scale(0.3); } }
+  .settled .me-money { animation: fade-in 0.4s ease-out 0.2s both; }
+  @keyframes fade-in { from { opacity: 0; } }
+
+  /* 減少動態：不掉金幣、不跳、不冒閃光；錢包直接換成新的數字，泡泡直接出現 */
+  @media (prefers-reduced-motion: reduce) {
+    .banking .coins, .banking .sparkle { display: none; }
+    .banking .wallet, .bank-toast, .settled .bank-toast, .settled .me-money { animation: none; }
+  }
+</style>
+</head>
+<body>
+<!-- 雪花：一片片由下方的 makeSnow() 產生；三種六角雪花的形狀定義在這裡 -->
+<div class="snow" id="snow" aria-hidden="true">
+  <svg class="snow-shapes" width="0" height="0">
+    <defs>
+      <g id="flake-a"><path d="M0 0L0 -8.6M0 -5L2.8 -7.6M0 -5L-2.8 -7.6M0 -2.6L1.8 -4.2M0 -2.6L-1.8 -4.2M0 0L7.45 -4.3M4.33 -2.5L7.98 -1.38M4.33 -2.5L5.18 -6.22M2.25 -1.3L4.54 -0.54M2.25 -1.3L2.74 -3.66M0 0L7.45 4.3M4.33 2.5L5.18 6.22M4.33 2.5L7.98 1.38M2.25 1.3L2.74 3.66M2.25 1.3L4.54 0.54M0 0L0 8.6M0 5L-2.8 7.6M0 5L2.8 7.6M0 2.6L-1.8 4.2M0 2.6L1.8 4.2M0 0L-7.45 4.3M-4.33 2.5L-7.98 1.38M-4.33 2.5L-5.18 6.22M-2.25 1.3L-4.54 0.54M-2.25 1.3L-2.74 3.66M0 0L-7.45 -4.3M-4.33 -2.5L-5.18 -6.22M-4.33 -2.5L-7.98 -1.38M-2.25 -1.3L-2.74 -3.66M-2.25 -1.3L-4.54 -0.54"/></g>
+      <g id="flake-b"><path d="M0 -2.4L0 -8.6M0 -6.2L2.4 -8.2M0 -6.2L-2.4 -8.2M2.08 -1.2L7.45 -4.3M5.37 -3.1L8.3 -2.02M5.37 -3.1L5.9 -6.18M2.08 1.2L7.45 4.3M5.37 3.1L5.9 6.18M5.37 3.1L8.3 2.02M0 2.4L0 8.6M0 6.2L-2.4 8.2M0 6.2L2.4 8.2M-2.08 1.2L-7.45 4.3M-5.37 3.1L-8.3 2.02M-5.37 3.1L-5.9 6.18M-2.08 -1.2L-7.45 -4.3M-5.37 -3.1L-5.9 -6.18M-5.37 -3.1L-8.3 -2.02M1.2 -2.08L2.4 0L1.2 2.08L-1.2 2.08L-2.4 0L-1.2 -2.08Z"/></g>
+      <g id="flake-c"><path d="M0 0L0 -8.4M0 -5.4L2.4 -7.6M0 -5.4L-2.4 -7.6M0 0L7.27 -4.2M4.68 -2.7L7.78 -1.72M4.68 -2.7L5.38 -5.88M0 0L7.27 4.2M4.68 2.7L5.38 5.88M4.68 2.7L7.78 1.72M0 0L0 8.4M0 5.4L-2.4 7.6M0 5.4L2.4 7.6M0 0L-7.27 4.2M-4.68 2.7L-7.78 1.72M-4.68 2.7L-5.38 5.88M0 0L-7.27 -4.2M-4.68 -2.7L-5.38 -5.88M-4.68 -2.7L-7.78 -1.72"/></g>
+    </defs>
+  </svg>
+</div>
+<div class="app">
+  <svg class="garland" viewBox="0 0 1280 40" preserveAspectRatio="xMinYMin slice" aria-hidden="true">
+    <defs>
+      <g id="bulb"><rect x="-4" y="-1" width="8" height="6" rx="1.5" style="fill: var(--color-outline)"/><ellipse cx="0" cy="13" rx="6.5" ry="9"/></g>
+      <!-- 變暗時蓋在燈泡上的深色，比燈泡小一圈，不蓋到描邊 -->
+      <ellipse id="bulb-shade" cx="0" cy="13" rx="5.5" ry="8"/>
+      <!-- 燈泡亮時的光暈，每種燈色一個 -->
+      <radialGradient id="glow-1"><stop offset="0.45" style="stop-color: var(--color-berry); stop-opacity: 0.7"/><stop offset="1" style="stop-color: var(--color-berry); stop-opacity: 0"/></radialGradient>
+      <radialGradient id="glow-2"><stop offset="0.45" style="stop-color: var(--color-accent); stop-opacity: 0.7"/><stop offset="1" style="stop-color: var(--color-accent); stop-opacity: 0"/></radialGradient>
+      <radialGradient id="glow-3"><stop offset="0.45" style="stop-color: var(--color-accent-soft); stop-opacity: 0.7"/><stop offset="1" style="stop-color: var(--color-accent-soft); stop-opacity: 0"/></radialGradient>
+      <radialGradient id="glow-4"><stop offset="0.45" style="stop-color: var(--color-team-a); stop-opacity: 0.7"/><stop offset="1" style="stop-color: var(--color-team-a); stop-opacity: 0"/></radialGradient>
+      <radialGradient id="glow-5"><stop offset="0.45" style="stop-color: var(--color-primary); stop-opacity: 0.7"/><stop offset="1" style="stop-color: var(--color-primary); stop-opacity: 0"/></radialGradient>
+    </defs>
+    <g class="glows"></g>
+    <path class="wire" d="M0 4 Q80 24 160 4 Q240 24 320 4 Q400 24 480 4 Q560 24 640 4"/>
+    <!-- 12 顆燈泡由下方的 script 產生 -->
+    <g class="bulbs"></g>
+  </svg>
+
+  <!-- 上方：標題和錢包。發錢前是 💰 0，發錢後是設定的每人金額 -->
+  <header class="topbar">
+    <h1 class="app-title">交換禮物拍賣會</h1>
+    <div class="wallet-wrap">
+      <p class="wallet">💰 <span class="wallet-num">0</span></p>
+      <!-- 銀行發錢的動畫：5 枚金幣從上面掉進錢包（一枚金幣的形狀定義一次，其他用 <use>） -->
+      <div class="coins" aria-hidden="true">
+        <span class="coin" style="--start: 0s; --dx: -10px; --from-x: -34px; --turn: -160deg"><svg viewBox="-16 -16 32 32"><g id="coin"><circle r="13.5" style="fill: var(--color-accent); stroke: var(--color-outline); stroke-width: 2.5"/><circle r="8.5" style="fill: none; stroke: var(--color-outline); stroke-width: 1.8"/><path d="M-8.5 -4.5 A9.5 9.5 0 0 1 -3 -9.5" style="fill: none; stroke: var(--color-card); stroke-width: 2.2; stroke-linecap: round"/></g></svg></span>
+        <span class="coin" style="--start: 0.16s; --dx: 8px; --from-x: 30px; --turn: 140deg"><svg viewBox="-16 -16 32 32"><use href="#coin"/></svg></span>
+        <span class="coin" style="--start: 0.32s; --dx: -4px; --from-x: -26px; --turn: -120deg"><svg viewBox="-16 -16 32 32"><use href="#coin"/></svg></span>
+        <span class="coin" style="--start: 0.48s; --dx: 10px; --from-x: 34px; --turn: 170deg"><svg viewBox="-16 -16 32 32"><use href="#coin"/></svg></span>
+        <span class="coin" style="--start: 0.64s; --dx: -6px; --from-x: -38px; --turn: -150deg"><svg viewBox="-16 -16 32 32"><use href="#coin"/></svg></span>
+      </div>
+      <span class="sparkle s1" aria-hidden="true"><svg viewBox="-12 -12 24 24"><path d="M0 -11 Q1.5 -1.5 11 0 Q1.5 1.5 0 11 Q-1.5 1.5 -11 0 Q-1.5 -1.5 0 -11 Z"/></svg></span>
+      <span class="sparkle s2" aria-hidden="true"><svg viewBox="-12 -12 24 24"><path d="M0 -11 Q1.5 -1.5 11 0 Q1.5 1.5 0 11 Q-1.5 1.5 -11 0 Q-1.5 -1.5 0 -11 Z"/></svg></span>
+      <p class="bank-toast" role="status">🪙 <span class="num">1,000</span> 元到手！</p>
+    </div>
+  </header>
+
+  <section class="waiting" aria-label="等待">
+    <div class="me card">
+      <img class="me-avatar" src="../assets/avatars/a13.svg" alt="">
+      <p class="me-name">小美</p>
+      <p class="me-status">等主持人開始</p>
+      <!-- 發完錢、到手的泡泡收起來之後才出現 -->
+      <p class="me-money" hidden>🪙 <span class="num">1,000</span> 元到手！</p>
+    </div>
+    <p class="joined">已加入 <b>16</b> 人</p>
+  </section>
+</div>
+<script>
+  // 設計稿的變化版：網址加 ?v=… 切換；index.html 把每個版本並排顯示。
+  //   （沒有 ?v）小美加入了，主持人還沒發錢：錢包 💰 0、「等主持人開始」、已加入 16 人（跟第 1 階段一樣）
+  //   bank：主持人按下 🏦 銀行的那一刻。5 枚金幣從畫面上緣斜斜掉進錢包，錢包每接到一枚就跳一下，
+  //         第一枚掉進去時數字從 💰 0 換成 💰 1,000，錢包旁冒出閃光，下方跳出泡泡「🪙 1,000 元到手！」。
+  //         動畫約 1.5 秒，泡泡留約 3 秒後縮回去。這個版本定格在第 1 秒那一格
+  //         （第 4 枚金幣正掉進錢包、第 5 枚還在半空），截圖才看得到。
+  //         網址再加 &play（?v=bank&play）就從頭真的播一次，播完停在 banked 的樣子；重新整理可以再看一次。
+  //         發錢後才加入的人，加入的當下也播同一段（第 2 階段設計文件 4.1），所以不另外做版本。
+  //   banked：發完錢一陣子之後，還在等主持人開始。錢包 💰 1,000；泡泡已經收起來，
+  //         「🪙 1,000 元到手！」改成卡片裡「等主持人開始」下方的一個小標籤，一直留到遊戲開始：
+  //         動畫播的時候沒在看手機的人，之後拿起來也知道錢已經到了、有多少。
+  const params = new URLSearchParams(location.search);
+  const variant = params.get('v');
+  const walletNum = document.querySelector('.wallet-num');
+  if (variant === 'banked') {
+    walletNum.textContent = '1,000';
+    document.querySelector('.me-money').hidden = false;
+  }
+  if (variant === 'bank') {
+    document.body.classList.add('banking');
+    if (!params.has('play')) {
+      // 定格在第 1 秒
+      document.body.style.setProperty('--t', '1s');
+      document.body.classList.add('frozen');
+      walletNum.textContent = '1,000';
+    } else {
+      // 從頭播：第一枚金幣掉進錢包（0.6 秒）時換數字；約 3.6 秒後泡泡收起來，卡片裡的小標籤出現
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(() => { walletNum.textContent = '1,000'; }, reduce ? 0 : 600);
+      setTimeout(() => {
+        document.body.classList.add('settled');
+        document.querySelector('.me-money').hidden = false;
+        setTimeout(() => { document.body.classList.remove('banking'); }, 300);
+      }, 3600);
+    }
+  }
+</script>
+<script>
+  // 固定種子的亂數（mulberry32）：同一個種子每次得到同一串數字。雪花和燈泡看起來隨機，
+  // 但每次打開頁面都一樣，方便比對截圖。
+  const seeded = (seed) => () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+
+  // 雪花：每片的橫向位置、大小、落下速度、左右擺動、旋轉和起點都不一樣。
+  // 橫向分成 count 格、每格隨機放一片：散得開，又不會排得整整齊齊。
+  // depth 是遠近：遠的雪花小、淡、落得慢。手機上片數少、尺寸小。
+  const SNOW = {
+    count: 20,
+    sizes: [11, 15, 20, 26],      // 四種大小（px）
+    lines: [2.2, 1.9, 1.6, 1.4],  // 線寬（雪花自己的座標，全寬 20）：小雪花線條粗一點才看得清楚
+    alphas: [0.55, 0.7, 0.85, 1], // 再乘上 --color-snow 本身的透明度
+    sway: [5, 16],                // 左右擺幅（px）
+  };
+  const makeSnow = (box, { count, sizes, lines, alphas, sway }, seed) => {
+    const rand = seeded(seed);
+    const between = (a, b) => a + (b - a) * rand();
+    let html = '';
+    for (let i = 0; i < count; i++) {
+      const depth = rand();
+      const k = depth < 0.35 ? 0 : depth < 0.7 ? 1 : depth < 0.9 ? 2 : 3;
+      const shape = k === 0 ? 'c' : 'abc'[Math.floor(rand() * 3)];
+      const fall = (20 - 9 * depth) * between(0.85, 1.15); // 由上到下 9.4–23 秒
+      const swayTime = between(2.5, 5);
+      const vars = [
+        `--x: ${((i + rand()) / count * 100).toFixed(2)}%`,
+        `--size: ${sizes[k]}px`, `--line: ${lines[k]}`, `--alpha: ${alphas[k]}`,
+        `--fall: ${fall.toFixed(2)}s`, `--delay: ${(-rand() * fall).toFixed(2)}s`,
+        `--rest: ${between(2, 94).toFixed(1)}vh`,
+        `--sway: ${between(sway[0], sway[1]).toFixed(1)}px`,
+        `--sway-time: ${swayTime.toFixed(2)}s`, `--sway-delay: ${(-rand() * 2 * swayTime).toFixed(2)}s`,
+        `--spin: ${between(10, 24).toFixed(1)}s`, `--spin-dir: ${rand() < 0.5 ? 'normal' : 'reverse'}`,
+        `--tilt: ${Math.round(rand() * 60)}deg`,
+      ].join('; ');
+      html += `<div class="flake" style="${vars}"><div class="flake-sway">`
+        + `<svg class="flake-art" viewBox="-10 -10 20 20"><use href="#flake-${shape}"/></svg></div></div>`;
+    }
+    box.insertAdjacentHTML('beforeend', html);
+  };
+  makeSnow(document.getElementById('snow'), SNOW, 390);
+
+  // 燈串的 12 顆燈泡：每 160 一段掛三顆 [x, y, 旋轉角度]，顏色 b1–b5 依序循環，
+  // 跟主畫面同一套。閃爍節奏用燈泡編號當種子：每顆燈的速度、起點、最暗程度都不同。
+  const garland = document.querySelector('.garland');
+  const BULBS = [[40, 11.5, 10], [80, 14, -4], [120, 11.5, -10]];
+  let glows = '';
+  let lights = '';
+  for (let i = 0; i < 4; i++) {
+    BULBS.forEach(([x, y, angle], j) => {
+      const n = 3 * i + j;
+      const color = n % 5 + 1;
+      const rand = seeded(n * 7919 + 101);
+      const cycle = 2.2 + rand() * 3.8;  // 一個循環 2.2–6 秒
+      const dim = 0.3 + rand() * 0.25;   // 最暗時蓋上 30–55% 的深色
+      const delay = -rand() * cycle;
+      const place = `transform="translate(${i * 160 + x} ${y}) rotate(${angle})"`;
+      const timing = `style="--tw: ${cycle.toFixed(2)}s; --tw-delay: ${delay.toFixed(2)}s; --dim: ${dim.toFixed(2)}"`;
+      glows += `<circle class="glow g${color}" cx="0" cy="13" r="12.5" ${place} ${timing}/>`;
+      lights += `<g class="b${color}" ${place} ${timing}><use href="#bulb"/><use href="#bulb-shade" class="shade"/></g>`;
+    });
+  }
+  garland.querySelector('.glows').innerHTML = glows;
+  garland.querySelector('.bulbs').innerHTML = lights;
+</script>
+</body>
+</html>

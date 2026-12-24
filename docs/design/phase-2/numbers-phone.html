@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>你的禮物號碼（手機）｜第 2 階段設計稿</title>
+<link rel="stylesheet" href="../tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    font-family: var(--font-body);
+    color: var(--color-text);
+    background: var(--color-bg); /* 雪花見 .snow */
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  /* 設計稿用 hidden 切換各版本；有些元素設了 display，要明確蓋掉 */
+  [hidden] { display: none !important; }
+
+  /* 手機以 390 寬為基準；比較寬的螢幕置中。第 2 階段沒有彈幕輸入列，底部只留 iPhone 的安全區 */
+  .app {
+    max-width: 430px;
+    min-height: 100vh;
+    min-height: 100dvh; /* 手機瀏覽器的網址列收合時，高度跟著變 */
+    margin: 0 auto;
+    padding: 0 var(--space-4) calc(var(--space-6) + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  /* 燈串（滿版） */
+  .garland {
+    display: block;
+    width: calc(100% + 2 * var(--space-4));
+    height: 30px;
+    margin: 0 calc(var(--space-4) * -1) calc(var(--space-1) * -1);
+  }
+  .garland .wire { fill: none; stroke: var(--color-outline); stroke-width: var(--stroke-md); }
+  /* 燈泡的描邊從 <use> 繼承進去；文件裡的 CSS 選不到 <use> 複製出來的元素 */
+  .garland use { stroke: var(--color-outline); stroke-width: var(--stroke-md); }
+  /* 燈泡顏色；第 3 色用奶油黃，綠色燈泡在綠底上會看不見 */
+  .b1 { fill: var(--color-berry); }
+  .b2 { fill: var(--color-accent); }
+  .b3 { fill: var(--color-accent-soft); }
+  .b4 { fill: var(--color-team-a); }
+  .b5 { fill: var(--color-primary); }
+  .g1 { fill: url(#glow-1); }
+  .g2 { fill: url(#glow-2); }
+  .g3 { fill: url(#glow-3); }
+  .g4 { fill: url(#glow-4); }
+  .g5 { fill: url(#glow-5); }
+  /* 燈泡忽明忽暗：亮的時候燈泡周圍有一圈光暈；變暗時燈泡蓋上一層深色、光暈淡掉。
+     每顆燈的週期（--tw）、起點（--tw-delay）、最暗程度（--dim）由下方的 script 給。
+     大部分時間亮著，中間慢慢暗下去再亮回來；一個循環至少 2.2 秒。只動 opacity。 */
+  .garland .shade {
+    fill: var(--color-outline);
+    stroke: none;
+    opacity: 0;
+    animation: bulb-dim var(--tw) ease-in-out var(--tw-delay) infinite;
+  }
+  .garland .glow { animation: bulb-glow var(--tw) ease-in-out var(--tw-delay) infinite; }
+  @keyframes bulb-dim { 0%, 30%, 100% { opacity: 0; } 62% { opacity: var(--dim); } }
+  @keyframes bulb-glow { 0%, 30%, 100% { opacity: 1; } 62% { opacity: 0; } }
+
+  /* ── 雪花：鋪滿整個畫面，在所有內容後面，不擋點擊 ── */
+  .snow { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+  .snow-shapes { position: absolute; }
+  /* 三層各動一件事，都只動 transform：.flake 往下飄、.flake-sway 左右擺、.flake-art 慢慢轉。
+     每片的數值（位置、大小、速度、擺幅、起點）由 makeSnow() 給。 */
+  .flake {
+    position: absolute;
+    top: 0;
+    left: var(--x);
+    width: var(--size);
+    height: var(--size);
+    margin-left: calc(var(--size) / -2);
+    opacity: var(--alpha);
+    transform: translateY(var(--rest)); /* 減少動態時就停在這裡 */
+    animation: snow-fall var(--fall) linear var(--delay) infinite;
+  }
+  .flake-sway {
+    height: 100%;
+    animation: snow-sway var(--sway-time) ease-in-out var(--sway-delay) infinite alternate;
+  }
+  .flake-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke: var(--color-snow);
+    stroke-width: var(--line);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform: rotate(var(--tilt));
+    animation: snow-spin var(--spin) linear infinite;
+    animation-direction: var(--spin-dir);
+  }
+  @keyframes snow-fall {
+    from { transform: translateY(calc(var(--size) * -1)); }
+    to { transform: translateY(100vh); }
+  }
+  @keyframes snow-sway {
+    from { transform: translateX(calc(var(--sway) * -1)); }
+    to { transform: translateX(var(--sway)); }
+  }
+  @keyframes snow-spin {
+    from { transform: rotate(var(--tilt)); }
+    to { transform: rotate(calc(var(--tilt) + 360deg)); }
+  }
+
+  /* 系統設定「減少動態」：雪花靜止散落，燈泡一直亮著 */
+  @media (prefers-reduced-motion: reduce) {
+    .flake, .flake-sway, .flake-art, .garland .shade, .garland .glow { animation: none; }
+  }
+
+  .card {
+    background: var(--color-card);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* ── 上方：標題和錢包 ── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-height: 40px;
+  }
+  .app-title {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 900;
+  }
+  .wallet {
+    margin: 0;
+    padding: var(--space-1) var(--space-3);
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    white-space: nowrap;
+    background: var(--color-accent);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ── 自己的號碼：整場唯一一次手機上是私人內容（主規格第 2 節的例外），所以可以放大、放重。
+     在剩下的高度裡上下置中 ── */
+  .mine {
+    margin: auto 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-5);
+  }
+  /* 重點卡片：描邊和陰影加粗，跟出價畫面的價格卡同一級 */
+  .number-card {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-5) var(--space-5) var(--space-5);
+    border-width: var(--stroke-lg);
+    box-shadow: var(--shadow-lg);
+  }
+  /* 「你的禮物是 12 號」是一整句；號碼放到最大，加上房間代碼那種錯開的粉色字影 */
+  .my-no {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .my-no .lead { font-size: 24px; }
+  .my-no .big {
+    margin-top: var(--space-2);
+    font-size: 56px;
+    white-space: nowrap;
+  }
+  .my-no .num {
+    font-family: var(--font-display);
+    font-size: 132px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-shadow: 6px 6px 0 var(--color-primary-soft);
+  }
+
+  /* 便利貼示意圖：禮物盒正面貼著寫了號碼的便利貼，旁邊一支鉛筆。
+     插圖裡寫死色票的 hex（style guide 6.3），號碼用 Fredoka */
+  .sticker-art { display: block; width: 236px; height: auto; margin-top: var(--space-2); }
+  .sticker-art .note-no {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 700;
+  }
+  .how {
+    margin: var(--space-3) 0 0;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--color-text-muted);
+  }
+
+  /* 「誰帶幾號只有自己知道」：卡片下方一張淺粉色的提醒貼紙 */
+  .secret {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-5);
+    font-size: 19px;
+    font-weight: 900;
+    background: var(--color-primary-soft);
+    border: var(--stroke-md) solid var(--color-outline);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-sm);
+    transform: rotate(-1.5deg);
+  }
+  .secret .icon { font-size: 24px; line-height: 1; }
+
+  /* 螢幕矮的手機（例如 iPhone SE）：號碼和插圖縮小一點，整頁不用捲動 */
+  @media (max-height: 700px) {
+    .my-no .num { font-size: 112px; }
+    .my-no .big { font-size: 48px; }
+    .sticker-art { width: 200px; }
+    .mine { gap: var(--space-4); }
+  }
+</style>
+</head>
+<body>
+<!-- 雪花：一片片由下方的 makeSnow() 產生；三種六角雪花的形狀定義在這裡 -->
+<div class="snow" id="snow" aria-hidden="true">
+  <svg class="snow-shapes" width="0" height="0">
+    <defs>
+      <g id="flake-a"><path d="M0 0L0 -8.6M0 -5L2.8 -7.6M0 -5L-2.8 -7.6M0 -2.6L1.8 -4.2M0 -2.6L-1.8 -4.2M0 0L7.45 -4.3M4.33 -2.5L7.98 -1.38M4.33 -2.5L5.18 -6.22M2.25 -1.3L4.54 -0.54M2.25 -1.3L2.74 -3.66M0 0L7.45 4.3M4.33 2.5L5.18 6.22M4.33 2.5L7.98 1.38M2.25 1.3L2.74 3.66M2.25 1.3L4.54 0.54M0 0L0 8.6M0 5L-2.8 7.6M0 5L2.8 7.6M0 2.6L-1.8 4.2M0 2.6L1.8 4.2M0 0L-7.45 4.3M-4.33 2.5L-7.98 1.38M-4.33 2.5L-5.18 6.22M-2.25 1.3L-4.54 0.54M-2.25 1.3L-2.74 3.66M0 0L-7.45 -4.3M-4.33 -2.5L-5.18 -6.22M-4.33 -2.5L-7.98 -1.38M-2.25 -1.3L-2.74 -3.66M-2.25 -1.3L-4.54 -0.54"/></g>
+      <g id="flake-b"><path d="M0 -2.4L0 -8.6M0 -6.2L2.4 -8.2M0 -6.2L-2.4 -8.2M2.08 -1.2L7.45 -4.3M5.37 -3.1L8.3 -2.02M5.37 -3.1L5.9 -6.18M2.08 1.2L7.45 4.3M5.37 3.1L5.9 6.18M5.37 3.1L8.3 2.02M0 2.4L0 8.6M0 6.2L-2.4 8.2M0 6.2L2.4 8.2M-2.08 1.2L-7.45 4.3M-5.37 3.1L-8.3 2.02M-5.37 3.1L-5.9 6.18M-2.08 -1.2L-7.45 -4.3M-5.37 -3.1L-5.9 -6.18M-5.37 -3.1L-8.3 -2.02M1.2 -2.08L2.4 0L1.2 2.08L-1.2 2.08L-2.4 0L-1.2 -2.08Z"/></g>
+      <g id="flake-c"><path d="M0 0L0 -8.4M0 -5.4L2.4 -7.6M0 -5.4L-2.4 -7.6M0 0L7.27 -4.2M4.68 -2.7L7.78 -1.72M4.68 -2.7L5.38 -5.88M0 0L7.27 4.2M4.68 2.7L5.38 5.88M4.68 2.7L7.78 1.72M0 0L0 8.4M0 5.4L-2.4 7.6M0 5.4L2.4 7.6M0 0L-7.27 4.2M-4.68 2.7L-7.78 1.72M-4.68 2.7L-5.38 5.88M0 0L-7.27 -4.2M-4.68 -2.7L-5.38 -5.88M-4.68 -2.7L-7.78 -1.72"/></g>
+    </defs>
+  </svg>
+</div>
+<div class="app">
+  <svg class="garland" viewBox="0 0 1280 40" preserveAspectRatio="xMinYMin slice" aria-hidden="true">
+    <defs>
+      <g id="bulb"><rect x="-4" y="-1" width="8" height="6" rx="1.5" style="fill: var(--color-outline)"/><ellipse cx="0" cy="13" rx="6.5" ry="9"/></g>
+      <!-- 變暗時蓋在燈泡上的深色，比燈泡小一圈，不蓋到描邊 -->
+      <ellipse id="bulb-shade" cx="0" cy="13" rx="5.5" ry="8"/>
+      <!-- 燈泡亮時的光暈，每種燈色一個 -->
+      <radialGradient id="glow-1"><stop offset="0.45" style="stop-color: var(--color-berry); stop-opacity: 0.7"/><stop offset="1" style="stop-color: var(--color-berry); stop-opacity: 0"/></radialGradient>
+      <radialGradient id="glow-2"><stop offset="0.45" style="stop-color: var(--color-accent); stop-opacity: 0.7"/><stop offset="1" style="stop-color: var(--color-accent); stop-opacity: 0"/></radialGradient>
+      <radialGradient id="glow-3"><stop offset="0.45" style="stop-color: var(--color-accent-soft); stop-opacity: 0.7"/><stop offset="1" style="stop-color: var(--color-accent-soft); stop-opacity: 0"/></radialGradient>
+      <radialGradient id="glow-4"><stop offset="0.45" style="stop-color: var(--color-team-a); stop-opacity: 0.7"/><stop offset="1" style="stop-color: var(--color-team-a); stop-opacity: 0"/></radialGradient>
+      <radialGradient id="glow-5"><stop offset="0.45" style="stop-color: var(--color-primary); stop-opacity: 0.7"/><stop offset="1" style="stop-color: var(--color-primary); stop-opacity: 0"/></radialGradient>
+    </defs>
+    <g class="glows"></g>
+    <path class="wire" d="M0 4 Q80 24 160 4 Q240 24 320 4 Q400 24 480 4 Q560 24 640 4"/>
+    <!-- 12 顆燈泡由下方的 script 產生 -->
+    <g class="bulbs"></g>
+  </svg>
+
+  <!-- 上方：標題和錢包 -->
+  <header class="topbar">
+    <h1 class="app-title">交換禮物拍賣會</h1>
+    <p class="wallet">💰 1,000</p>
+  </header>
+
+  <section class="mine" aria-label="你的禮物號碼">
+    <div class="number-card card">
+      <h2 class="my-no"><span class="lead">你的禮物是</span> <span class="big"><span class="num">12</span> 號</span></h2>
+
+      <!-- 便利貼示意圖：自己畫的。禮物盒用素材 gift-box.svg，正面貼一張寫著號碼的便利貼（膠帶黏住、右下角翹起），
+           鉛筆從右上斜斜指著便利貼。便利貼上的號碼跟著每個人的號碼換 -->
+      <svg class="sticker-art" viewBox="0 0 250 196" aria-hidden="true">
+        <image href="../assets/gift-box.svg" x="6" y="0" width="196" height="196"/>
+        <!-- 便利貼：中心對準禮物盒正面的號碼圓牌（寬 50%、高 68%），稍微歪一點 -->
+        <g transform="translate(104 133) rotate(-7)" stroke="#2D2445" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M-34 -32 H34 V18 L20 32 H-34 Z" fill="#FFF0C4" stroke-width="3.5"/>
+          <path d="M34 18 L22 20 L20 32 Z" fill="#FFC93C" stroke-width="3"/>
+          <text class="note-no" x="-2" y="11" text-anchor="middle" fill="#2D2445" stroke="none">12</text>
+          <!-- 膠帶 -->
+          <rect x="-15" y="-41" width="30" height="15" rx="2" transform="rotate(5)" fill="#FFD8E5" fill-opacity="0.92" stroke-width="2.5"/>
+        </g>
+        <!-- 鉛筆：筆尖在便利貼右下，往右上斜 -->
+        <g transform="translate(140 154) rotate(-38)" stroke="#2D2445" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M0 0 L18 -8 L18 8 Z" fill="#FFD8C2"/>
+          <path d="M0 0 L6.75 -3 L6.75 3 Z" fill="#2D2445" stroke-width="2"/>
+          <rect x="18" y="-8" width="66" height="16" fill="#4D9DFF"/>
+          <path d="M20 -2.5 H82" fill="none" stroke="#D7E9FF" stroke-width="2.5"/>
+          <rect x="84" y="-8" width="11" height="16" fill="#E9E5EF"/>
+          <path d="M95 -8 H102 Q109 -8 109 0 Q109 8 102 8 H95 Z" fill="#FF6F9C"/>
+        </g>
+      </svg>
+
+      <p class="how">把號碼寫在禮物上<br>貼好後把禮物集中到前面</p>
+    </div>
+
+    <p class="secret"><span class="icon" aria-hidden="true">🤫</span>誰帶幾號只有自己知道</p>
+  </section>
+</div>
+<script>
+  // 設計稿的變化版：網址加 ?v=… 切換；index.html 把每個版本並排顯示。
+  //   （沒有 ?v）第三步禮物號碼：小美的禮物是 12 號。這是手機上唯一顯示私人內容的時候（主規格第 2 節的例外），
+  //             所以號碼放到最大；每支手機只看得到自己的號碼。錢包 💰 1,000（已經發過錢）。
+  //             螢幕高度 700 以下（例如 iPhone SE）號碼和插圖縮小一點，整頁不用捲動。
+</script>
+<script>
+  // 固定種子的亂數（mulberry32）：同一個種子每次得到同一串數字。雪花和燈泡看起來隨機，
+  // 但每次打開頁面都一樣，方便比對截圖。
+  const seeded = (seed) => () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+
+  // 雪花：每片的橫向位置、大小、落下速度、左右擺動、旋轉和起點都不一樣。
+  // 橫向分成 count 格、每格隨機放一片：散得開，又不會排得整整齊齊。
+  // depth 是遠近：遠的雪花小、淡、落得慢。手機上片數少、尺寸小。
+  const SNOW = {
+    count: 20,
+    sizes: [11, 15, 20, 26],      // 四種大小（px）
+    lines: [2.2, 1.9, 1.6, 1.4],  // 線寬（雪花自己的座標，全寬 20）：小雪花線條粗一點才看得清楚
+    alphas: [0.55, 0.7, 0.85, 1], // 再乘上 --color-snow 本身的透明度
+    sway: [5, 16],                // 左右擺幅（px）
+  };
+  const makeSnow = (box, { count, sizes, lines, alphas, sway }, seed) => {
+    const rand = seeded(seed);
+    const between = (a, b) => a + (b - a) * rand();
+    let html = '';
+    for (let i = 0; i < count; i++) {
+      const depth = rand();
+      const k = depth < 0.35 ? 0 : depth < 0.7 ? 1 : depth < 0.9 ? 2 : 3;
+      const shape = k === 0 ? 'c' : 'abc'[Math.floor(rand() * 3)];
+      const fall = (20 - 9 * depth) * between(0.85, 1.15); // 由上到下 9.4–23 秒
+      const swayTime = between(2.5, 5);
+      const vars = [
+        `--x: ${((i + rand()) / count * 100).toFixed(2)}%`,
+        `--size: ${sizes[k]}px`, `--line: ${lines[k]}`, `--alpha: ${alphas[k]}`,
+        `--fall: ${fall.toFixed(2)}s`, `--delay: ${(-rand() * fall).toFixed(2)}s`,
+        `--rest: ${between(2, 94).toFixed(1)}vh`,
+        `--sway: ${between(sway[0], sway[1]).toFixed(1)}px`,
+        `--sway-time: ${swayTime.toFixed(2)}s`, `--sway-delay: ${(-rand() * 2 * swayTime).toFixed(2)}s`,
+        `--spin: ${between(10, 24).toFixed(1)}s`, `--spin-dir: ${rand() < 0.5 ? 'normal' : 'reverse'}`,
+        `--tilt: ${Math.round(rand() * 60)}deg`,
+      ].join('; ');
+      html += `<div class="flake" style="${vars}"><div class="flake-sway">`
+        + `<svg class="flake-art" viewBox="-10 -10 20 20"><use href="#flake-${shape}"/></svg></div></div>`;
+    }
+    box.insertAdjacentHTML('beforeend', html);
+  };
+  makeSnow(document.getElementById('snow'), SNOW, 390);
+
+  // 燈串的 12 顆燈泡：每 160 一段掛三顆 [x, y, 旋轉角度]，顏色 b1–b5 依序循環，
+  // 跟主畫面同一套。閃爍節奏用燈泡編號當種子：每顆燈的速度、起點、最暗程度都不同。
+  const garland = document.querySelector('.garland');
+  const BULBS = [[40, 11.5, 10], [80, 14, -4], [120, 11.5, -10]];
+  let glows = '';
+  let lights = '';
+  for (let i = 0; i < 4; i++) {
+    BULBS.forEach(([x, y, angle], j) => {
+      const n = 3 * i + j;
+      const color = n % 5 + 1;
+      const rand = seeded(n * 7919 + 101);
+      const cycle = 2.2 + rand() * 3.8;  // 一個循環 2.2–6 秒
+      const dim = 0.3 + rand() * 0.25;   // 最暗時蓋上 30–55% 的深色
+      const delay = -rand() * cycle;
+      const place = `transform="translate(${i * 160 + x} ${y}) rotate(${angle})"`;
+      const timing = `style="--tw: ${cycle.toFixed(2)}s; --tw-delay: ${delay.toFixed(2)}s; --dim: ${dim.toFixed(2)}"`;
+      glows += `<circle class="glow g${color}" cx="0" cy="13" r="12.5" ${place} ${timing}/>`;
+      lights += `<g class="b${color}" ${place} ${timing}><use href="#bulb"/><use href="#bulb-shade" class="shade"/></g>`;
+    });
+  }
+  garland.querySelector('.glows').innerHTML = glows;
+  garland.querySelector('.bulbs').innerHTML = lights;
+</script>
+</body>
+</html>
