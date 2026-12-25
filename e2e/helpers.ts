@@ -108,14 +108,24 @@ export async function startGame(host: Page): Promise<void> {
   await expect(host.getByRole('button', { name: /回到大廳/ })).toBeVisible();
 }
 
-// From the lobby with every phone joined: bank, start, and step to the first lot's bidding screen
-// (開始出價 pressed). The host shows the countdown from here.
-export async function startBidding(host: Page): Promise<void> {
+// From the lobby with every phone joined: bank, start, and step to the first lot's 上場 screen.
+export async function startGiftUp(host: Page): Promise<void> {
   await startGame(host);
   await host.getByRole('button', { name: /拍賣開始/ }).click();
   await host.getByRole('button', { name: /抽第一件/ }).click();
+  await expect(host.getByTestId('ready-board')).toBeVisible();
+}
+
+// 開始出價: the host shows the countdown from here.
+export async function openBidding(host: Page): Promise<void> {
   await host.getByRole('button', { name: /開始出價/ }).click();
   await expect(host.getByTestId('bid-board')).toBeVisible();
+}
+
+// Both: from the lobby to the first lot's bidding screen.
+export async function startBidding(host: Page): Promise<void> {
+  await startGiftUp(host);
+  await openBidding(host);
 }
 
 export type Phone = Awaited<ReturnType<typeof newPhone>>;
@@ -131,11 +141,11 @@ export interface BiddingRoom {
   close: () => Promise<unknown>;
 }
 
-// A host on the bidding screen of the first lot, with three phones in the room (阿明, 小美, 大雄; 靜香 too when
-// `count` is 4), each on its own bidding page. Which of them brought the gift on stage is read from the room's
+// A host on the 上場 screen of the first lot, with three phones in the room (阿明, 小美, 大雄; 靜香 too when
+// `count` is 4). Which of them brought the gift on stage is read from the room's
 // full state, which only a test may do. `amount` is each player's money, as the settings modal writes it (1,000
 // when left out).
-export async function biddingRoom(
+export async function giftUpRoom(
   browser: Browser,
   host: Page,
   amount?: '500' | '2,000',
@@ -158,7 +168,7 @@ export async function biddingRoom(
     await host.keyboard.press('Escape');
     await expect(host.getByTestId('settings-summary')).toHaveText(`每人 ${amount} 元`);
   }
-  await startBidding(host);
+  await startGiftUp(host);
   const full = (await adminDb(`rooms/${code}/full`)) as {
     giftNo: Record<string, number>;
     progress: { queue: number[]; pos: number };
@@ -177,6 +187,33 @@ export async function biddingRoom(
     queue: full.progress.queue,
     close: () => Promise.all(phones.map((p) => p.context.close())),
   };
+}
+
+// giftUpRoom with 開始出價 pressed: the host on the bidding screen, each phone on its own bidding page.
+export async function biddingRoom(...args: Parameters<typeof giftUpRoom>): Promise<BiddingRoom> {
+  const room = await giftUpRoom(...args);
+  await openBidding(args[1]);
+  return room;
+}
+
+// 提早成交 / 提早流標, confirmed.
+export async function closeNow(host: Page, kind: '提早成交' | '提早流標'): Promise<void> {
+  await host.getByRole('button', { name: kind === '提早成交' ? '提早成交（目前最高價）' : '提早流標' }).click();
+  await host.getByRole('alertdialog', { name: `${kind}？` }).getByRole('button', { name: kind }).click();
+}
+
+// One +50 from `page`, then 提早成交: the host is on the sold screen.
+export async function sellAt50(host: Page, page: Page): Promise<void> {
+  await bidButton(page, '+50').click();
+  await expect(host.getByTestId('bid-price')).toHaveAttribute('data-price', '50', { timeout: 15_000 });
+  await closeNow(host, '提早成交');
+  await expect(host.getByTestId('sale-text')).toBeVisible({ timeout: 15_000 });
+}
+
+// 全押, confirmed.
+export async function allIn(page: Page): Promise<void> {
+  await bidButton(page, 'allin').click();
+  await page.getByRole('alertdialog').getByRole('button', { name: '確定全押' }).click();
 }
 
 // One of the bid buttons on a phone: '+50', '+100', '+500' or 'allin' (全押／全押跟價).

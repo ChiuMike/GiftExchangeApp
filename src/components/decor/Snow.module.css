@@ -77,6 +77,11 @@
   }
 }
 
+/* pixel tests only (e2e/antipeek.spec.ts puts the attribute on <html>): no snow, it differs from page to page */
+:global([data-test-still]) .snow {
+  display: none;
+}
+
 /* reduced motion: the flakes rest where they are scattered */
 @media (prefers-reduced-motion: reduce) {
   .flake,

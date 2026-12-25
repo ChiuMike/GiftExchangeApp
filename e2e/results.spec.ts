@@ -3,7 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { toPrivate, toPublic } from '../src/game/projections';
 import { createInitialState } from '../src/game/reducer';
 import type { GameState, Win } from '../src/game/types';
-import { adminDb, bidButton, biddingRoom, newPhone, playerIdOf } from './helpers';
+import { adminDb, allIn, bidButton, biddingRoom, newPhone, playerIdOf } from './helpers';
 
 const WAIT = { timeout: 15_000 };
 
@@ -19,11 +19,6 @@ async function closeNow(host: Page, kind: '提早成交' | '提早流標') {
   await host.getByRole('button', { name: kind === '提早成交' ? '提早成交（目前最高價）' : '提早流標' }).click();
   await host.getByRole('alertdialog', { name: `${kind}？` }).getByRole('button', { name: kind }).click();
   await expect(host.getByTestId('sale-text')).toBeVisible(WAIT);
-}
-
-async function allIn(page: Page) {
-  await bidButton(page, 'allin').click();
-  await page.getByRole('alertdialog').getByRole('button', { name: '確定全押' }).click();
 }
 
 // The whole of `loc` is inside the viewport as the page stands (nothing scrolled).

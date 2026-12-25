@@ -1,6 +1,6 @@
 /// <reference lib="dom" /> // page.evaluate() callbacks run in the browser
 import { expect, test, type Page } from '@playwright/test';
-import { bidButton, biddingRoom, playerIdOf, publicOf, type BiddingRoom } from './helpers';
+import { allIn, bidButton, biddingRoom, closeNow, playerIdOf, publicOf, sellAt50, type BiddingRoom } from './helpers';
 
 const WAIT = { timeout: 15_000 };
 
@@ -20,25 +20,6 @@ async function inRoom(room: Promise<BiddingRoom>, body: (r: BiddingRoom) => Prom
 }
 
 const nameOf = (room: BiddingRoom, phone: BiddingRoom['owner']) => room.names[room.phones.indexOf(phone)];
-
-// 提早成交 / 提早流標, confirmed.
-async function closeNow(host: Page, kind: '提早成交' | '提早流標') {
-  await host.getByRole('button', { name: kind === '提早成交' ? '提早成交（目前最高價）' : '提早流標' }).click();
-  await host.getByRole('alertdialog', { name: `${kind}？` }).getByRole('button', { name: kind }).click();
-}
-
-async function allIn(page: Page) {
-  await bidButton(page, 'allin').click();
-  await page.getByRole('alertdialog').getByRole('button', { name: '確定全押' }).click();
-}
-
-// One +50 from `page`, then 提早成交.
-async function sellAt50(host: Page, page: Page) {
-  await bidButton(page, '+50').click();
-  await expect(host.getByTestId('bid-price')).toHaveAttribute('data-price', '50', WAIT);
-  await closeNow(host, '提早成交');
-  await expect(sale(host)).toBeVisible(WAIT);
-}
 
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight);
 
