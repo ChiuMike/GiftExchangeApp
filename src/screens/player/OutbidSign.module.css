@@ -1,4 +1,4 @@
-/* Values from docs/design/phase-2/bidding-phone.html (.alert-*, .rig, .mitts, .shard). */
+/* Values from docs/design/phase-2/bidding-phone.html (.alert-*, .rig, .mitts). */
 
 /* Over the bid buttons, taking no room: where the mockup's slot sits, a controls gap and 4 px above them. */
 .slot {
@@ -103,60 +103,13 @@
   100% { transform: translateY(0) rotate(0deg); }
 }
 
-/* Out: Santa snaps the sign where he holds it (0.17 s), the halves hang, then all fade (0.7 s). The halves are
-   two copies of the sign, each clipped to its side of a jagged break. */
-.shard {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  transform-origin: var(--hold) 50%;
-}
-.shardL {
-  clip-path: polygon(-5% -30%, var(--hold) -30%, calc(var(--hold) - 1.8%) 28%, calc(var(--hold) + 2.2%) 52%,
-    calc(var(--hold) - 1.2%) 78%, calc(var(--hold) + 0.8%) 130%, -5% 130%);
-}
-.shardR {
-  clip-path: polygon(var(--hold) -30%, 105% -30%, 105% 130%, calc(var(--hold) + 0.8%) 130%,
-    calc(var(--hold) - 1.2%) 78%, calc(var(--hold) + 2.2%) 52%, calc(var(--hold) - 1.8%) 28%);
-}
-.leave > .alert:not(.shard) {
-  visibility: hidden;
-}
-.leave .shardL {
-  animation: shard-l 0.7s both;
-}
-.leave .shardR {
-  animation: shard-r 0.7s both;
-}
-.leave .rig,
-.leave .mitts {
-  animation: santa-out 0.7s both;
-}
-@keyframes shard-l {
-  0% { opacity: 1; transform: rotate(-1.5deg); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.4); }
-  24% { opacity: 1; transform: translate(-2px, 2px) rotate(-6deg); animation-timing-function: ease-in; }
-  100% { opacity: 0; transform: translate(-9px, 16px) rotate(-10deg); }
-}
-@keyframes shard-r {
-  0% { opacity: 1; transform: rotate(-1.5deg); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.4); }
-  24% { opacity: 1; transform: translate(2px, 2px) rotate(4deg); animation-timing-function: ease-in; }
-  100% { opacity: 0; transform: translate(9px, 16px) rotate(9deg); }
-}
-@keyframes santa-out {
-  0%, 24% { opacity: 1; }
-  100% { opacity: 0; }
-}
 @keyframes rope-away {
   from { opacity: 1; transform: translateY(0); }
   to { opacity: 1; transform: translateY(-120vh); }
 }
-/* reduced motion. Two names: a new name is a new animation, whose end removes the sign */
+/* reduced motion */
 @keyframes alert-fade {
   from { opacity: 0; }
-}
-@keyframes alert-gone {
-  to { opacity: 0; }
 }
 
 /* raised 16 px, further from the buttons; not on a short screen, where Santa's hat would cover 「元」 */
@@ -199,22 +152,9 @@
   }
 }
 
-/* reduced motion: nothing moves or breaks, the whole sign fades in and out */
+/* reduced motion: nothing moves, the whole sign fades in */
 @media (prefers-reduced-motion: reduce) {
   .play {
     animation: alert-fade 0.15s ease-out both;
-  }
-  .leave > .alert:not(.shard) {
-    visibility: visible;
-  }
-  .leave .shard {
-    display: none;
-  }
-  .leave {
-    animation: alert-gone 0.15s ease-in both;
-  }
-  .leave .rig,
-  .leave .mitts {
-    animation: none;
   }
 }

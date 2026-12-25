@@ -11,6 +11,8 @@ const SCREENS = [{ width: 390, height: 664 }, SHORT, { width: 375, height: 616 }
   { width: 360, height: 716 }, { width: 390, height: 716 }, { width: 360, height: 720 }, { width: 375, height: 740 },
   { width: 360, height: 765 }, { width: 360, height: 766 }];
 const KINDS = ['+50', '+100', '+500', 'allin'] as const;
+// well short of any exit animation
+const GONE = { timeout: 300 };
 
 const sign = (page: Page) => page.getByTestId('outbid-sign');
 const rope = (page: Page) => page.getByTestId('outbid-rope');
@@ -58,17 +60,18 @@ test('outbid: the sign comes down over the page and goes when the player bids ag
     expect(await places(a.page)).toEqual(before);
     await expect(sign(b.page)).toHaveCount(0); // only the outbid phone has it
 
-    // the two halves only exist while the sign breaks: note them as they appear
+    // it leaves at once: no snapping into two halves, nothing left to fade
     await a.page.evaluate(() => {
-      const w = window as unknown as { __halves: number };
-      w.__halves = 0;
+      const w = window as unknown as { __shards: number };
+      w.__shards = 0;
       new MutationObserver(() => {
-        w.__halves = Math.max(w.__halves, document.querySelectorAll('[data-testid="outbid-half"]').length);
+        w.__shards = Math.max(w.__shards, document.querySelectorAll('[data-testid="outbid-half"]').length);
       }).observe(document.body, { childList: true, subtree: true });
     });
     await bidButton(a.page, '+100').click();
-    await expect(sign(a.page)).toHaveCount(0, { timeout: 2_000 });
-    expect(await a.page.evaluate(() => (window as unknown as { __halves: number }).__halves)).toBe(2);
+    await expect(a.page.getByText('你現在出價最高！')).toBeVisible(WAIT);
+    await expect(sign(a.page)).toHaveCount(0, GONE);
+    expect(await a.page.evaluate(() => (window as unknown as { __shards: number }).__shards)).toBe(0);
     expect(await places(a.page)).toEqual(before);
   });
 });
@@ -92,46 +95,37 @@ test('a reopened phone shows the sign already hanging, and it does not come down
   });
 });
 
-test('outbid again while the sign is still breaking: one new sign comes down, and nothing is left over', async ({ browser, page: host }) => {
+test('outbid again after the sign has left: a new sign comes down, and leaving on the way down ends it at once', async ({ browser, page: host }) => {
   await inRoom(biddingRoom(browser, host, '2,000'), async (r) => {
     const [a] = r.bidders;
     await outbid(r);
     await settled(a.page);
     await host.goto('about:blank');
-    // the status is written directly: no real bidding round trip is sure to fit inside the 0.7 s of leaving
+    // the status is written directly: with 3 phones nobody is left to outbid this one for real
     const path = `rooms/${r.code}/private/${await playerIdOf(a.page)}/bidStatus`;
     const status = (value: 'top' | 'outbid') => adminDb(path, { method: 'PUT', body: value });
+    const dropping = () => expect.poll(() => sign(a.page).evaluate((el) => el.getAnimations().some(
+      (a) => (a as CSSAnimation).animationName.includes('santa-drop') && a.playState === 'running',
+    ))).toBe(true);
 
-    await a.page.evaluate(() => {
-      const w = window as unknown as { __log: { left?: number; back?: number } };
-      w.__log = {};
-      new MutationObserver(() => {
-        const halves = document.querySelector('[data-testid="outbid-half"]');
-        if (halves) w.__log.left ??= performance.now();
-        else if (w.__log.left !== undefined && document.querySelector('[data-testid="outbid-sign"]')) w.__log.back ??= performance.now();
-      }).observe(document.body, { childList: true, subtree: true });
-    });
+    await sign(a.page).evaluate((el) => el.setAttribute('data-seen', ''));
     await status('top');
-    await expect(a.page.getByTestId('outbid-half')).toHaveCount(2);
+    await expect(sign(a.page)).toHaveCount(0, GONE);
     await status('outbid');
-    await expect(a.page.getByTestId('outbid-half')).toHaveCount(0);
-    const log = await a.page.evaluate(() => (window as unknown as { __log: { left: number; back: number } }).__log);
-    expect(log.back - log.left).toBeLessThan(700); // it did come back mid-leave
-    await expect(sign(a.page)).toHaveCount(1);
+    await dropping();
+    await expect(sign(a.page)).not.toHaveAttribute('data-seen'); // not the old one back
     await expect(sign(a.page)).toHaveAttribute('data-entered', 'true');
+    await expect(rope(a.page)).toHaveCount(1);
     await expect(santa(a.page)).toHaveCount(1);
     await settled(a.page);
     await expect(sign(a.page)).toBeVisible();
 
-    // and leaving while it is still on its way down ends with no sign at all
     await status('top');
-    await expect(sign(a.page)).toHaveCount(0);
+    await expect(sign(a.page)).toHaveCount(0, GONE);
     await status('outbid');
-    await expect.poll(() => sign(a.page).evaluate((el) => el.getAnimations().some(
-      (a) => (a as CSSAnimation).animationName.includes('santa-drop') && a.playState === 'running',
-    ))).toBe(true); // still on its way down
+    await dropping();
     await status('top');
-    await expect(sign(a.page)).toHaveCount(0);
+    await expect(sign(a.page)).toHaveCount(0, GONE);
     await expect(santa(a.page)).toHaveCount(0);
   });
 });
@@ -242,7 +236,7 @@ test('neither Santa nor the sign covers the price or the seconds, on a resumed p
   });
 });
 
-test('reduced motion: the sign only fades, with no rope', async ({ browser, page: host }) => {
+test('reduced motion: the sign only fades in, with no rope, and leaves at once', async ({ browser, page: host }) => {
   await inRoom(biddingRoom(browser, host, '2,000'), async (r) => {
     const [a] = r.bidders;
     await a.page.emulateMedia({ reducedMotion: 'reduce' });
@@ -251,6 +245,7 @@ test('reduced motion: the sign only fades, with no rope', async ({ browser, page
     await expect(santa(a.page)).toBeVisible();
     await expect(rope(a.page)).toHaveCount(0);
     await bidButton(a.page, '+100').click();
-    await expect(sign(a.page)).toHaveCount(0, { timeout: 2_000 });
+    await expect(a.page.getByText('你現在出價最高！')).toBeVisible(WAIT);
+    await expect(sign(a.page)).toHaveCount(0, GONE);
   });
 });

@@ -344,36 +344,11 @@
     84% { transform: translateY(0) rotate(-0.7deg); animation-timing-function: ease-in-out; }
     100% { transform: translateY(0) rotate(0deg); }
   }
-  /* 退場（再出價，或這件結束）：聖誕老人把牌子從他手上的位置掰斷（0.17 秒），兩截往下垂，
-     接著和他一起淡掉（一共 0.7 秒）。牌子換成兩張各裁掉一半的複本 .shard，裂口是鋸齒狀 */
-  .shard { display: none; position: absolute; left: 0; right: 0; top: 0; transform-origin: 63% 50%; }
-  .shard-l { clip-path: polygon(-5% -30%, 63% -30%, 61.2% 28%, 65.2% 52%, 61.8% 78%, 63.8% 130%, -5% 130%); }
-  .shard-r { clip-path: polygon(63% -30%, 105% -30%, 105% 130%, 63.8% 130%, 61.8% 78%, 65.2% 52%, 61.2% 28%); }
-  .is-santa .alert-drop.leave > .alert:not(.shard) { visibility: hidden; }
-  .is-santa .alert-drop.leave .shard { display: block; }
-  .is-santa .alert-drop.leave .shard-l { animation: shard-l 0.7s both; }
-  .is-santa .alert-drop.leave .shard-r { animation: shard-r 0.7s both; }
-  .is-santa .alert-drop.leave .rig, .is-santa .alert-drop.leave .mitts { animation: santa-out 0.7s both; }
-  @keyframes shard-l {
-    0% { opacity: 1; transform: rotate(-1.5deg); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.4); }
-    24% { opacity: 1; transform: translate(-2px, 2px) rotate(-6deg); animation-timing-function: ease-in; }
-    100% { opacity: 0; transform: translate(-9px, 16px) rotate(-10deg); }
-  }
-  @keyframes shard-r {
-    0% { opacity: 1; transform: rotate(-1.5deg); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.4); }
-    24% { opacity: 1; transform: translate(2px, 2px) rotate(4deg); animation-timing-function: ease-in; }
-    100% { opacity: 0; transform: translate(9px, 16px) rotate(9deg); }
-  }
-  @keyframes santa-out { 0%, 24% { opacity: 1; } 100% { opacity: 0; } }
+  /* 退場（再出價，或這件結束）：不播動畫，聖誕老人和牌子立刻消失。使用者決定，2026-12-25 */
   @keyframes rope-away { from { opacity: 1; transform: translateY(0); } to { opacity: 1; transform: translateY(-120vh); } }
   @media (prefers-reduced-motion: reduce) {
     .is-santa .alert-drop.play { animation: alert-fade 0.15s ease-out both; }
     .is-santa .alert-drop.play .rope { animation: none; }
-    /* 減少動態：不掰斷，整組直接淡掉 */
-    .is-santa .alert-drop.leave > .alert:not(.shard) { visibility: visible; }
-    .is-santa .alert-drop.leave .shard { display: none; }
-    .is-santa .alert-drop.leave { animation: alert-fade 0.15s ease-in reverse both; }
-    .is-santa .alert-drop.leave .rig, .is-santa .alert-drop.leave .mitts { animation: none; }
   }
 
   /* +50、+100、+500 同一排，全押佔一整行 */
@@ -670,9 +645,6 @@
           </svg>
         </div>
         <p class="alert" role="status">你被超過了！</p>
-        <!-- 退場時才出現的兩截牌子（左、右各裁掉一半） -->
-        <p class="alert shard shard-l" aria-hidden="true">你被超過了！</p>
-        <p class="alert shard shard-r" aria-hidden="true">你被超過了！</p>
         <div class="mitts" aria-hidden="true"><i></i><i></i></div>
       </div>
     </div>
@@ -725,7 +697,7 @@
   //   outbid：小美出 700，別人出 750：「你被超過了！」；+50、+100 可以按，+500 錢不夠（「出到 1,250 元，錢不夠」）；「你出到 700 元，得標才扣錢」。倒數 14
   //           小聖誕老人趴在牌子上緣（牌子寬 3/4、置中），疊在價格卡片下緣的前面。
   //           網址再加 &play（?v=outbid&play）：先是「你現在出價最高！」，1.5 秒後被超過，聖誕老人抓著牌子吊著拐杖糖繩子
-  //           從螢幕上方垂降下來，繩子再抽走；再過 3 秒小美加價到 850，他掰斷牌子，和碎片一起淡掉。重新整理可以再看一次
+  //           從螢幕上方垂降下來，繩子再抽走；再過 3 秒小美加價到 850，聖誕老人和牌子立刻消失。重新整理可以再看一次
   //   follow：有人全押到 1,000，小美還沒跟：+50/+100/+500 錢不夠，全押鈕寫「全押跟價 1,000」。倒數 14
   //   confirm：一般狀態按了全押：確認視窗「確定全押 1,000 元？拍到就花光，不能再標別的了」
   //   own：阿傑的手機，台上 7 號是他帶的，他按了 +50：只有他看得到的私人提示「這是你帶的，不能標喔」
@@ -812,7 +784,7 @@
       setTimeout(() => {
         showOutbid(15);
         $('.alert-drop').classList.add('play');
-        // 再過 3 秒小美按 +100 出到 850，重新變成最高價：聖誕老人掰斷牌子，和碎片一起淡掉
+        // 再過 3 秒小美按 +100 出到 850，重新變成最高價：聖誕老人和牌子立刻消失
         {
           setTimeout(() => {
             setPrice('850');
@@ -820,11 +792,8 @@
             setBids(false, false, false, false);
             setWhy('你現在出價最高！', 'at-all', 'is-top');
             setMyBid('850');
-            const drop = $('.alert-drop');
-            drop.classList.remove('play');
-            drop.classList.add('leave');
-            const wait = matchMedia('(prefers-reduced-motion: reduce)').matches ? 150 : 700;
-            setTimeout(() => { $('.alert-slot').hidden = true; drop.classList.remove('leave'); }, wait);
+            $('.alert-slot').hidden = true;
+            $('.alert-drop').classList.remove('play');
           }, 3000);
         }
       }, 1500);
