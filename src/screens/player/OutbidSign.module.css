@@ -179,6 +179,26 @@
   }
 }
 
+/* Just above 700 the page has its full-size buttons again and hardly any free height, so the sign reaches up into
+   the price card. Up to 715 it stays flat and low, as on a short screen, so that the board and the mittens stay
+   under the digits. On a narrow phone Santa reaches over the digits up to 765: there he hangs at least 200 px
+   from the left edge (216px - 12.5vw from the sign's own left), past the digits and short of the seconds. */
+@media (min-height: 700.02px) and (max-height: 715.98px) {
+  .slot {
+    --raise: 0px;
+    --rest: var(--space-2);
+  }
+  .alert {
+    padding: 0 var(--space-4);
+    font-size: 20px;
+  }
+}
+@media (min-height: 700.02px) and (max-height: 765px) {
+  .slot {
+    --hold: max(63%, 216px - 12.5vw);
+  }
+}
+
 /* reduced motion: nothing moves or breaks, the whole sign fades in and out */
 @media (prefers-reduced-motion: reduce) {
   .play {

@@ -14,3 +14,8 @@
   border-radius: var(--radius-pill);
   box-shadow: var(--shadow-sm);
 }
+/* On the results, where the cards come up to the toolbar: in its row instead, left of its one button. */
+.beside {
+  top: calc(40px + var(--space-4));
+  right: calc(var(--space-7) + 44px + var(--space-3));
+}

@@ -3,7 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { toPrivate, toPublic } from '../src/game/projections';
 import { createInitialState } from '../src/game/reducer';
 import type { GameState, Win } from '../src/game/types';
-import { adminDb, allIn, bidButton, biddingRoom, newPhone, playerIdOf } from './helpers';
+import { adminDb, allIn, bidButton, biddingRoom, connectionSwitch, newPhone, playerIdOf } from './helpers';
 
 const WAIT = { timeout: 15_000 };
 
@@ -273,6 +273,22 @@ for (const { count, winners, columns, name } of [
     await expect(host.locator('nav button')).toHaveCount(1);
   });
 }
+
+test('with the connection down, the notice covers nothing on the results', async ({ page: host }) => {
+  const cutHost = await connectionSwitch(host);
+  await seededRoom(host, 16, 14);
+  await host.evaluate(() => document.fonts.ready);
+  await cutHost(true);
+  const notice = host.getByText('連線中斷，重新連線中…');
+  await expect(notice).toBeVisible(WAIT);
+  const pill = (await notice.boundingBox())!;
+  const parts = [...(await cards(host).all()), host.getByRole('group', { name: '主持人工具' }),
+    host.getByRole('heading', { name: '拍賣結果' }), host.getByText('誰帶了哪件禮物，現在揭曉！')];
+  for (const [i, part] of parts.entries()) {
+    expect(overlap(pill, (await part.boundingBox())!), `part ${i + 1}`).toBe(false);
+  }
+  await cutHost(false);
+});
 
 test('a phone among 16 long names: own card and wallet in view, the cue until the bottom', async ({ browser, page: host }) => {
   const { code, state } = await seededRoom(host, 16, 14);

@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { fillJoin, joinAs, newPhone, playerIdOf } from './helpers';
+import { fillJoin, joinAs, newPhone, playerIdOf, startGame } from './helpers';
 
 // The eight UI touches the user adopted on 2026-12-21 (spec §11, additions after Phase 1).
 
@@ -194,6 +194,22 @@ test('on a 375-wide phone the join error does not end on a lone character', asyn
     return tops.filter((top) => top === tops[tops.length - 1]).length;
   });
   expect(lastLine).toBeGreaterThan(1);
+});
+
+test('the numbers page does not scroll on a 375×548 phone', async ({ browser, page: host }) => {
+  const code = await createRoom(host);
+  const phones: Page[] = [];
+  for (const [i, name] of ['阿明', '小美', '大雄'].entries()) {
+    const p = await newPhone(browser);
+    contexts.push(p.context);
+    phones.push(p.page);
+    await joinAs(p.page, code, name, `a0${i + 1}`);
+  }
+  await startGame(host);
+  await expect(phones[0].getByTestId('screen-numbers')).toBeVisible(WAIT);
+  await phones[0].setViewportSize({ width: 375, height: 548 });
+  await phones[0].evaluate(() => document.fonts.ready);
+  expect(await phones[0].evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeLessThanOrEqual(0);
 });
 
 test('the lobby counts offline players', async ({ browser, page: host }) => {

@@ -108,3 +108,17 @@
     gap: var(--space-3);
   }
 }
+
+/* The tallest sold page, a winner by draw with a 10-character name, does not fit under 645 px: that page alone
+   closes its cards up. (Below 616 the gift card is one line too.) */
+@media (max-height: 644.98px) {
+  .page:has(.tieLine):has(.won) {
+    gap: var(--space-2);
+  }
+  .page:has(.tieLine):has(.won) .sale {
+    padding-block: var(--space-2);
+  }
+  .page:has(.tieLine) .won {
+    padding-block: var(--space-3);
+  }
+}

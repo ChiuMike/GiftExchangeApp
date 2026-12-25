@@ -9,14 +9,16 @@
   gap: var(--space-4);
 }
 /* The welcome-back strip comes after the first screenful, a scroll away, and takes no room in it: the price, the
-   buttons and the outbid sign sit where they do on any phone. The space above it is PhoneBackdrop's bottom padding,
-   which puts it just off the screen; the space below is padding, so the page scrolls that far. */
+   buttons and the outbid sign sit where they do on any phone. PhoneBackdrop's bottom padding (the home
+   indicator's inset included) lies under the page, and the strip's own top padding adds the inset once more, so
+   the strip starts just off the screen rather than showing beside the indicator. The space below is padding, so
+   the page scrolls that far. */
 .banner {
   position: absolute;
   top: 100%;
   left: 0;
   right: 0;
-  padding: var(--space-6) 0 calc(var(--space-6) + env(safe-area-inset-bottom));
+  padding: calc(var(--space-6) + env(safe-area-inset-bottom)) 0 calc(var(--space-6) + env(safe-area-inset-bottom));
 }
 .num {
   font-family: var(--font-display);

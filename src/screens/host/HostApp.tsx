@@ -228,7 +228,7 @@ export function HostApp({ code }: { code: string }) {
         <>
           {screen}
           {/* before the toolbar, so that a button's name is drawn over the notice */}
-          <ConnectionNotice />
+          <ConnectionNotice beside={phase === 'results'} />
           <HostToolbar onEndParty={endParty} />
         </>
       );

@@ -4,8 +4,12 @@ import { adminDb, bidButton, biddingRoom, place, playerIdOf, type BiddingRoom } 
 
 const WAIT = { timeout: 15_000 };
 const SHORT = { width: 375, height: 548 }; // hardly any free height: a sign that took room would move the buttons
-// 616 and 732: the full gift card with little free height
-const SCREENS = [{ width: 390, height: 664 }, SHORT, { width: 375, height: 616 }, { width: 412, height: 732 }];
+// 616 and 732: the full gift card with little free height. From 701 to 765 the page has its full-size buttons and
+// the least free height for the sign.
+const SCREENS = [{ width: 390, height: 664 }, SHORT, { width: 375, height: 616 }, { width: 412, height: 732 },
+  { width: 360, height: 701 }, { width: 375, height: 701 }, { width: 390, height: 701 }, { width: 412, height: 701 },
+  { width: 360, height: 716 }, { width: 390, height: 716 }, { width: 360, height: 720 }, { width: 375, height: 740 },
+  { width: 360, height: 765 }, { width: 360, height: 766 }];
 const KINDS = ['+50', '+100', '+500', 'allin'] as const;
 
 const sign = (page: Page) => page.getByTestId('outbid-sign');
