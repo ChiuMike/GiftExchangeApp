@@ -51,7 +51,6 @@ export function ResultsPage({ reveal, players, playerId, money, banner }: Result
   );
   return (
     <PhoneShell wallet={money} testId="screen-results">
-      {banner}
       <h2 className={styles.pageTitle}>拍賣結束！<span className={styles.pageSub}>誰帶了哪件禮物，現在公開</span></h2>
       <section className={styles.mineFrame} aria-label="你的結果" data-testid="mine">
         <div className={styles.mine}>
@@ -68,6 +67,8 @@ export function ResultsPage({ reveal, players, playerId, money, banner }: Result
           </div>
         </div>
       </section>
+      {/* under the own card: above it, the strip pushes 花了／剩 off a short phone */}
+      {banner}
       <p className={styles.listTitle} id="results-others">大家拿到的禮物</p>
       <ul className={styles.list} aria-labelledby="results-others">
         {reveal.cards.filter((c) => c.playerId !== playerId).map((c) => {

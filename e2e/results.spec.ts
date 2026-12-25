@@ -288,24 +288,28 @@ test('a phone among 16 long names: own card and wallet in view, the cue until th
       (saved) => localStorage.setItem('gift-auction:player', saved),
       JSON.stringify({ room: code, playerId: idOf(0) }),
     );
-    for (const size of [{ width: 375, height: 548 }, { width: 390, height: 664 }]) {
-      await page.setViewportSize(size);
-      await page.goto(`?room=${code}`);
-      await expect(mine(page)).toContainText(`你拿到 2 號禮物（${nameOf(1)} 帶的）`, WAIT);
-      await expect(mine(page)).toContainText('花了 1,000 元');
-      await expect(mine(page)).toContainText(`剩 ${state.progress.money[idOf(0)].toLocaleString('en-US')} 元`);
-      await page.evaluate(() => document.fonts.ready);
-      await inView(page, mine(page), `own card ${size.height}`);
-      await inView(page, page.getByText('💰 1,000', { exact: true }), `wallet ${size.height}`);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-      await expect(others(page)).toHaveCount(15);
-      await expect(page.getByTestId('unsold')).toHaveCount(2);
-      await expect(cue(page)).toBeVisible();
-      await page.screenshot({ path: `test-results/results/phone-${size.height}.png` });
-      await scrollToEnd(page);
-      await expect(cue(page)).toBeHidden();
-      await page.screenshot({ path: `test-results/results/phone-${size.height}-end.png` });
-      await page.evaluate(() => window.scrollTo(0, 0));
+    // resumed=1: the home page brought the phone back, and the welcome strip is on the page
+    for (const resumed of ['', '&resumed=1']) {
+      for (const size of [{ width: 375, height: 548 }, { width: 390, height: 664 }]) {
+        await page.setViewportSize(size);
+        await page.goto(`?room=${code}${resumed}`);
+        await expect(mine(page)).toContainText(`你拿到 2 號禮物（${nameOf(1)} 帶的）`, WAIT);
+        await expect(mine(page)).toContainText('花了 1,000 元');
+        await expect(mine(page)).toContainText(`剩 ${state.progress.money[idOf(0)].toLocaleString('en-US')} 元`);
+        await page.evaluate(() => document.fonts.ready);
+        await expect(page.getByRole('region', { name: '歡迎回來' })).toHaveCount(resumed ? 1 : 0);
+        await inView(page, mine(page), `own card ${size.height}${resumed}`);
+        await inView(page, page.getByText('💰 1,000', { exact: true }), `wallet ${size.height}`);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+        await expect(others(page)).toHaveCount(15);
+        await expect(page.getByTestId('unsold')).toHaveCount(2);
+        await expect(cue(page)).toBeVisible();
+        await page.screenshot({ path: `test-results/results/phone-${size.height}${resumed}.png` });
+        await scrollToEnd(page);
+        await expect(cue(page)).toBeHidden();
+        await page.screenshot({ path: `test-results/results/phone-${size.height}${resumed}-end.png` });
+        await page.evaluate(() => window.scrollTo(0, 0));
+      }
     }
   } finally {
     await context.close();
