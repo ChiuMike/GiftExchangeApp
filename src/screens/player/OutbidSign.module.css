@@ -1,0 +1,193 @@
+/* Values from docs/design/phase-2/bidding-phone.html (.alert-*, .rig, .mitts, .shard). */
+
+/* Over the bid buttons, taking no room: where the mockup's slot sits, a controls gap and 4 px above them. */
+.slot {
+  --rest: calc(var(--space-3) + var(--space-1));
+  --raise: 0px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + var(--rest) + var(--raise));
+  pointer-events: none;
+}
+
+/* 3/4 of the controls' width, centred. The sign, rope, Santa and mittens move as one. */
+.drop {
+  position: relative;
+  width: 75%;
+  margin: 0 auto;
+  transform-origin: 63% -260px;
+}
+.alert {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  font-size: 24px;
+  font-weight: 900;
+  text-align: center;
+  background: var(--color-warning);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  transform: rotate(-1.5deg);
+}
+
+/* Santa hangs a little right of the middle, between 「元」 and the countdown's lower left */
+.rig {
+  position: absolute;
+  left: 63%;
+  bottom: calc(100% - 7px);
+  width: 72px;
+  margin-left: -36px;
+}
+.rope {
+  position: absolute;
+  left: 50%;
+  bottom: 50px;
+  box-sizing: border-box;
+  width: 9px;
+  height: 120vh;
+  margin-left: -4.5px;
+  /* a candy cane: red, white, green, white stripes, a dark line down each side */
+  background: repeating-linear-gradient(-55deg, var(--color-berry) 0 5px, var(--color-card) 5px 8px,
+    var(--color-success) 8px 13px, var(--color-card) 13px 16px);
+  border: solid var(--color-outline);
+  border-width: 0 2px;
+  opacity: 0; /* none once he has landed */
+}
+.santa {
+  position: relative;
+  display: block;
+  width: 72px;
+  height: 62px;
+}
+/* mittens gripping the top of the sign */
+.mitts {
+  position: absolute;
+  left: 63%;
+  top: -6px;
+  width: 0;
+  height: 0;
+}
+.mitts i {
+  position: absolute;
+  top: 0;
+  width: 15px;
+  height: 14px;
+  background: var(--color-card);
+  border: 2.5px solid var(--color-outline);
+  border-radius: 6px 6px 7px 7px;
+}
+.mitts i:first-child {
+  left: -33px;
+  transform: rotate(-8deg);
+}
+.mitts i:last-child {
+  left: 18px;
+  transform: rotate(8deg);
+}
+
+/* In: 0.55 s down from above the screen, 0.65 s to dip, bounce and sway (1.2 s), then 0.25 s of rope going up */
+.play {
+  animation: santa-drop 1.2s both;
+}
+.play .rope {
+  animation: rope-away 0.25s 1.2s ease-in both;
+}
+@keyframes santa-drop {
+  0% { transform: translateY(-100vh) rotate(0deg); animation-timing-function: cubic-bezier(0.25, 0.7, 0.35, 1); }
+  46% { transform: translateY(7px) rotate(0deg); animation-timing-function: ease-in-out; }
+  64% { transform: translateY(-3px) rotate(1.2deg); animation-timing-function: ease-in-out; }
+  84% { transform: translateY(0) rotate(-0.7deg); animation-timing-function: ease-in-out; }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+
+/* Out: Santa snaps the sign where he holds it (0.17 s), the halves hang, then all fade (0.7 s). The halves are
+   two copies of the sign, each clipped to its side of a jagged break. */
+.shard {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  transform-origin: 63% 50%;
+}
+.shardL {
+  clip-path: polygon(-5% -30%, 63% -30%, 61.2% 28%, 65.2% 52%, 61.8% 78%, 63.8% 130%, -5% 130%);
+}
+.shardR {
+  clip-path: polygon(63% -30%, 105% -30%, 105% 130%, 63.8% 130%, 61.8% 78%, 65.2% 52%, 61.2% 28%);
+}
+.leave > .alert:not(.shard) {
+  visibility: hidden;
+}
+.leave .shardL {
+  animation: shard-l 0.7s both;
+}
+.leave .shardR {
+  animation: shard-r 0.7s both;
+}
+.leave .rig,
+.leave .mitts {
+  animation: santa-out 0.7s both;
+}
+@keyframes shard-l {
+  0% { opacity: 1; transform: rotate(-1.5deg); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+  24% { opacity: 1; transform: translate(-2px, 2px) rotate(-6deg); animation-timing-function: ease-in; }
+  100% { opacity: 0; transform: translate(-9px, 16px) rotate(-10deg); }
+}
+@keyframes shard-r {
+  0% { opacity: 1; transform: rotate(-1.5deg); animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+  24% { opacity: 1; transform: translate(2px, 2px) rotate(4deg); animation-timing-function: ease-in; }
+  100% { opacity: 0; transform: translate(9px, 16px) rotate(9deg); }
+}
+@keyframes santa-out {
+  0%, 24% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes rope-away {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 1; transform: translateY(-120vh); }
+}
+/* reduced motion. Two names: a new name is a new animation, whose end removes the sign */
+@keyframes alert-fade {
+  from { opacity: 0; }
+}
+@keyframes alert-gone {
+  to { opacity: 0; }
+}
+
+/* raised 16 px, further from the buttons; not on a short screen, where Santa's hat would cover 「元」 */
+@media (min-height: 700px) {
+  .slot {
+    --raise: 16px;
+  }
+}
+/* shorter screens: the controls' gap is 10 px there, and the sign is a size smaller */
+@media (max-height: 700px) {
+  .slot {
+    --rest: 10px;
+  }
+  .alert {
+    padding: var(--space-1) var(--space-4);
+    font-size: 20px;
+  }
+}
+
+/* reduced motion: nothing moves or breaks, the whole sign fades in and out */
+@media (prefers-reduced-motion: reduce) {
+  .play {
+    animation: alert-fade 0.15s ease-out both;
+  }
+  .leave > .alert:not(.shard) {
+    visibility: visible;
+  }
+  .leave .shard {
+    display: none;
+  }
+  .leave {
+    animation: alert-gone 0.15s ease-in both;
+  }
+  .leave .rig,
+  .leave .mitts {
+    animation: none;
+  }
+}

@@ -1,0 +1,188 @@
+/// <reference lib="dom" /> // page.evaluate() callbacks run in the browser
+import { expect, test, type Page } from '@playwright/test';
+import { adminDb, bidButton, biddingRoom, place, playerIdOf, type BiddingRoom } from './helpers';
+
+const WAIT = { timeout: 15_000 };
+const SHORT = { width: 375, height: 548 }; // hardly any free height: a sign that took room would move the buttons
+const SCREENS = [{ width: 390, height: 664 }, SHORT];
+const KINDS = ['+50', '+100', '+500', 'allin'] as const;
+
+const sign = (page: Page) => page.getByTestId('outbid-sign');
+const rope = (page: Page) => page.getByTestId('outbid-rope');
+const santa = (page: Page) => page.getByTestId('outbid-santa');
+const price = (page: Page) => page.getByTestId('bid-price');
+const places = (page: Page) => Promise.all(KINDS.map((k) => place(page, k)));
+// the entrance is over: the sway has ended and the rope has gone up
+const settled = (page: Page) => expect.poll(() => sign(page).evaluate(
+  (el) => el.getAnimations({ subtree: true }).filter((a) => a.playState !== 'finished').length,
+)).toBe(0);
+
+async function inRoom(room: Promise<BiddingRoom>, body: (r: BiddingRoom) => Promise<void>) {
+  const r = await room;
+  try {
+    await body(r);
+  } finally {
+    await r.close();
+  }
+}
+
+// a bids +50, then b: a is outbid at 100
+async function outbid({ bidders: [a, b] }: BiddingRoom) {
+  await bidButton(a.page, '+50').click();
+  await expect(price(b.page)).toHaveAttribute('data-price', '50', WAIT);
+  await bidButton(b.page, '+50').click();
+  await expect(a.page.getByRole('status').filter({ hasText: '你被超過了！' })).toBeVisible(WAIT);
+}
+
+test('outbid: the sign comes down over the page and goes when the player bids again; the buttons never move', async ({ browser, page: host }) => {
+  await inRoom(biddingRoom(browser, host, '2,000'), async (r) => {
+    const [a, b] = r.bidders;
+    await a.page.setViewportSize(SHORT);
+    await bidButton(a.page, '+50').click();
+    await expect(a.page.getByText('你現在出價最高！')).toBeVisible(WAIT);
+    await expect(sign(a.page)).toHaveCount(0);
+    const before = await places(a.page);
+
+    await expect(price(b.page)).toHaveAttribute('data-price', '50');
+    await bidButton(b.page, '+50').click();
+    await expect(a.page.getByRole('status').filter({ hasText: '你被超過了！' })).toBeVisible(WAIT);
+    await expect(sign(a.page)).toHaveAttribute('data-entered', 'true');
+    await expect(rope(a.page)).toHaveCount(1);
+    expect(await places(a.page)).toEqual(before);
+    await settled(a.page);
+    expect(await places(a.page)).toEqual(before);
+    await expect(sign(b.page)).toHaveCount(0); // only the outbid phone has it
+
+    // the two halves only exist while the sign breaks: note them as they appear
+    await a.page.evaluate(() => {
+      const w = window as unknown as { __halves: number };
+      w.__halves = 0;
+      new MutationObserver(() => {
+        w.__halves = Math.max(w.__halves, document.querySelectorAll('[data-testid="outbid-half"]').length);
+      }).observe(document.body, { childList: true, subtree: true });
+    });
+    await bidButton(a.page, '+100').click();
+    await expect(sign(a.page)).toHaveCount(0, { timeout: 2_000 });
+    expect(await a.page.evaluate(() => (window as unknown as { __halves: number }).__halves)).toBe(2);
+    expect(await places(a.page)).toEqual(before);
+  });
+});
+
+test('a reopened phone shows the sign already hanging, and it does not come down again', async ({ browser, page: host }) => {
+  await inRoom(biddingRoom(browser, host, '2,000'), async (r) => {
+    const [a] = r.bidders;
+    await outbid(r);
+    await host.goto('about:blank'); // the lot stays as it is
+    await a.page.reload();
+    await expect(sign(a.page)).toBeVisible(WAIT);
+    await expect(sign(a.page)).toHaveAttribute('data-entered', 'false');
+    await expect(rope(a.page)).toHaveCount(0);
+
+    // a higher price while it hangs: the same sign, still. (With 3 phones nobody is left to bid it for real.)
+    await sign(a.page).evaluate((el) => el.setAttribute('data-seen', ''));
+    await adminDb(`rooms/${r.code}/public/bid/price`, { method: 'PUT', body: 600 });
+    await expect(price(a.page)).toHaveAttribute('data-price', '600');
+    await expect(sign(a.page)).toHaveAttribute('data-seen', '');
+    await expect(sign(a.page)).toHaveAttribute('data-entered', 'false');
+  });
+});
+
+test('outbid again while the sign is still breaking: one new sign comes down, and nothing is left over', async ({ browser, page: host }) => {
+  await inRoom(biddingRoom(browser, host, '2,000'), async (r) => {
+    const [a] = r.bidders;
+    await outbid(r);
+    await settled(a.page);
+    await host.goto('about:blank');
+    // the status is written directly: no real bidding round trip is sure to fit inside the 0.7 s of leaving
+    const path = `rooms/${r.code}/private/${await playerIdOf(a.page)}/bidStatus`;
+    const status = (value: 'top' | 'outbid') => adminDb(path, { method: 'PUT', body: value });
+
+    await a.page.evaluate(() => {
+      const w = window as unknown as { __log: { left?: number; back?: number } };
+      w.__log = {};
+      new MutationObserver(() => {
+        const halves = document.querySelector('[data-testid="outbid-half"]');
+        if (halves) w.__log.left ??= performance.now();
+        else if (w.__log.left !== undefined && document.querySelector('[data-testid="outbid-sign"]')) w.__log.back ??= performance.now();
+      }).observe(document.body, { childList: true, subtree: true });
+    });
+    await status('top');
+    await expect(a.page.getByTestId('outbid-half')).toHaveCount(2);
+    await status('outbid');
+    await expect(a.page.getByTestId('outbid-half')).toHaveCount(0);
+    const log = await a.page.evaluate(() => (window as unknown as { __log: { left: number; back: number } }).__log);
+    expect(log.back - log.left).toBeLessThan(700); // it did come back mid-leave
+    await expect(sign(a.page)).toHaveCount(1);
+    await expect(sign(a.page)).toHaveAttribute('data-entered', 'true');
+    await expect(santa(a.page)).toHaveCount(1);
+    await settled(a.page);
+    await expect(sign(a.page)).toBeVisible();
+
+    // and leaving while it is still on its way down ends with no sign at all
+    await status('top');
+    await expect(sign(a.page)).toHaveCount(0);
+    await status('outbid');
+    await expect(rope(a.page)).toHaveCount(1);
+    await status('top');
+    await expect(sign(a.page)).toHaveCount(0);
+    await expect(santa(a.page)).toHaveCount(0);
+  });
+});
+
+// The outbid sign on a at a four-figure price, at rest, with the countdown stopped. Real presses, b last.
+async function outbidAt1950({ bidders: [a, b] }: BiddingRoom, host: Page) {
+  const presses = [[a, '+500', 500], [b, '+500', 1000], [a, '+500', 1500], [b, '+100', 1600],
+    [a, '+100', 1700], [b, '+50', 1750], [a, '+100', 1850], [b, '+100', 1950]] as const;
+  for (const [phone, kind, after] of presses) {
+    await bidButton(phone.page, kind).click();
+    await expect(price(phone.page)).toHaveAttribute('data-price', String(after), WAIT);
+  }
+  await expect(sign(a.page)).toBeVisible();
+  await host.goto('about:blank'); // the countdown would end the lot under the measurements
+  await settled(a.page);
+}
+
+async function expectSantaClear(page: Page, sizes: readonly { width: number; height: number }[]) {
+  for (const size of sizes) {
+    await page.setViewportSize(size);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const hat = (await santa(page).boundingBox())!;
+    for (const [name, target] of [['price', price(page)], ['countdown', page.getByTestId('countdown')]] as const) {
+      const box = (await target.boundingBox())!;
+      const clear = hat.x + hat.width <= box.x || box.x + box.width <= hat.x
+        || hat.y + hat.height <= box.y || box.y + box.height <= hat.y;
+      expect(clear, `${size.width}x${size.height} ${name}: santa ${JSON.stringify(hat)}, ${JSON.stringify(box)}`).toBe(true);
+    }
+  }
+}
+
+test('nothing covered on a tall phone: Santa clears a four-figure price and the countdown', async ({ browser, page: host }) => {
+  await inRoom(biddingRoom(browser, host, '2,000'), async (r) => {
+    await outbidAt1950(r, host);
+    await expectSantaClear(r.bidders[0].page, [{ width: 390, height: 844 }]);
+  });
+});
+
+// KNOWN FAILURE, waiting for a design decision: the sign takes no room, so on a short screen there is none
+// between the price card and the buttons, and Santa (72 px) does not fit between 「元」 and the countdown
+// (34 px apart at 390 wide, 19 px at 375). Remove test.fail() with the fix.
+test('nothing covered on short screens: Santa clears a four-figure price and the countdown', async ({ browser, page: host }) => {
+  test.fail();
+  await inRoom(biddingRoom(browser, host, '2,000'), async (r) => {
+    await outbidAt1950(r, host);
+    await expectSantaClear(r.bidders[0].page, SCREENS);
+  });
+});
+
+test('reduced motion: the sign only fades, with no rope', async ({ browser, page: host }) => {
+  await inRoom(biddingRoom(browser, host, '2,000'), async (r) => {
+    const [a] = r.bidders;
+    await a.page.emulateMedia({ reducedMotion: 'reduce' });
+    await outbid(r);
+    await expect(sign(a.page)).toHaveAttribute('data-entered', 'true'); // it did arrive while the page was open
+    await expect(santa(a.page)).toBeVisible();
+    await expect(rope(a.page)).toHaveCount(0);
+    await bidButton(a.page, '+100').click();
+    await expect(sign(a.page)).toHaveCount(0, { timeout: 2_000 });
+  });
+});

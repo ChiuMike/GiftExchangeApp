@@ -11,6 +11,7 @@ import { sendBid } from '../../net/intents';
 import { bidView } from './bidView';
 import styles from './bidding.module.css';
 import { GiftCard } from './GiftUpPage';
+import { OutbidSign } from './OutbidSign';
 import { OwnerToast } from './OwnerToast';
 
 interface BiddingPageProps {
@@ -82,7 +83,7 @@ export function BiddingPage({ code, playerId, lot, bid, me, won, banner }: Biddi
           </section>
         ) : (
           <section className={styles.controls} aria-label="我的出價">
-            {/* Task 13: the 「你被超過了！」 sign goes here, above the bid buttons */}
+            <OutbidSign outbid={me.bidStatus === 'outbid'} />
             <div className={styles.bids}>
               {PLUS.map(({ kind, label }) => (
                 <button key={kind} data-press="sink" className={styles.bidBtn} type="button"

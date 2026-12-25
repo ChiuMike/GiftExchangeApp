@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 62">
+  <!-- bidding-phone.html ?v=outbid: avatar a08 redrawn small; the sign hides the rest of him. An image cannot read
+       tokens.css: #2D2445 is -color-outline, #FF5B52 -color-berry, #FFFFFF -color-card; #FFD8C2 (skin, as in the
+       avatars), #FF8FA8 and #FF9C8A (cheeks, nose) have no token. -->
+  <g transform="translate(2.4 -4.7) scale(0.56)" stroke="#2D2445" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M14 126 C16 103 38 95 60 95 C82 95 104 103 106 126 Z" fill="#FF5B52"/>
+    <circle cx="60" cy="62" r="25" fill="#FFD8C2"/>
+    <path d="M33 62 C29 80 36 95 45 99 C49 108 56 110 60 106 C64 110 71 108 75 99 C84 95 91 80 87 62 C82 70 74 74 60 74 C46 74 38 70 33 62 Z" fill="#FFFFFF"/>
+    <path d="M60 78 C54 72 44 74 43 80 C49 84 56 83 60 79 C64 83 71 84 77 80 C76 74 66 72 60 78 Z" fill="#FFFFFF" stroke-width="4"/>
+    <g stroke="none">
+      <ellipse cx="50" cy="59" rx="3.6" ry="4.5" fill="#2D2445"/>
+      <ellipse cx="70" cy="59" rx="3.6" ry="4.5" fill="#2D2445"/>
+      <ellipse cx="43" cy="67" rx="4.6" ry="3" fill="#FF8FA8"/>
+      <ellipse cx="77" cy="67" rx="4.6" ry="3" fill="#FF8FA8"/>
+    </g>
+    <circle cx="60" cy="70" r="5.5" fill="#FF9C8A" stroke-width="4"/>
+    <path d="M33 44 C35 22 55 10 73 15 C86 19 95 33 97 51 L86 44 Z" fill="#FF5B52"/>
+    <rect x="29" y="37" width="62" height="13" rx="6.5" fill="#FFFFFF"/>
+    <circle cx="97" cy="55" r="8.5" fill="#FFFFFF"/>
+  </g>
+</svg>

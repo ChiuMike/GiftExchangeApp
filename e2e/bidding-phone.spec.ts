@@ -1,6 +1,6 @@
 /// <reference lib="dom" /> // page.evaluate() callbacks run in the browser
 import { expect, test, type Page } from '@playwright/test';
-import { adminDb, bidButton, biddingRoom, playerIdOf, publicOf, type BiddingRoom } from './helpers';
+import { adminDb, bidButton, biddingRoom, place, playerIdOf, publicOf, type BiddingRoom } from './helpers';
 
 const WAIT = { timeout: 15_000 };
 const KINDS = ['+50', '+100', '+500', 'allin'] as const;
@@ -24,18 +24,6 @@ const hostLeaves = (host: Page) => host.goto('about:blank');
 async function expectEnabled(page: Page, enabled: readonly boolean[]) {
   for (const [i, kind] of KINDS.entries()) await expect(bidButton(page, kind)).toBeEnabled({ enabled: enabled[i] });
 }
-
-// Where the layout puts a button. Unlike boundingBox() this ignores transforms, so a button still easing back
-// from its press reads the same as one at rest.
-const place = (page: Page, kind: (typeof KINDS)[number]) => bidButton(page, kind).evaluate((el: HTMLElement) => {
-  let x = 0;
-  let y = 0;
-  for (let at: HTMLElement | null = el; at; at = at.offsetParent as HTMLElement | null) {
-    x += at.offsetLeft;
-    y += at.offsetTop;
-  }
-  return { x, y, width: el.offsetWidth, height: el.offsetHeight };
-});
 
 async function inRoom(room: Promise<BiddingRoom>, body: (r: BiddingRoom) => Promise<void>) {
   const r = await room;

@@ -129,8 +129,8 @@ export interface BiddingRoom {
 
 // A host on the bidding screen of the first lot, with three phones in the room (阿明, 小美, 大雄), each on its
 // own bidding page. Which of them brought the gift on stage is read from the room's full state, which only a
-// test may do.
-export async function biddingRoom(browser: Browser, host: Page): Promise<BiddingRoom> {
+// test may do. `amount` is each player's money, as the settings modal writes it (1,000 when left out).
+export async function biddingRoom(browser: Browser, host: Page, amount?: '500' | '2,000'): Promise<BiddingRoom> {
   await host.goto('');
   await host.getByRole('button', { name: '建立房間' }).click();
   const code = ((await host.getByTestId('room-code').textContent()) ?? '').trim();
@@ -141,6 +141,12 @@ export async function biddingRoom(browser: Browser, host: Page): Promise<Bidding
     phones.push(phone);
   }
   await expect(host.getByTestId('joined-count')).toHaveText('已加入 3 人', { timeout: 15_000 });
+  if (amount !== undefined) {
+    await host.getByRole('button', { name: '設定' }).click();
+    await host.getByRole('radio', { name: new RegExp(amount) }).click();
+    await host.keyboard.press('Escape');
+    await expect(host.getByTestId('settings-summary')).toHaveText(`每人 ${amount} 元`);
+  }
   await startBidding(host);
   const full = (await adminDb(`rooms/${code}/full`)) as {
     giftNo: Record<string, number>;
@@ -164,6 +170,18 @@ export function bidButton(page: Page, kind: '+50' | '+100' | '+500' | 'allin') {
     ? page.getByRole('button', { name: /^全押/ })
     : page.getByRole('button', { name: kind, exact: true });
 }
+
+// Where the layout puts a button. Unlike boundingBox() this ignores transforms, so a button still easing back
+// from its press reads the same as one at rest.
+export const place = (page: Page, kind: '+50' | '+100' | '+500' | 'allin') => bidButton(page, kind).evaluate((el: HTMLElement) => {
+  let x = 0;
+  let y = 0;
+  for (let at: HTMLElement | null = el; at; at = at.offsetParent as HTMLElement | null) {
+    x += at.offsetLeft;
+    y += at.offsetTop;
+  }
+  return { x, y, width: el.offsetWidth, height: el.offsetHeight };
+});
 
 // What the room's public node says right now (e.g. `phase`).
 export const publicOf = (code: string, key: string): Promise<unknown> => adminDb(`rooms/${code}/public/${key}`);
