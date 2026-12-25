@@ -8,6 +8,13 @@
   align-items: center;
   text-align: center;
 }
+/* sold-host.html ?v=undo: wider, so the longest note does not break inside a word */
+.wide {
+  width: 680px;
+}
+.wide .note {
+  text-wrap: balance;
+}
 .question {
   margin: var(--space-4) 0 0;
   font-size: 30px;

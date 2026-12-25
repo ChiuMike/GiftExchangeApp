@@ -12,6 +12,7 @@ interface HostControlsProps {
   onBack: () => void;
   onNext: () => void;
   children?: ReactNode; // extra buttons, left of ‹ (the bank, 提早成交)
+  backArt?: ReactNode; // over ‹'s question
 }
 
 // Typing in a field: the arrow keys move the caret there, not the game.
@@ -26,7 +27,7 @@ const typing = (t: EventTarget | null) =>
 // press the buttons too, except while a modal is open or a field has focus: the room sees the button
 // go down and up (KEY_PRESS_MS), then the step happens. Keys during that moment are ignored, so one
 // press makes one step.
-export function HostControls({ labels, onBack, onNext, children }: HostControlsProps) {
+export function HostControls({ labels, onBack, onNext, children, backArt }: HostControlsProps) {
   const backRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const keyTimer = useRef<number | null>(null);
@@ -124,7 +125,8 @@ export function HostControls({ labels, onBack, onNext, children }: HostControlsP
         <ConfirmDialog
           question={labels.backConfirm.question}
           note={labels.backConfirm.note}
-          art={null}
+          art={backArt ?? null}
+          wide={backArt !== undefined}
           cancelLabel="先不要"
           confirmLabel={labels.backConfirm.confirmLabel}
           onCancel={() => setAskedAt(null)}

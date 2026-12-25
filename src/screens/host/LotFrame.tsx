@@ -22,7 +22,7 @@ interface LotFrameProps {
 
 // The frame of a lot on stage: the player list, the gift with its number and the lot count (from round 2
 // a 「流標重拍」 tag and a line say who may bid), the big card and ‹ ›. The list marks the winners so far
-// with 「N 號禮物」; nothing here shows who brought the gift on stage.
+// with 「N 號禮物」; nothing here shows who brought the gift on stage. ‹'s question carries this gift's box.
 export function LotFrame({ pub, online, labels, onBack, onNext, boardLabel, boardTestId, children, leftActions }: LotFrameProps) {
   const { lot } = pub;
   if (lot === null) return null; // never with a lot on stage: the projection always has it
@@ -51,7 +51,7 @@ export function LotFrame({ pub, online, labels, onBack, onNext, boardLabel, boar
 
       <div className={styles.actions}>
         {leftActions}
-        <HostControls labels={labels} onBack={onBack} onNext={onNext} />
+        <HostControls labels={labels} onBack={onBack} onNext={onNext} backArt={<GiftBadge no={lot.giftNo} size={96} />} />
       </div>
     </div>
   );

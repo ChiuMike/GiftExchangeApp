@@ -63,3 +63,18 @@ export function loadSeenMoney(code: string, playerId: string): number | null {
 export function saveSeenMoney(code: string, playerId: string, money: number): void {
   attempt(undefined, () => sessionStorage.setItem(seenMoneyKey(code, playerId), String(money)));
 }
+
+// The last sale this tab threw confetti for, per room (sessionStorage, like the money above).
+const confettiKey = (code: string) => `gift-auction:confetti:${code}`;
+
+export function loadConfettiShown(code: string): string | null {
+  return attempt(null, () => sessionStorage.getItem(confettiKey(code)));
+}
+
+export function saveConfettiShown(code: string, sale: string): void {
+  attempt(undefined, () => sessionStorage.setItem(confettiKey(code), sale));
+}
+
+export function clearConfettiShown(code: string): void {
+  attempt(undefined, () => sessionStorage.removeItem(confettiKey(code)));
+}

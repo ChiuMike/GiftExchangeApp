@@ -1,0 +1,53 @@
+/* Values from docs/design/phase-2/sold-host.html and sold-phone.html (.confetti). */
+
+/* the host: over the whole stage, above the big card */
+.host {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* the phone: the whole screen, behind the cards like the snow */
+.phone {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.host i,
+.phone i {
+  position: absolute;
+  left: var(--x);
+  width: var(--w);
+  height: var(--h);
+  background: var(--c);
+  border: var(--stroke-sm) solid var(--color-outline);
+  border-radius: var(--round);
+}
+.host i {
+  top: var(--y);
+  transform: rotate(var(--r));
+  animation: fall-host var(--dur) cubic-bezier(0.3, 0.5, 0.6, 1) var(--wait) both;
+}
+.phone i {
+  top: 0;
+  transform: translateY(var(--y)) rotate(var(--r));
+  animation: fall-phone var(--dur) cubic-bezier(0.25, 0.5, 0.55, 1) var(--wait) both;
+}
+/* from above the stage to below it */
+@keyframes fall-host {
+  from { transform: translateY(calc(-1 * var(--y) - 40px)) rotate(calc(var(--r) - 300deg)); }
+  to { transform: translateY(calc(760px - var(--y))) rotate(calc(var(--r) + 200deg)); }
+}
+@keyframes fall-phone {
+  from { transform: translateY(-24px) rotate(var(--r)); }
+  to { transform: translateY(105vh) rotate(calc(var(--r) + var(--spin))); }
+}
+/* reduced motion: nothing falls, the pieces stay where the mockups stop them */
+@media (prefers-reduced-motion: reduce) {
+  .host i,
+  .phone i {
+    animation: none;
+  }
+}

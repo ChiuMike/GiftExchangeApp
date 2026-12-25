@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { navigate } from '../../app/route';
 import { StatusScreen } from '../../app/StatusScreen';
 import { HostToolbar } from '../../components/HostToolbar';
+import { saleKey, useSaleConfetti } from '../../components/useSaleConfetti';
 import { navLabels } from '../../game/nav';
 import { toPublic } from '../../game/projections';
 import type { GameState, HostEvent } from '../../game/types';
@@ -19,6 +20,7 @@ import { HostGiftUp } from './HostGiftUp';
 import { HostLobby } from './HostLobby';
 import { HostNumbers } from './HostNumbers';
 import { HostPhase } from './HostPhase';
+import { HostSold } from './HostSold';
 import { randomSeed, useLotExpiry } from './useLotExpiry';
 import { MissingRoom } from './MissingRoom';
 import { NoHostKey } from './NoHostKey';
@@ -130,6 +132,10 @@ export function HostApp({ code }: { code: string }) {
     referee.current?.dispatchHost(event).catch((e: unknown) => console.error(`host: ${event.type} failed`, e));
   };
   useLotExpiry(session.kind === 'running' ? session.state : null, offset, dispatch);
+  // From the numbers screen on, a screen gets what everyone may see (PublicState), never GameState:
+  // nothing there can tell who brought which gift.
+  const pub = session.kind === 'running' ? toPublic(session.state) : null;
+  const playConfetti = useSaleConfetti(code, pub === null ? undefined : saleKey(pub));
   // 結束並刪除 (spec §7), all inside the click: React renders the route change together with the local
   // delete's events (meta missing, lease lost), so this screen goes straight home and never shows
   // 找不到這個房間 or 主畫面已經在其他視窗開啟. replace: Back does not lead to the deleted room. Offline,
@@ -156,13 +162,11 @@ export function HostApp({ code }: { code: string }) {
       return <HostElsewhere onRetake={retake} />;
     case 'running': {
       const { state } = session;
+      if (pub === null) return null; // never while running
       const labels = navLabels(state);
       const onBack = () => dispatch({ type: 'back' });
       const onNext = () => dispatch({ type: 'next' });
       const { phase } = state.progress;
-      // From the numbers screen on, a screen gets what everyone may see (PublicState), never GameState:
-      // nothing there can tell who brought which gift.
-      const pub = toPublic(state);
       let screen: ReactNode;
       switch (phase) {
         case 'lobby':
@@ -200,6 +204,12 @@ export function HostApp({ code }: { code: string }) {
               onNext={onNext}
               onCloseLot={() => dispatch({ type: 'closeLot' })}
             />
+          );
+          break;
+        case 'sold':
+        case 'passed':
+          screen = (
+            <HostSold pub={pub} online={online} labels={labels} playConfetti={playConfetti} onBack={onBack} onNext={onNext} />
           );
           break;
         default:

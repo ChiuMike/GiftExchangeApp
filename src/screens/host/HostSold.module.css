@@ -1,0 +1,98 @@
+/* The big card's content after a lot (docs/design/phase-2/sold-host.html); the frame is LotFrame.module.css. */
+.num {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* ── sold: the sentence on two lines, the price where it stood while bidding (a little smaller, so
+   「1,000 元！」 fits) ── */
+.saleMain {
+  min-width: 0;
+}
+.saleText {
+  margin: 0;
+}
+.saleLine {
+  display: block;
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+/* the winner's name: a yellow highlighter stroke */
+.winnerName {
+  padding: 0 var(--space-1);
+  font-weight: 900;
+  background: linear-gradient(transparent 55%, var(--color-accent) 55%);
+}
+.price {
+  display: block;
+  margin-top: var(--space-2);
+  font-family: var(--font-display);
+  font-size: 130px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.unit {
+  font-size: 64px;
+  font-weight: 900;
+}
+/* a draw */
+.saleNote {
+  display: inline-block;
+  margin: var(--space-5) 0 0;
+  padding: var(--space-1) var(--space-4);
+  font-size: 28px;
+  font-weight: 900;
+  background: var(--color-accent);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-sm);
+}
+/* the winner's avatar, where the countdown ring was */
+.winner {
+  flex: none;
+  width: 200px;
+  height: 200px;
+  display: grid;
+  place-items: center;
+  background: var(--color-card);
+  border: var(--stroke-lg) solid var(--color-outline);
+  border-radius: var(--radius-pill);
+}
+
+/* ── passed: the sentence, and a slightly crooked 「流標」 stamp where the ring was ── */
+.unsoldText {
+  margin: 0;
+  min-width: 0;
+}
+.unsoldLine {
+  display: block;
+  font-size: 38px;
+  font-weight: 900;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.unsoldMore {
+  display: block;
+  margin-top: var(--space-3);
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--color-text-muted);
+}
+.stamp {
+  flex: none;
+  width: 200px;
+  height: 200px;
+  display: grid;
+  place-items: center;
+  font-size: 60px;
+  font-weight: 900;
+  color: var(--color-disabled-text);
+  background: var(--color-disabled);
+  border: var(--stroke-lg) dashed var(--color-disabled-text);
+  border-radius: var(--radius-pill);
+  transform: rotate(-10deg);
+}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { navigate } from '../../app/route';
+import { saleKey, useSaleConfetti } from '../../components/useSaleConfetti';
 import type { JoinRequest, PlayerId } from '../../game/types';
 import { getFirebase } from '../../net/firebase';
 import { usePresence, usePrivate, usePublic } from '../../net/hooks';
@@ -17,6 +18,7 @@ import { NumbersPage } from './NumbersPage';
 import { playerScreen } from './playerScreen';
 import { ResumeBanner } from './ResumeBanner';
 import { PhasePage } from './PhasePage';
+import { SoldPage } from './SoldPage';
 import { WaitingPage } from './WaitingPage';
 
 // The saved player, if it is for this room; one for another room counts as none.
@@ -40,6 +42,7 @@ export function PlayerApp({ code, resumed }: PlayerAppProps) {
   const pub = usePublic(code);
   const priv = usePrivate(code, playerId);
   const online = usePresence(code);
+  const playConfetti = useSaleConfetti(code, pub.status === 'ready' ? saleKey(pub.data) : undefined);
   // This phone has seen the room alive (even just its join page): if the room then goes missing, the
   // party has ended rather than the code being wrong (spec §7).
   const [seen, setSeen] = useState(false);
@@ -153,6 +156,14 @@ export function PlayerApp({ code, resumed }: PlayerAppProps) {
         // a new bidding is a new page: no question or toast outlives its lot
         ? <BiddingPage key={bid.seq} code={code} playerId={playerId} lot={lot} bid={bid} me={priv.data}
             won={holders[playerId]} banner={banner} />
+        : <LoadingPage />;
+    }
+    case 'sold':
+    case 'passed': {
+      const { lot, result } = pub.data;
+      return lot !== null && result !== null && playerId !== null && priv.status === 'ready'
+        ? <SoldPage lot={lot} result={result} players={players} playerId={playerId} money={priv.data.money}
+            drawLost={priv.data.drawLost} playConfetti={playConfetti} banner={banner} />
         : <LoadingPage />;
     }
     default:

@@ -124,23 +124,34 @@ export interface BiddingRoom {
   code: string;
   bidders: [Phone, Phone]; // the two who did not bring the gift on stage
   owner: Phone; // the one who did
+  phones: Phone[]; // everyone, in joining order
+  names: string[]; // their nicknames, same order
+  giftNos: number[]; // the gift each brought, same order
+  queue: number[]; // the order the gifts are auctioned in
   close: () => Promise<unknown>;
 }
 
-// A host on the bidding screen of the first lot, with three phones in the room (阿明, 小美, 大雄), each on its
-// own bidding page. Which of them brought the gift on stage is read from the room's full state, which only a
-// test may do. `amount` is each player's money, as the settings modal writes it (1,000 when left out).
-export async function biddingRoom(browser: Browser, host: Page, amount?: '500' | '2,000'): Promise<BiddingRoom> {
+// A host on the bidding screen of the first lot, with three phones in the room (阿明, 小美, 大雄; 靜香 too when
+// `count` is 4), each on its own bidding page. Which of them brought the gift on stage is read from the room's
+// full state, which only a test may do. `amount` is each player's money, as the settings modal writes it (1,000
+// when left out).
+export async function biddingRoom(
+  browser: Browser,
+  host: Page,
+  amount?: '500' | '2,000',
+  count: 3 | 4 = 3,
+): Promise<BiddingRoom> {
   await host.goto('');
   await host.getByRole('button', { name: '建立房間' }).click();
   const code = ((await host.getByTestId('room-code').textContent()) ?? '').trim();
   const phones: Phone[] = [];
-  for (const [i, name] of ['阿明', '小美', '大雄'].entries()) {
+  const names = ['阿明', '小美', '大雄', '靜香'].slice(0, count);
+  for (const [i, name] of names.entries()) {
     const phone = await newPhone(browser);
     await joinAs(phone.page, code, name, `a0${i + 1}`);
     phones.push(phone);
   }
-  await expect(host.getByTestId('joined-count')).toHaveText('已加入 3 人', { timeout: 15_000 });
+  await expect(host.getByTestId('joined-count')).toHaveText(`已加入 ${count} 人`, { timeout: 15_000 });
   if (amount !== undefined) {
     await host.getByRole('button', { name: '設定' }).click();
     await host.getByRole('radio', { name: new RegExp(amount) }).click();
@@ -160,6 +171,10 @@ export async function biddingRoom(browser: Browser, host: Page, amount?: '500' |
     code,
     bidders: [first, second],
     owner: phones[owns.indexOf(true)],
+    phones,
+    names,
+    giftNos: ids.map((id) => full.giftNo[id]),
+    queue: full.progress.queue,
     close: () => Promise.all(phones.map((p) => p.context.close())),
   };
 }

@@ -1,0 +1,110 @@
+/* Values from docs/design/phase-2/sold-phone.html. The gift card is GiftUpPage's. */
+
+/* the mockup's column inside PhoneShell, so short screens can close its gaps up */
+.page {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.num,
+.figure,
+.mineFigure {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* how the lot ended: where the price card was while bidding, at least as tall, so nothing jumps */
+.sale {
+  min-height: 146px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  text-align: center;
+  background: var(--color-card);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+.saleLine {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.35;
+}
+.price {
+  display: block;
+  font-size: 26px;
+  line-height: 1.1;
+}
+.figure {
+  font-size: 56px;
+}
+.tieLine {
+  margin: var(--space-1) 0 0;
+  padding: var(--space-1) var(--space-4);
+  font-size: 17px;
+  font-weight: 900;
+  background: var(--color-accent);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-sm);
+}
+.unsoldLine {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.45;
+}
+
+/* this player's own line, low, where the bid buttons were */
+.mine {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  background: var(--color-card);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+.won {
+  background: var(--color-success-soft);
+}
+.mineIcon {
+  flex: none;
+  font-size: 40px;
+  line-height: 1;
+}
+.mineTitle {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.35;
+}
+.mineFigure {
+  font-size: 30px;
+}
+.mineSub {
+  margin: var(--space-1) 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.muted {
+  color: var(--color-text-muted);
+}
+/* a clause breaks after its comma rather than in the middle */
+.nb {
+  display: inline-block;
+}
+
+@media (max-height: 700px) {
+  .page {
+    gap: var(--space-3);
+  }
+}
