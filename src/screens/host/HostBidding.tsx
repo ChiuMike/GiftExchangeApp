@@ -5,13 +5,13 @@ import { GiftBadge } from '../../components/GiftBadge';
 import { useCountdown } from '../../components/useCountdown';
 import type { NavLabels } from '../../game/nav';
 import type { PublicBid, PublicState } from '../../game/projections';
-import type { PlayerId } from '../../game/types';
+import type { Presence } from '../../net/hooks';
 import { LotFrame } from './LotFrame';
 import styles from './HostBidding.module.css';
 
 interface HostBiddingProps {
   pub: PublicState;
-  online: Record<PlayerId, true>;
+  online: Presence;
   offset: number; // server time minus this device's clock, ms
   labels: NavLabels;
   onBack: () => void;

@@ -2,13 +2,13 @@ import { SCENE_ID } from '../../components/decor/defs';
 import { HostControls } from '../../components/HostControls';
 import type { NavLabels } from '../../game/nav';
 import type { PublicState } from '../../game/projections';
-import type { PlayerId } from '../../game/types';
+import type { Presence } from '../../net/hooks';
 import { Roster } from './Roster';
 import styles from './HostAuctionStart.module.css';
 
 interface HostAuctionStartProps {
   pub: PublicState;
-  online: Record<PlayerId, true>;
+  online: Presence;
   labels: NavLabels;
   onBack: () => void;
   onNext: () => void;

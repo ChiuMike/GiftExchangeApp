@@ -31,6 +31,17 @@ describe('room persistence (emulator)', () => {
     expect(await loadRoom(db, generateRoomCode())).toBeNull();
   });
 
+  it('createRoom deletes the meta again when the first write fails, and rejects', async () => {
+    const { db } = await testFirebase();
+    const code = generateRoomCode();
+    const failing = async () => {
+      expect((await get(ref(db, P.meta(code)))).exists()).toBe(true); // the code was claimed first
+      throw new Error('injected persist failure');
+    };
+    await expect(createRoom(db, () => code, failing)).rejects.toThrow('injected persist failure');
+    expect((await get(ref(db, P.meta(code)))).exists()).toBe(false);
+  });
+
   it('persistDiff then loadRoom returns the same state', async () => {
     const { db } = await testFirebase();
     const code = generateRoomCode();

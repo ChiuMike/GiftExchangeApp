@@ -1,13 +1,13 @@
 import { GiftBadge } from '../../components/GiftBadge';
 import type { NavLabels } from '../../game/nav';
 import type { PublicState } from '../../game/projections';
-import type { PlayerId } from '../../game/types';
+import type { Presence } from '../../net/hooks';
 import { LotFrame } from './LotFrame';
 import styles from './HostGiftUp.module.css';
 
 interface HostGiftUpProps {
   pub: PublicState;
-  online: Record<PlayerId, true>;
+  online: Presence;
   labels: NavLabels;
   onBack: () => void;
   onNext: () => void;

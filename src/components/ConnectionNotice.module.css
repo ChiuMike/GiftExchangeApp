@@ -1,0 +1,16 @@
+/* A pill below the toolbar (HostToolbar.module.css: its top, its 44px buttons, then a gap), on the same
+   right edge. */
+.pill {
+  position: absolute;
+  top: calc(40px + var(--space-4) + 44px + var(--space-3));
+  right: var(--space-7);
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  white-space: nowrap;
+  font-size: 18px;
+  font-weight: 800;
+  background: var(--color-warning-soft);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-sm);
+}

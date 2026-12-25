@@ -9,13 +9,14 @@ import type { NavLabels } from '../../game/nav';
 import { bankState } from '../../game/reduceLobby';
 import type { Amount, GameState, Player, PlayerId } from '../../game/types';
 import { joinUrl } from '../../net/urls';
+import { isOffline, type Presence } from '../../net/hooks';
 import { BankButton } from './BankButton';
 import { SettingsModal } from './SettingsModal';
 import styles from './HostLobby.module.css';
 
 interface HostLobbyProps {
   state: GameState;
-  online: Record<PlayerId, true>;
+  online: Presence;
   hostKey: string;
   labels: NavLabels;
   onBack: () => void;
@@ -99,7 +100,7 @@ export function HostLobby({ state, online, hostKey, labels, onBack, onNext, onKi
     // the length is taken when the animation starts
   }, [playing]);
   const many = players.length > GRID_CELLS;
-  const offlineCount = players.filter((p) => !online[p.id]).length;
+  const offlineCount = players.filter((p) => isOffline(online, p.id)).length;
   // the page's own origin, so phones on the LAN reach this same server (never localhost)
   const join = joinUrl(state.code, window.location, import.meta.env.BASE_URL);
 
@@ -137,7 +138,7 @@ export function HostLobby({ state, online, hostKey, labels, onBack, onNext, onKi
         </div>
         <ul className={many ? `${styles.grid} ${styles.many}` : styles.grid} data-player-grid>
           {players.map((p, i) => {
-            const offline = !online[p.id];
+            const offline = isOffline(online, p.id);
             return (
               <li
                 key={p.id}

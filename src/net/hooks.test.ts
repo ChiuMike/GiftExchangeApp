@@ -1,5 +1,7 @@
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
 import { describe, it, expect } from 'vitest';
-import { normalizeMeta, normalizePrivate, normalizePublic } from './hooks';
+import { isOffline, normalizeMeta, normalizePrivate, normalizePublic, usePresence, type Presence } from './hooks';
 
 describe('hook normalizers', () => {
   it('public: missing players becomes {}; missing node is missing', () => {
@@ -27,5 +29,23 @@ describe('hook normalizers', () => {
       data: { createdAt: 1, hostKey: 'k', hostSession: null },
     });
     expect(normalizeMeta(null)).toEqual({ status: 'missing' });
+  });
+});
+
+describe('presence', () => {
+  it('is loading before its first snapshot', () => {
+    let seen: Presence | undefined;
+    // a server render runs no effects, so this is the value before anything has been subscribed
+    renderToString(createElement(() => {
+      seen = usePresence('K7PQ');
+      return null;
+    }));
+    expect(seen).toEqual({ status: 'loading' });
+  });
+
+  it('calls nobody offline until it has loaded', () => {
+    expect(isOffline({ status: 'loading' }, 'p1')).toBe(false);
+    expect(isOffline({ status: 'ready', data: {} }, 'p1')).toBe(true);
+    expect(isOffline({ status: 'ready', data: { p1: true } }, 'p1')).toBe(false);
   });
 });

@@ -4,13 +4,13 @@ import { HostControls } from '../../components/HostControls';
 import { LotLabel } from '../../components/LotLabel';
 import type { NavLabels } from '../../game/nav';
 import type { PublicState } from '../../game/projections';
-import type { PlayerId } from '../../game/types';
+import type { Presence } from '../../net/hooks';
 import { Roster, ROSTER_MANY } from './Roster';
 import styles from './LotFrame.module.css';
 
 interface LotFrameProps {
   pub: PublicState;
-  online: Record<PlayerId, true>;
+  online: Presence;
   labels: NavLabels;
   onBack: () => void;
   onNext: () => void;

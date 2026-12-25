@@ -9,6 +9,16 @@ export async function testFirebase(): Promise<FirebaseHandles> {
   return handles;
 }
 
+// A write as the emulator's owner, which skips database.rules.json: for seeding what no client may write.
+export async function adminSet(path: string, value: unknown): Promise<void> {
+  const res = await fetch(`http://127.0.0.1:9000/${path}.json?ns=demo-gift-auction-default-rtdb`, {
+    method: 'PUT',
+    headers: { Authorization: 'Bearer owner' },
+    body: JSON.stringify(value),
+  });
+  if (!res.ok) throw new Error(`PUT ${path}: ${res.status} ${await res.text()}`);
+}
+
 export async function waitFor(check: () => boolean | Promise<boolean>, timeoutMs = 5000): Promise<void> {
   const start = Date.now();
   while (!(await check())) {

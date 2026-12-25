@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The gift box of src/assets/gift-box.svg, redrawn to read at 16px. A favicon cannot read tokens.css:
+       #2D2445 is -color-outline, #FF6F9C -color-primary, #FFC93C -color-accent. -->
+  <g stroke="#2D2445" stroke-width="4" stroke-linejoin="round">
+    <rect x="9" y="30" width="46" height="30" rx="4" fill="#FF6F9C"/>
+    <rect x="5" y="19" width="54" height="13" rx="4" fill="#FF6F9C"/>
+    <rect x="27" y="19" width="10" height="41" fill="#FFC93C"/>
+    <path d="M32 19 C27 4 12 4 14 13 C15 19 24 21 32 19 Z" fill="#FFC93C"/>
+    <path d="M32 19 C37 4 52 4 50 13 C49 19 40 21 32 19 Z" fill="#FFC93C"/>
+  </g>
+</svg>

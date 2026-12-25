@@ -1,9 +1,10 @@
-import { ref, runTransaction, serverTimestamp, update, get, type Database } from 'firebase/database';
+import { get, ref, remove, runTransaction, serverTimestamp, update, type Database } from 'firebase/database';
 import { createInitialState } from '../game/reducer';
 import { generateRoomCode } from '../game/roomCode';
 import { privateIds, toPrivate, toPublic } from '../game/projections';
 import type { GameState } from '../game/types';
 import { newId } from '../session/newId';
+import { normalizeMeta } from './hooks';
 import { P } from './paths';
 import { hydrateState, stripUndefined } from './rtdb';
 
@@ -14,6 +15,7 @@ const MAX_ATTEMPTS = 10;
 export async function createRoom(
   db: Database,
   gen: () => string = generateRoomCode,
+  persist: typeof persistDiff = persistDiff, // a test passes one that fails
 ): Promise<{ code: string; hostKey: string }> {
   for (let i = 0; i < MAX_ATTEMPTS; i++) {
     const code = gen();
@@ -22,7 +24,13 @@ export async function createRoom(
       cur === null ? { createdAt: Date.now(), hostKey, hostSession: null } : undefined,
     );
     if (res.committed) {
-      await persistDiff(db, null, createInitialState(code), { writer: null }); // no lease yet
+      try {
+        await persist(db, null, createInitialState(code), { writer: null }); // no lease yet
+      } catch (e) {
+        // a meta with no state is a room nobody can use and the sweep (no activity) never deletes
+        await remove(ref(db, P.meta(code))).catch((r: unknown) => console.error('could not remove the unused room', r));
+        throw e;
+      }
       return { code, hostKey };
     }
   }
@@ -38,12 +46,9 @@ export async function loadRoom(
     get(ref(db, P.full(code))),
     get(ref(db, P.history(code))),
   ]);
-  if (!metaSnap.exists() || !fullSnap.exists()) return null;
-  const m = metaSnap.val() as Omit<RoomMeta, 'hostSession'> & { hostSession?: string | null };
-  return {
-    state: hydrateState(fullSnap.val(), histSnap.val()),
-    meta: { createdAt: m.createdAt, hostKey: m.hostKey, hostSession: m.hostSession ?? null },
-  };
+  const meta = normalizeMeta(metaSnap.val());
+  if (meta.status !== 'ready' || !fullSnap.exists()) return null;
+  return { state: hydrateState(fullSnap.val(), histSnap.val()), meta: meta.data };
 }
 
 export interface PersistOptions {

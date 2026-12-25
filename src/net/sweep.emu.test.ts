@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { get, ref, remove, set } from 'firebase/database';
+import { get, ref, remove } from 'firebase/database';
 import { generateRoomCode } from '../game/roomCode';
 import { P } from './paths';
 import { createRoom } from './room';
 import { serverNow, STALE_AFTER_MS, sweepStaleRooms } from './sweep';
-import { testFirebase } from './testing';
+import { adminSet, testFirebase } from './testing';
 
 const codes = (n: number) => {
   const out = new Set<string>();
@@ -19,8 +19,9 @@ describe('sweeping idle rooms (emulator)', () => {
     const [stale, recent, legacy] = codes(3);
     for (const c of [stale, recent, legacy]) await createRoom(db, () => c);
     const now = Date.now();
-    await set(ref(db, P.activity(stale)), now - STALE_AFTER_MS - 60_000);
-    await set(ref(db, P.activity(recent)), now - STALE_AFTER_MS + 60_000);
+    // the rules take only the server's own time from a client, so old entries are seeded as the owner
+    await adminSet(P.activity(stale), now - STALE_AFTER_MS - 60_000);
+    await adminSet(P.activity(recent), now - STALE_AFTER_MS + 60_000);
     await remove(ref(db, P.activity(legacy))); // a room made before activity existed
 
     const swept = await sweepStaleRooms(db, now);

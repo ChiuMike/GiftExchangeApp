@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { navigate } from '../../app/route';
 import { StatusScreen } from '../../app/StatusScreen';
+import { ConnectionNotice } from '../../components/ConnectionNotice';
 import { HostToolbar } from '../../components/HostToolbar';
 import { saleKey, useSaleConfetti } from '../../components/useSaleConfetti';
 import { navLabels } from '../../game/nav';
@@ -86,6 +87,12 @@ export function HostApp({ code }: { code: string }) {
       });
       referee.current = started;
       setSession({ kind: 'running', state: room.state });
+      // without the waiting intents the host events all fail: say so instead of looking fine
+      started.settled.catch((e: unknown) => {
+        if (referee.current !== started) return; // stopped since
+        stopReferee();
+        fail(e);
+      });
     };
 
     // 1–2: the new session id claims the lease.
@@ -220,6 +227,8 @@ export function HostApp({ code }: { code: string }) {
       return (
         <>
           {screen}
+          {/* before the toolbar, so that a button's name is drawn over the notice */}
+          <ConnectionNotice />
           <HostToolbar onEndParty={endParty} />
         </>
       );

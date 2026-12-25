@@ -23,6 +23,20 @@ describe('room activity and deletion (emulator)', () => {
     expect(at as number).toBeLessThanOrEqual(Date.now() + 5000);
   });
 
+  // database.rules.json: a clock that is off (or a made-up number) must not keep a room from the sweep,
+  // or get it swept early.
+  it('activity takes only the server time', async () => {
+    const { db } = await testFirebase();
+    const code = generateRoomCode();
+    await createRoom(db, () => code);
+    for (const at of [Date.now() - 60_000, Date.now() + 60_000]) {
+      await expect(set(ref(db, P.activity(code)), at)).rejects.toThrow(/permission_denied/i);
+    }
+    await expect(set(ref(db, P.activity(code)), serverTimestamp())).resolves.toBeUndefined();
+    const state = (await loadRoom(db, code))!.state;
+    await expect(persistDiff(db, state, state, { writer: null })).resolves.toBeUndefined();
+  });
+
   it('deleteRoom removes the room and its activity', async () => {
     const { db } = await testFirebase();
     const code = generateRoomCode();

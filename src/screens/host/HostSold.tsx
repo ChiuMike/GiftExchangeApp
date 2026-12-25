@@ -2,13 +2,13 @@ import { Avatar } from '../../components/Avatar';
 import { Confetti } from '../../components/Confetti';
 import type { NavLabels } from '../../game/nav';
 import type { PublicState } from '../../game/projections';
-import type { PlayerId } from '../../game/types';
+import type { Presence } from '../../net/hooks';
 import { LotFrame } from './LotFrame';
 import styles from './HostSold.module.css';
 
 interface HostSoldProps {
   pub: PublicState;
-  online: Record<PlayerId, true>;
+  online: Presence;
   labels: NavLabels;
   playConfetti: boolean;
   onBack: () => void;

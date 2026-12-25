@@ -5,6 +5,7 @@ import { AVATAR_IDS, NICKNAME_MAX } from '../../game/constants';
 import { joinProblem } from '../../game/join';
 import { nicknameLength, normalizeNickname } from '../../game/nickname';
 import type { AvatarId, JoinRequest, Player, PlayerId } from '../../game/types';
+import { isOffline, type Presence } from '../../net/hooks';
 import { ClaimList } from './ClaimList';
 import { joinHint } from './joinHint';
 import { joinErrorMessage } from './joinErrorMessage';
@@ -13,7 +14,7 @@ import styles from './player.module.css';
 
 interface JoinPageProps {
   players: Record<PlayerId, Player>;
-  online: Record<PlayerId, true>;
+  online: Presence;
   joinOpen: boolean;
   ownId: PlayerId | null; // this phone's saved player id, if any
   status: JoinStatus;
@@ -55,7 +56,7 @@ export function JoinPage({ players, online, joinOpen, ownId, status, onJoin, onE
       : null;
 
   const offline = Object.values(players)
-    .filter((p) => !online[p.id])
+    .filter((p) => isOffline(online, p.id))
     .sort((a, b) => a.order - b.order);
 
   // someone who joined before, on this phone or another, is offered their name before a new player

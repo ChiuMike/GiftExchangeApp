@@ -14,7 +14,7 @@
       ".indexOn": ".value",
       "$code": {
         ".write": "auth != null",
-        ".validate": "newData.isNumber() && newData.parent().parent().child('rooms').child($code).child('meta').exists()"
+        ".validate": "newData.val() === now && newData.parent().parent().child('rooms').child($code).child('meta').exists()"
       }
     }
   }

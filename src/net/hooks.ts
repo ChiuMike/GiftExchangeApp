@@ -59,15 +59,19 @@ export const usePrivate = (code: string, playerId: PlayerId | null): Loadable<Pr
 
 export const useMeta = (code: string): Loadable<RoomMeta> => useNode(P.meta(code), normalizeMeta);
 
-export function usePresence(code: string): Record<PlayerId, true> {
-  const [state, setState] = useState<{ code: string; online: Record<PlayerId, true> }>({ code, online: {} });
-  useEffect(() => {
-    setState({ code, online: {} });
-    return watchPresence(getFirebase().db, code, (online) => setState({ code, online }));
-  }, [code]);
-  return state.code === code ? state.online : {};
-}
+export type Presence = Loadable<Record<PlayerId, true>>;
 
+// Nobody is offline until the first snapshot says who is online.
+export const isOffline = (online: Presence, id: PlayerId): boolean => online.status === 'ready' && !online.data[id];
+
+export function usePresence(code: string): Presence {
+  const [state, setState] = useState<{ code: string; online: Presence }>({ code, online: { status: 'loading' } });
+  useEffect(() => {
+    setState({ code, online: { status: 'loading' } });
+    return watchPresence(getFirebase().db, code, (data) => setState({ code, online: { status: 'ready', data } }));
+  }, [code]);
+  return state.code === code ? state.online : { status: 'loading' };
+}
 
 // Server time minus this machine's clock; 0 until the database has reported it.
 export function useServerOffset(): number {

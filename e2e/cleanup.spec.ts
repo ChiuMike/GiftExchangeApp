@@ -20,11 +20,15 @@ test('creating a room deletes rooms idle for more than a day', async ({ page: ho
     await host.goto('');
     await host.getByRole('button', { name: '建立房間' }).click();
     await expect(host.getByTestId('room-code')).toHaveText(/^[A-Z0-9]{4}$/);
+    const made = ((await host.getByTestId('room-code').textContent()) ?? '').trim();
 
     await expect.poll(() => adminDb(`rooms/${stale}`), { timeout: 10_000 }).toBeNull();
     expect(await adminDb(`activity/${stale}`)).toBeNull();
     expect(await adminDb(`rooms/${recent}`)).not.toBeNull();
     expect(await adminDb(`rooms/${legacy}`)).not.toBeNull();
+    // the sweep runs right after 建立房間: the new room's own activity keeps it
+    expect(await adminDb(`rooms/${made}/meta`)).not.toBeNull();
+    expect(await adminDb(`activity/${made}`)).not.toBeNull();
   } finally {
     for (const c of [stale, recent, legacy]) {
       await adminDb(`rooms/${c}`, { method: 'DELETE' });

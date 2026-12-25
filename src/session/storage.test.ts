@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
-  clearHostKey, clearPlayerSession, loadHostKey, loadPlayerSession, saveHostKey, savePlayerSession,
+  clearConfettiShown, clearHostKey, clearPlayerSession, loadConfettiShown, loadHostKey, loadPlayerSession,
+  loadSeenMoney, saveConfettiShown, saveHostKey, savePlayerSession, saveSeenMoney,
 } from './storage';
 
 function memoryStorage(): Storage {
@@ -68,6 +69,12 @@ describe('blocked storage', () => {
     else delete (globalThis as { localStorage?: Storage }).localStorage;
   });
 
+  afterEach(() => {
+    // what was kept in memory lasts for the page load; each test starts without it
+    clearPlayerSession();
+    clearHostKey('K7PQ');
+  });
+
   it('acts as no saved session or host key, and never throws', () => {
     expect(() => localStorage).toThrow('insecure'); // the simulation holds
     expect(loadPlayerSession()).toBeNull();
@@ -78,10 +85,40 @@ describe('blocked storage', () => {
     expect(() => clearHostKey('K7PQ')).not.toThrow();
   });
 
-  it('a storage that refuses writes (full, or an old private mode) does not throw either', () => {
-    const st = { ...memoryStorage(), setItem: () => { throw new DOMException('full', 'QuotaExceededError'); } };
-    expect(() => savePlayerSession({ room: 'K7PQ', playerId: 'p1' }, st)).not.toThrow();
-    expect(() => saveHostKey('K7PQ', 'k', st)).not.toThrow();
-    expect(loadPlayerSession(st)).toBeNull();
+  it('keeps what it cannot store for this page load, also with the global itself blocked', () => {
+    saveHostKey('K7PQ', 'k');
+    savePlayerSession({ room: 'K7PQ', playerId: 'p1' });
+    saveSeenMoney('K7PQ', 'p1', 500);
+    saveConfettiShown('K7PQ', 'sale-1');
+    expect(loadHostKey('K7PQ')).toBe('k');
+    expect(loadPlayerSession()).toEqual({ room: 'K7PQ', playerId: 'p1' });
+    expect(loadSeenMoney('K7PQ', 'p1')).toBe(500);
+    expect(loadConfettiShown('K7PQ')).toBe('sale-1');
+    clearHostKey('K7PQ');
+    clearPlayerSession();
+    clearConfettiShown('K7PQ');
+    expect(loadHostKey('K7PQ')).toBeNull();
+    expect(loadPlayerSession()).toBeNull();
+    expect(loadConfettiShown('K7PQ')).toBeNull();
+  });
+
+  it('a Storage whose every method throws: the host key still reads back', () => {
+    const refuse = () => { throw new DOMException('no', 'SecurityError'); };
+    const st: Storage = { length: 0, clear: refuse, getItem: refuse, key: refuse, removeItem: refuse, setItem: refuse };
+    saveHostKey('K7PQ', 'k', st);
+    expect(loadHostKey('K7PQ', st)).toBe('k');
+    clearHostKey('K7PQ', st);
+    expect(loadHostKey('K7PQ', st)).toBeNull();
+  });
+
+  it('a storage that refuses writes (full, or an old private mode) does not lose them either', () => {
+    const st = memoryStorage();
+    saveHostKey('K7PQ', 'old', st);
+    const full = { ...st, setItem: () => { throw new DOMException('full', 'QuotaExceededError'); } };
+    saveHostKey('K7PQ', 'new', full);
+    expect(loadHostKey('K7PQ', full)).toBe('new'); // not the stale one still in storage
+    saveHostKey('K7PQ', 'newer', st); // it takes writes again: storage is the truth
+    expect(st.getItem('gift-auction:host:K7PQ')).toBe('newer');
+    expect(loadHostKey('K7PQ', st)).toBe('newer');
   });
 });

@@ -1,10 +1,11 @@
 import { Avatar } from '../../components/Avatar';
 import type { GiftNo, Player, PlayerId } from '../../game/types';
+import { isOffline, type Presence } from '../../net/hooks';
 import styles from './Roster.module.css';
 
 interface RosterProps {
   players: Record<PlayerId, Player>;
-  online: Record<PlayerId, true>;
+  online: Presence;
   holders: Record<PlayerId, GiftNo>; // who has won which gift so far (public); empty before the first sale
 }
 
@@ -22,7 +23,7 @@ export function Roster({ players, online, holders }: RosterProps) {
     <section className={cls} aria-label="玩家名單" data-light-ui>
       <ul>
         {list.map((p) => {
-          const offline = !online[p.id];
+          const offline = isOffline(online, p.id);
           const won = holders[p.id];
           return (
             <li
