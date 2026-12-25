@@ -30,7 +30,7 @@ describe('bidView', () => {
   it('tied: went all-in along with another', () => {
     expect(view({ price: 1000, status: 'tied' })).toEqual({
       enabled: none,
-      allinLabel: '全押跟價 1,000',
+      allinLabel: '全押 1,000',
       hint: { text: '你跟別人同價，等倒數結束抽籤', at: 'all', tone: 'tied' },
     });
   });
@@ -41,6 +41,18 @@ describe('bidView', () => {
       allinLabel: '全押 2,000',
       hint: { text: '你跟別人同價，等倒數結束抽籤', at: 'all', tone: 'tied' },
     });
+  });
+
+  it('top after going all-in: a leader has nothing to follow', () => {
+    expect(view({ price: 1000, status: 'top' })).toEqual({
+      enabled: none,
+      allinLabel: '全押 1,000',
+      hint: { text: '你現在出價最高！', at: 'all', tone: 'top' },
+    });
+  });
+
+  it('outbid at a price equal to the money: 全押跟價', () => {
+    expect(view({ price: 1000, status: 'outbid' }).allinLabel).toBe('全押跟價 1,000');
   });
 
   it('follow: only the all-in is live, as 全押跟價', () => {

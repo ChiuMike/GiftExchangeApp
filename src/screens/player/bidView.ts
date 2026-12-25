@@ -5,7 +5,7 @@ import type { BidKind } from '../../game/types';
 export interface BidViewInput { money: number; price: number; count: number; status: BidStatus }
 export interface BidView {
   enabled: Record<BidKind, boolean>;
-  allinLabel: string;                          // 「全押 1,000」 or 「全押跟價 1,000」
+  allinLabel: string;                          // 「全押 1,000」, or 「全押跟價 1,000」 when pressing it would tie the price
   hint: { text: string; at: 'plus100' | 'plus500' | 'all'; tone: 'plain' | 'top' | 'tied' } | null;
 }
 
@@ -14,9 +14,10 @@ const yuan = (n: number) => n.toLocaleString('en-US');
 // What the bidding phone shows, from this player's money and standing alone. Whether the gift on stage is
 // theirs is deliberately not an input: the owner's phone looks like anyone's (design §4.5).
 export function bidView({ money, price, count, status }: BidViewInput): BidView {
+  const isLeader = status === 'top' || status === 'tied';
   const seat: BidSeat = {
     money, price, count,
-    isLeader: status === 'top' || status === 'tied',
+    isLeader,
     leaderCount: status === 'top' ? 1 : status === 'tied' ? 2 : 0,
   };
   const enabled = {
@@ -25,7 +26,8 @@ export function bidView({ money, price, count, status }: BidViewInput): BidView 
     plus500: bidAccepted('plus500', seat),
     allin: bidAccepted('allin', seat),
   };
-  const allinLabel = `${money === price && count > 0 ? '全押跟價' : '全押'} ${yuan(money)}`;
+  // 跟價 only when the press would follow the price: a leader is already at it
+  const allinLabel = `${money === price && count > 0 && !isLeader ? '全押跟價' : '全押'} ${yuan(money)}`;
 
   let hint: BidView['hint'] = null;
   if (status === 'top') {
