@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { BASE_URL, bank, fillJoin, joinAs, newPhone, playerIdOf, pressRecords, recordPresses, shot } from './helpers';
+import { BASE_URL, bank, connectionSwitch, fillJoin, joinAs, newPhone, playerIdOf, pressRecords, recordPresses, shot } from './helpers';
 
 const nn = (n: number) => String(n).padStart(2, '0');
 const WAIT = { timeout: 30_000 };
@@ -14,6 +14,7 @@ test('phase 1 role-play: one host screen, 12 phones', async ({ browser, page: ho
   };
   const extra: BrowserContext[] = [];
 
+  const cutHost = await connectionSwitch(host);
   try {
     // 1. host creates the room
     await host.goto('');
@@ -56,10 +57,17 @@ test('phase 1 role-play: one host screen, 12 phones', async ({ browser, page: ho
     phones.set('p12', p12);
     await p11.page.goto(`?room=${code}`);
     await p12.page.goto(`?room=${code}`);
+    await expect(p11.page.getByTestId('screen-join')).toBeVisible(WAIT);
+    await expect(p12.page.getByTestId('screen-join')).toBeVisible(WAIT);
+    // the room is paused (the host screen is offline), so neither phone can hear of the other's pick
+    await cutHost(true);
     await fillJoin(p11.page, '玩家11', 'a11');
     await fillJoin(p12.page, '玩家12', 'a11');
     const join = (p: Page) => p.getByRole('button', { name: '加入', exact: true }).click();
     await Promise.all([join(p11.page), join(p12.page)]);
+    await expect(p11.page.getByRole('button', { name: '加入中…' })).toBeVisible();
+    await expect(p12.page.getByRole('button', { name: '加入中…' })).toBeVisible();
+    await cutHost(false);
     const waiting = (p: Page) => p.getByTestId('screen-waiting').waitFor({ timeout: 30_000 }).then(() => true, () => false);
     const loserIsP11 = await Promise.race([
       waiting(p12.page).then((ok) => (ok ? true : new Promise<boolean>(() => {}))),

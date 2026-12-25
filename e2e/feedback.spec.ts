@@ -43,7 +43,7 @@ test('host home: hover lifts, press sinks by the shadow, a drag-off release does
   await page.mouse.move(5, 5);
   await page.mouse.up();
   await expect.poll(() => look(create), WAIT).toMatchObject({ y: 0, shadowY: 8 });
-  expect(new URL(page.url()).search).toBe('');
+  await expect(create).toBeEnabled(); // a click would have started creating the room, which disables it
 });
 
 // The press moves the button down by its shadow; a press that starts in that top strip must

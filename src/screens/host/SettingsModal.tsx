@@ -3,6 +3,7 @@ import { Modal } from '../../components/Modal';
 import { AMOUNTS } from '../../game/constants';
 import type { Amount } from '../../game/types';
 import { takeoverUrl } from '../../net/urls';
+import dialog from '../../components/dialogButtons.module.css';
 import styles from './HostLobby.module.css';
 
 interface SettingsModalProps {
@@ -45,6 +46,7 @@ export function SettingsModal({ code, hostKey, amount, locked, onSetAmount, onCl
       if (!clipboard) throw new Error('no clipboard');
       await clipboard.writeText(url);
       setCopied(true);
+      setFailures(0); // the URL is masked again
     } catch {
       setCopied(false);
       setFailures((n) => n + 1);
@@ -80,15 +82,18 @@ export function SettingsModal({ code, hostKey, amount, locked, onSetAmount, onCl
           <p ref={urlBox} className={styles.url} data-testid="takeover-url" data-url={url}>
             {failures > 0 ? url : masked}
           </p>
-          <button data-press="sink" className={`${styles.btnDialog} ${styles.btnPrimary}`} type="button" onClick={() => void copy()}>
+          <button data-press="sink" className={`${dialog.btn} ${dialog.btnPrimary}`} type="button" onClick={() => void copy()}>
             複製
           </button>
         </div>
-        {copied && (
-          <p className={`${styles.copyHint} ${styles.copyDone}`} role="status">
-            <span className={`${styles.mark} ${styles.markDone}`} aria-hidden="true">✓</span>已複製。在另一台電腦的瀏覽器貼上，就能在那裡接手主畫面。
-          </p>
-        )}
+        {/* always there, so that a screen reader hears the line arrive */}
+        <div role="status">
+          {copied && (
+            <p className={`${styles.copyHint} ${styles.copyDone}`}>
+              <span className={`${styles.mark} ${styles.markDone}`} aria-hidden="true">✓</span>已複製。在另一台電腦的瀏覽器貼上，就能在那裡接手主畫面。
+            </p>
+          )}
+        </div>
         {!copied && failures > 0 && (
           <p className={styles.copyHint} role="alert">
             <span className={styles.mark} aria-hidden="true">!</span>請手動複製

@@ -72,6 +72,21 @@ export async function pressRecords(page: Page): Promise<PressRecord[]> {
   return page.evaluate(() => (window as unknown as { __presses?: { name: string; on: number; off?: number }[] }).__presses ?? []);
 }
 
+// A switch for this page's connection to the database: true cuts it, false brings it back. Call before the page
+// opens its socket (before goto). setOffline makes the SDK drop its socket, but WebKit still lets a new WebSocket
+// open while "offline": the route refuses those, as a real cut would.
+export async function connectionSwitch(page: Page): Promise<(cut: boolean) => Promise<void>> {
+  let cutOff = false;
+  await page.routeWebSocket(/:9000\/\.ws/, (ws) => {
+    if (cutOff) void ws.close();
+    else ws.connectToServer();
+  });
+  return async (cut) => {
+    cutOff = cut;
+    await page.context().setOffline(cut);
+  };
+}
+
 // This phone's saved player id (localStorage `gift-auction:player`).
 export async function playerIdOf(page: Page): Promise<string> {
   const raw = await page.evaluate(() => localStorage.getItem('gift-auction:player'));

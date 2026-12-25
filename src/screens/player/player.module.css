@@ -159,6 +159,7 @@
   background: var(--color-warning-soft);
   border: var(--stroke-md) solid var(--color-outline);
   border-radius: var(--radius-md);
+  text-wrap: pretty; /* no lone last character */
 }
 .fieldError::before {
   content: "";
@@ -196,15 +197,6 @@
   font-weight: 800;
   color: var(--color-text-muted);
 }
-/* above the form while someone is offline: scrolls to the claim list (adopted 2026-12-21) */
-.toClaim {
-  width: 100%;
-}
-/* its place kept while nobody is offline, after the guest started on the form */
-.keptPlace {
-  visibility: hidden;
-}
-
 /* ── already joined: tap your name to claim it (offline players only). The title sits straight on
    the green, so it uses the main text colour ── */
 .claim {
@@ -328,6 +320,14 @@
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
   --sink: 3px; /* = the shadow's length: how far a press moves it (global.css) */
+}
+/* above the form while someone is offline: scrolls to the claim list (adopted 2026-12-21) */
+.toClaim {
+  width: 100%;
+}
+/* its place kept while nobody is offline, after the guest started on the form */
+.keptPlace {
+  visibility: hidden;
 }
 
 /* ── waiting: your avatar and name, the status, then the head count; centred in the height left ── */

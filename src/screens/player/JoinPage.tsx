@@ -34,6 +34,7 @@ export function JoinPage({ players, online, joinOpen, ownId, status, onJoin, onE
   const avatarLabel = useId();
   const nickId = useId();
   const hintId = useId();
+  const claimSection = useRef<HTMLElement>(null);
   const claimTitle = useRef<HTMLParagraphElement>(null);
 
   // Checked against the other players: while this phone's own join lands, the first of the two
@@ -61,10 +62,11 @@ export function JoinPage({ players, online, joinOpen, ownId, status, onJoin, onE
 
   // someone who joined before, on this phone or another, is offered their name before a new player
   const toClaimList = () => {
+    const section = claimSection.current;
     const title = claimTitle.current;
-    if (!title) return;
+    if (!section || !title) return;
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    title.parentElement?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+    section.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
     title.focus({ preventScroll: true });
   };
 
@@ -153,7 +155,7 @@ export function JoinPage({ players, online, joinOpen, ownId, status, onJoin, onE
           <p className={styles.messageText}>{joinErrorMessage('game-started')}</p>
         </section>
       )}
-      <ClaimList players={offline} onClaim={onClaim} titleRef={claimTitle} />
+      <ClaimList players={offline} onClaim={onClaim} sectionRef={claimSection} titleRef={claimTitle} />
     </PhoneShell>
   );
 }

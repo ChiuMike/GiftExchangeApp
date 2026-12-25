@@ -8,12 +8,13 @@ import styles from './player.module.css';
 interface ClaimListProps {
   players: Player[]; // the offline players, in join order
   onClaim: (playerId: PlayerId) => void;
-  titleRef?: Ref<HTMLParagraphElement>; // the join page's 找回自己 pointer scrolls here and focuses it
+  sectionRef?: Ref<HTMLElement>; // the join page's 找回自己 pointer scrolls here
+  titleRef?: Ref<HTMLParagraphElement>; // and focuses this
 }
 
 // join-phone.html: someone who joined before on another phone (or cleared it) taps their name to
 // come back as that player. Nothing to show when every player is online.
-export function ClaimList({ players, onClaim, titleRef }: ClaimListProps) {
+export function ClaimList({ players, onClaim, sectionRef, titleRef }: ClaimListProps) {
   const [picked, setPicked] = useState<PlayerId | null>(null);
   const titleId = useId();
   // If that player comes back online (or is kicked) before the answer, forget the pick for good, so
@@ -24,7 +25,7 @@ export function ClaimList({ players, onClaim, titleRef }: ClaimListProps) {
   const asking = players.find((p) => p.id === kept) ?? null;
   if (players.length === 0) return null;
   return (
-    <section className={styles.claim} aria-labelledby={titleId}>
+    <section ref={sectionRef} className={styles.claim} aria-labelledby={titleId}>
       <p ref={titleRef} className={styles.claimTitle} id={titleId} tabIndex={-1}>已經加入過？點你的名字回到房間</p>
       <ul className={styles.claimList}>
         {players.map((p) => (

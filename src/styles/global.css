@@ -20,10 +20,6 @@ input {
   color: inherit;
 }
 
-button {
-  cursor: pointer;
-}
-
 [hidden] {
   display: none !important;
 }
@@ -33,6 +29,7 @@ button {
    "shrink" = no shadow. [data-pressed] is set by components/pressFeedback.ts (held at least
    100 ms, so a quick tap shows) and by the host's arrow keys. Disabled buttons never move. */
 button {
+  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 [data-press] {

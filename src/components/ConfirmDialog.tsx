@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { Modal } from './Modal';
 import styles from './ConfirmDialog.module.css';
+import dialog from './dialogButtons.module.css';
 
 interface ConfirmDialogProps {
   question: string; // the heading, and the dialog's name
@@ -24,8 +25,8 @@ export function ConfirmDialog({ question, note, art, confirmLabel, cancelLabel =
       <h2 className={styles.question}>{question}</h2>
       <p className={styles.note} id={noteId}>{note}</p>
       <div className={styles.actions}>
-        <button data-press="sink" className={styles.btn} type="button" onClick={onCancel}>{cancelLabel}</button>
-        <button data-press="sink" className={`${styles.btn} ${styles.btnPrimary}`} type="button" onClick={onConfirm}>{confirmLabel}</button>
+        <button data-press="sink" className={dialog.btn} type="button" onClick={onCancel}>{cancelLabel}</button>
+        <button data-press="sink" className={`${dialog.btn} ${dialog.btnPrimary}`} type="button" onClick={onConfirm}>{confirmLabel}</button>
       </div>
     </Modal>
   );

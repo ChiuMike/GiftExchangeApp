@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import styles from './player.module.css';
 
 // waiting-phone.html ?v=welcome: shown after the home page brought a reopened phone back into its
@@ -5,11 +6,12 @@ import styles from './player.module.css';
 // does (adopted 2026-12-21): this phone goes back to the join page, and the player stays in the room
 // to be claimed later.
 export function ResumeBanner({ nickname, onLeave }: { nickname: string; onLeave: () => void }) {
+  const noteId = useId();
   return (
     <section className={styles.welcome} aria-label="歡迎回來">
       <p className={styles.welcomeText}>歡迎回來，{nickname}</p>
-      <button data-press="sink" className={styles.btnSmall} type="button" onClick={onLeave}>不是我／離開房間</button>
-      <p className={styles.welcomeNote}>
+      <button data-press="sink" className={styles.btnSmall} type="button" aria-describedby={noteId} onClick={onLeave}>不是我／離開房間</button>
+      <p className={styles.welcomeNote} id={noteId}>
         {/* a name inside a sentence has spaces round it, as in 「我是 小明」 */}
         如果你不是 {nickname}，按「不是我／離開房間」回到加入頁。{nickname} 會留在房間裡，之後可以再找回來。
       </p>

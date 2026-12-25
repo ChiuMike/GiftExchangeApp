@@ -1,22 +1,16 @@
 import { expect, test } from '@playwright/test';
+import { connectionSwitch } from './helpers';
 
 const NOTICE = '連線中斷，重新連線中…';
 
-test('the host says so while its connection is down, and stops once it is back', async ({ page: host, context }) => {
-  // setOffline makes the SDK drop its socket, but WebKit still lets a new WebSocket open while
-  // "offline": the route refuses those, as a real cut would.
-  let cutOff = false;
-  await host.routeWebSocket(/:9000\/\.ws/, (ws) => {
-    if (cutOff) void ws.close();
-    else ws.connectToServer();
-  });
+test('the host says so while its connection is down, and stops once it is back', async ({ page: host }) => {
+  const cutHost = await connectionSwitch(host);
   await host.goto('');
   await host.getByRole('button', { name: '建立房間' }).click();
   await expect(host.getByTestId('room-code')).toHaveText(/^[A-Z0-9]{4}$/);
   await expect(host.getByText(NOTICE)).toHaveCount(0);
 
-  cutOff = true;
-  await context.setOffline(true);
+  await cutHost(true);
   const cut = Date.now();
   await expect(host.getByText(NOTICE)).toBeVisible();
   // below the toolbar, and clear of it
@@ -26,8 +20,7 @@ test('the host says so while its connection is down, and stops once it is back',
   await host.screenshot({ path: `test-results/connection-${test.info().project.name}.png` });
   await host.waitForTimeout(Math.max(0, 3000 - (Date.now() - cut)));
 
-  cutOff = false;
-  await context.setOffline(false);
+  await cutHost(false);
   await expect(host.getByText(NOTICE)).toHaveCount(0, { timeout: 30_000 });
 });
 

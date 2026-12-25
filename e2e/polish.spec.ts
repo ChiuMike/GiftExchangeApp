@@ -111,6 +111,8 @@ test('the welcome-back banner says what 不是我 does', async ({ browser, page:
   const banner = a.page.getByRole('region', { name: '歡迎回來' });
   await expect(banner).toBeVisible(WAIT);
   await expect(banner).toContainText('如果你不是 小明，按「不是我／離開房間」回到加入頁。小明 會留在房間裡，之後可以再找回來。');
+  await expect(banner.getByRole('button', { name: '不是我／離開房間' }))
+    .toHaveAccessibleDescription('如果你不是 小明，按「不是我／離開房間」回到加入頁。小明 會留在房間裡，之後可以再找回來。');
 });
 
 test('改在這裡控制 says what happens to the other window', async ({ browser, page: host }) => {
@@ -142,6 +144,56 @@ test('a successful copy says so, and a later failure takes it back', async ({ pa
   await host.getByRole('button', { name: '複製' }).click();
   await expect(host.getByRole('alert')).toHaveText(/請手動複製/);
   await expect(done).toBeHidden();
+});
+
+test('a copy that works after a failed one masks the URL again, announced in the same status line', async ({ page: host }) => {
+  await createRoom(host);
+  await host.getByRole('button', { name: '設定' }).click();
+  const status = host.getByRole('dialog').getByRole('status');
+  await expect(status).toHaveText(''); // there before any copy, so a screen reader hears the change
+  await status.evaluate((el) => el.setAttribute('data-seen', ''));
+  const urlBox = host.getByTestId('takeover-url');
+  const clipboard = (works: boolean) => host.evaluate((ok) => {
+    navigator.clipboard.writeText = () => (ok ? Promise.resolve() : Promise.reject(new Error('refused')));
+  }, works);
+
+  await clipboard(false);
+  await host.getByRole('button', { name: '複製' }).click();
+  await expect(host.getByRole('alert')).toHaveText(/請手動複製/);
+  await expect(urlBox).not.toHaveText(/••••/);
+
+  await clipboard(true);
+  await host.getByRole('button', { name: '複製' }).click();
+  await expect(status).toContainText('已複製。');
+  await expect(status).toHaveAttribute('data-seen', '');
+  await expect(urlBox).toHaveText(/hostKey=••••$/);
+  await expect(host.getByRole('alert')).toHaveCount(0);
+});
+
+test('on a 375-wide phone the join error does not end on a lone character', async ({ browser, page: host }) => {
+  const code = await createRoom(host);
+  const a = await newPhone(browser);
+  contexts.push(a.context);
+  await joinAs(a.page, code, '小明', 'a01');
+  const b = await newPhone(browser);
+  contexts.push(b.context);
+  await b.page.setViewportSize({ width: 375, height: 667 });
+  await b.page.goto(`?room=${code}`);
+  await fillJoin(b.page, '小明', 'a02');
+  const alert = b.page.getByRole('alert');
+  await expect(alert).toHaveText(/這個暱稱有人用了，換一個吧/);
+  const lastLine = await alert.evaluate(async (el) => {
+    await document.fonts.ready;
+    const text = el.lastChild!; // the sentence, after the 「!」 mark
+    const tops = Array.from({ length: text.textContent!.length }, (_, i) => {
+      const range = document.createRange();
+      range.setStart(text, i);
+      range.setEnd(text, i + 1);
+      return Math.round(range.getBoundingClientRect().top);
+    });
+    return tops.filter((top) => top === tops[tops.length - 1]).length;
+  });
+  expect(lastLine).toBeGreaterThan(1);
 });
 
 test('the lobby counts offline players', async ({ browser, page: host }) => {
@@ -177,6 +229,18 @@ test('20 players fit the lobby', async ({ browser, page: host }) => {
   await expect(offlineCount).toBeVisible(WAIT);
 
   const box = async (l: ReturnType<Page['locator']>) => (await l.boundingBox())!;
+  // the 10-character name is on an online card, and all of its text is inside that card
+  const longCard = host.locator('[data-testid^="player-"]').filter({ hasText: '十個字的長暱稱名字啊' });
+  await expect(longCard).toHaveAttribute('data-offline', 'false');
+  const spill = await longCard.evaluate((el) => {
+    const card = el.getBoundingClientRect();
+    const name = [...el.querySelectorAll('*')].find((c) => c.textContent === '十個字的長暱稱名字啊')!;
+    const range = document.createRange();
+    range.selectNodeContents(name);
+    const text = range.getBoundingClientRect();
+    return Math.max(card.left - text.left, card.top - text.top, text.right - card.right, text.bottom - card.bottom);
+  });
+  expect(spill).toBeLessThanOrEqual(0);
   const stage = await box(host.locator('main'));
   const cards = await Promise.all((await host.locator('[data-testid^="player-"]').all()).map(box));
   expect(cards).toHaveLength(20);
