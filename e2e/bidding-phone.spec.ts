@@ -4,7 +4,10 @@ import { adminDb, bidButton, biddingRoom, playerIdOf, publicOf, type BiddingRoom
 
 const WAIT = { timeout: 15_000 };
 const KINDS = ['+50', '+100', '+500', 'allin'] as const;
-const SHORT_SCREENS = [{ width: 390, height: 664 }, { width: 375, height: 548 }] as const;
+// the two short sizes, and a larger phone's, just over the 700 px where the page changes its sizes
+const SCREENS = [{ width: 390, height: 664 }, { width: 375, height: 548 }, { width: 412, height: 732 }];
+// with the welcome-back strip on the page, one more size in the 700s
+const RESUMED_SCREENS = [...SCREENS, { width: 393, height: 750 }];
 
 const price = (page: Page) => page.getByTestId('bid-price');
 const myBid = (page: Page) => page.getByTestId('my-bid');
@@ -64,18 +67,25 @@ test('one bid: the bidder is told they are top, the others see the price and can
   });
 });
 
-test('全押 asks first: 取消 sends nothing, confirming bids the wallet, and 全押跟價 ties it', async ({ browser, page: host }) => {
+test('取消 on the all-in question sends nothing', async ({ browser, page: host }) => {
+  await inRoom(biddingRoom(browser, host), async ({ code, bidders: [a] }) => {
+    await expect(bidButton(a.page, 'allin')).toBeVisible(WAIT);
+    await hostLeaves(host);
+    await bidButton(a.page, 'allin').click();
+    await confirmAllIn(a.page).getByRole('button', { name: '取消' }).click();
+    await expect(confirmAllIn(a.page)).toBeHidden();
+    await bidButton(a.page, '+50').click(); // sent after anything 取消 sent
+    await expect.poll(async () => (await intents(code)).some((i) => i.kind === 'plus50')).toBe(true);
+    expect((await intents(code)).map((i) => i.kind)).toEqual(['plus50']);
+  });
+});
+
+test('全押 asks first: confirming bids the wallet, and 全押跟價 ties it', async ({ browser, page: host }) => {
   await inRoom(biddingRoom(browser, host), async ({ code, bidders: [a, b] }) => {
     await bidButton(a.page, 'allin').click();
     await expect(confirmAllIn(a.page)).toContainText('拍到就花光，不能再標別的了');
-    await confirmAllIn(a.page).getByRole('button', { name: '取消' }).click();
-    await expect(confirmAllIn(a.page)).toBeHidden();
-    await expect(bidButton(a.page, 'allin')).toBeEnabled();
-
-    await bidButton(a.page, 'allin').click();
     await confirmAllIn(a.page).getByRole('button', { name: '確定全押' }).click();
     await expect(price(a.page)).toHaveAttribute('data-price', '1000', WAIT);
-    // one bid in all: the cancelled one was never sent
     await expect.poll(async () => ((await publicOf(code, 'bid')) as { count: number }).count).toBe(1);
 
     await expect(b.page.getByText('錢不夠再加價了')).toBeVisible(WAIT);
@@ -97,6 +107,20 @@ test('the all-in question closes by itself when the lot ends', async ({ browser,
     await host.getByRole('button', { name: '提早流標' }).click();
     await host.getByRole('alertdialog', { name: '提早流標？' }).getByRole('button', { name: '提早流標' }).click();
     await expect(confirmAllIn(a.page)).toBeHidden({ timeout: 5_000 });
+  });
+});
+
+test('the all-in question closes when 全押 can no longer be bid, and stays closed', async ({ browser, page: host }) => {
+  await inRoom(biddingRoom(browser, host), async ({ code, bidders: [a] }) => {
+    await bidButton(a.page, 'allin').click();
+    await expect(confirmAllIn(a.page)).toBeVisible();
+    // the price passes the wallet: with equal wallets no real bid can do that on a first lot
+    await adminDb(`rooms/${code}/public/bid/price`, { method: 'PUT', body: 1100 });
+    await expect(bidButton(a.page, 'allin')).toBeDisabled();
+    await expect(confirmAllIn(a.page)).toBeHidden();
+    await adminDb(`rooms/${code}/public/bid/price`, { method: 'PUT', body: 0 });
+    await expect(bidButton(a.page, 'allin')).toBeEnabled();
+    await expect(confirmAllIn(a.page)).toBeHidden();
   });
 });
 
@@ -158,9 +182,9 @@ test('a phone that already won watches the next lot', async ({ browser, page: ho
   });
 });
 
-// Everything needed to bid is on screen without scrolling, at the two short sizes real phones have.
-async function expectFits(page: Page) {
-  for (const size of SHORT_SCREENS) {
+// Everything needed to bid is on screen without scrolling, at sizes real phones have.
+async function expectFits(page: Page, screens = SCREENS) {
+  for (const size of screens) {
     await page.setViewportSize(size);
     await page.evaluate(() => window.scrollTo(0, 0));
     for (const kind of KINDS) {
@@ -210,6 +234,6 @@ test('a reopened phone is where it was', async ({ browser, page: host }) => {
     // brought back by the home page: the welcome strip must not push the buttons off a short screen
     await again.goto(`?room=${code}&resumed=1`);
     await expect(again.getByText('歡迎回來')).toBeAttached(WAIT);
-    await expectFits(again);
+    await expectFits(again, RESUMED_SCREENS);
   });
 });

@@ -42,6 +42,8 @@ export function BiddingPage({ code, playerId, lot, bid, me, won, banner }: Biddi
   const [ownerPresses, setOwnerPresses] = useState(0); // 0: no toast
   const view = bidView({ money: me.money, price: bid.price, count: bid.count, status: me.bidStatus });
   const own = me.giftNo === lot.giftNo;
+  // 確定全押 is never a dead button: the question goes once the all-in cannot be bid, and does not come back
+  if (asking && !view.enabled.allin) setAsking(false);
 
   const send = (kind: BidKind) => {
     sendBid(getFirebase().db, code, { playerId, kind, seq: bid.seq })

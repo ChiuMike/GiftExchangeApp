@@ -7,6 +7,10 @@
   flex-direction: column;
   gap: var(--space-4);
 }
+/* the welcome-back strip goes under the controls, so it cannot push the buttons off the screen */
+.banner {
+  order: 1;
+}
 .num {
   font-family: var(--font-display);
   font-weight: 700;
@@ -276,9 +280,5 @@
   .allin {
     height: 56px;
     font-size: 22px;
-  }
-  /* the welcome-back strip goes under the controls, so it cannot push the buttons off the screen */
-  .banner {
-    order: 1;
   }
 }
