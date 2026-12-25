@@ -118,22 +118,51 @@ export async function startBidding(host: Page): Promise<void> {
   await expect(host.getByTestId('bid-board')).toBeVisible();
 }
 
-// A bid intent written the way a phone writes it, through the admin connection (the phone bidding page does
-// not exist yet). The bidder is read from the room's full state, which only a test may do: someone who is
-// not the owner of the gift on stage and so is allowed to bid (the sole leader may not bid again: use who = 1).
-export async function adminBid(code: string, kind: 'plus50' | 'plus100' | 'plus500' | 'allin' = 'plus50', who = 0): Promise<void> {
+export type Phone = Awaited<ReturnType<typeof newPhone>>;
+
+export interface BiddingRoom {
+  code: string;
+  bidders: [Phone, Phone]; // the two who did not bring the gift on stage
+  owner: Phone; // the one who did
+  close: () => Promise<unknown>;
+}
+
+// A host on the bidding screen of the first lot, with three phones in the room (阿明, 小美, 大雄), each on its
+// own bidding page. Which of them brought the gift on stage is read from the room's full state, which only a
+// test may do.
+export async function biddingRoom(browser: Browser, host: Page): Promise<BiddingRoom> {
+  await host.goto('');
+  await host.getByRole('button', { name: '建立房間' }).click();
+  const code = ((await host.getByTestId('room-code').textContent()) ?? '').trim();
+  const phones: Phone[] = [];
+  for (const [i, name] of ['阿明', '小美', '大雄'].entries()) {
+    const phone = await newPhone(browser);
+    await joinAs(phone.page, code, name, `a0${i + 1}`);
+    phones.push(phone);
+  }
+  await expect(host.getByTestId('joined-count')).toHaveText('已加入 3 人', { timeout: 15_000 });
+  await startBidding(host);
   const full = (await adminDb(`rooms/${code}/full`)) as {
     giftNo: Record<string, number>;
-    progress: { queue: number[]; pos: number; bid: { seq: number } };
+    progress: { queue: number[]; pos: number };
   };
   const onStage = full.progress.queue[full.progress.pos];
-  const bidder = Object.keys(full.giftNo).filter((id) => full.giftNo[id] !== onStage)[who]; // who: 0 and 1 are two different bidders
-  if (bidder === undefined) throw new Error('no one can bid');
-  // push ids sort by time; this key does too
-  await adminDb(`rooms/${code}/intents/-m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, {
-    method: 'PUT',
-    body: { type: 'bid', playerId: bidder, kind, seq: full.progress.bid.seq, at: { '.sv': 'timestamp' } },
-  });
+  const ids = await Promise.all(phones.map((p) => playerIdOf(p.page)));
+  const owns = ids.map((id) => full.giftNo[id] === onStage);
+  const [first, second] = phones.filter((_, i) => !owns[i]);
+  return {
+    code,
+    bidders: [first, second],
+    owner: phones[owns.indexOf(true)],
+    close: () => Promise.all(phones.map((p) => p.context.close())),
+  };
+}
+
+// One of the bid buttons on a phone: '+50', '+100', '+500' or 'allin' (全押／全押跟價).
+export function bidButton(page: Page, kind: '+50' | '+100' | '+500' | 'allin') {
+  return kind === 'allin'
+    ? page.getByRole('button', { name: /^全押/ })
+    : page.getByRole('button', { name: kind, exact: true });
 }
 
 // What the room's public node says right now (e.g. `phase`).

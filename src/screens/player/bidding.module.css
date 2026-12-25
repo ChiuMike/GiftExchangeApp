@@ -1,0 +1,284 @@
+/* Values from docs/design/phase-2/bidding-phone.html. The gift card is GiftUpPage's. */
+
+/* The mockup's column inside PhoneShell, so short screens can close its gaps up. */
+.page {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.num {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+/* the price and the countdown */
+.priceCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
+  background: var(--color-card);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+.priceLabel {
+  margin: 0 0 2px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--color-text-muted);
+}
+.price {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+.unit {
+  font-size: 28px;
+  font-weight: 900;
+}
+.priceNote {
+  margin: var(--space-1) 0 0;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* the bid controls sit low, under the thumb */
+.controls {
+  position: relative; /* the toast floats up from here */
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.bids {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-3);
+}
+.bidBtn,
+.allin {
+  font-family: var(--font-display);
+  font-weight: 700;
+  border: var(--stroke-lg) solid var(--color-outline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  --sink: 5px; /* = the shadow's length: how far a press moves it (global.css) */
+}
+.bidBtn {
+  height: 80px;
+  font-size: 30px;
+  background: var(--color-primary);
+}
+.allin {
+  height: 68px;
+  font-size: 26px;
+  background: var(--color-accent);
+}
+.bidBtn:disabled,
+.allin:disabled {
+  color: var(--color-disabled-text);
+  background: var(--color-disabled);
+  border-color: var(--color-disabled-text);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* why a button is grey: a bubble between the plus buttons and 全押, its tail pointing up at the button.
+   The row keeps its height with or without a bubble. */
+.why {
+  --why-bg: var(--color-card);
+  position: relative;
+  min-height: 44px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.whyBubble {
+  margin: 0;
+  padding: 6px var(--space-3);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+  background: var(--why-bg);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-md);
+}
+.why[data-at]::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: calc(50% - 7.5px); /* the middle: +100, or the whole row */
+  width: 15px;
+  height: 15px;
+  background: var(--why-bg);
+  border-top: var(--stroke-md) solid var(--color-outline);
+  border-left: var(--stroke-md) solid var(--color-outline);
+  transform: rotate(45deg);
+}
+/* only +500 is grey: the bubble on the right, the tail at the middle of the third column */
+.why[data-at="plus500"] {
+  justify-content: flex-end;
+}
+.why[data-at="plus500"]::before {
+  left: auto;
+  right: calc((100% - 2 * var(--space-3)) / 6 - 7.5px);
+}
+.why[data-tone="top"] {
+  --why-bg: var(--color-success-soft);
+}
+.why[data-tone="tied"] {
+  --why-bg: var(--color-accent-soft);
+}
+/* these two say where you stand: one size up */
+.why[data-tone="top"] .whyBubble,
+.why[data-tone="tied"] .whyBubble {
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.myBid {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+}
+.empty {
+  visibility: hidden; /* keeps its place, so nothing moves when the first bid is made */
+}
+
+/* already has a gift: a card where the buttons were */
+.done {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--color-card);
+  border: var(--stroke-md) solid var(--color-outline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+.doneIcon {
+  flex: none;
+  font-size: 40px;
+  line-height: 1;
+}
+.doneText {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+/* the owner's private toast: over the buttons, taking no room */
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + var(--space-3));
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-5);
+  font-size: 18px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: var(--color-text-on-dark);
+  background: var(--color-text);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-float);
+  transform: translateX(-50%);
+  animation: toast-pop 2.6s ease-out both;
+}
+.toastIcon {
+  font-size: 22px;
+  line-height: 1;
+}
+@keyframes toast-pop {
+  0% { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.92); }
+  10%, 82% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(0) scale(1); }
+}
+@keyframes toast-fade {
+  0%, 100% { opacity: 0; }
+  8%, 85% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation-name: toast-fade;
+  }
+}
+
+/* the all-in question, in Modal's phone card: low, so 確定 is near the 全押 just pressed */
+.dialog {
+  align-self: end;
+  margin-bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+  max-width: 398px;
+  text-align: center;
+}
+.dialogQ {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.35;
+}
+.dialogNote {
+  margin: var(--space-2) 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--color-text-muted);
+}
+.dialogActions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+.cancel,
+.confirm {
+  flex: 1;
+  height: 64px;
+  font-size: 24px;
+  font-weight: 900;
+  border: var(--stroke-lg) solid var(--color-outline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  --sink: 5px;
+}
+.cancel {
+  background: var(--color-card);
+}
+.confirm {
+  background: var(--color-accent);
+}
+
+/* shorter screens (an iPhone SE's 667, and less with the browser's bars): close up, smaller buttons */
+@media (max-height: 700px) {
+  .page {
+    gap: var(--space-3);
+  }
+  .controls {
+    gap: 10px;
+  }
+  .bidBtn {
+    height: 64px;
+    font-size: 26px;
+  }
+  .allin {
+    height: 56px;
+    font-size: 22px;
+  }
+  /* the welcome-back strip goes under the controls, so it cannot push the buttons off the screen */
+  .banner {
+    order: 1;
+  }
+}

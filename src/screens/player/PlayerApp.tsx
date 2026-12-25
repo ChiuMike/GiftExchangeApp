@@ -8,6 +8,7 @@ import { trackPresence } from '../../net/presence';
 import { newId } from '../../session/newId';
 import { clearPlayerSession, loadPlayerSession, savePlayerSession, type PlayerSession } from '../../session/storage';
 import { AuctionStartPage } from './AuctionStartPage';
+import { BiddingPage } from './BiddingPage';
 import { GiftUpPage } from './GiftUpPage';
 import { joinStatus } from './joinStatus';
 import { JoinPage } from './JoinPage';
@@ -146,6 +147,14 @@ export function PlayerApp({ code, resumed }: PlayerAppProps) {
       return pub.data.lot !== null
         ? <GiftUpPage lot={pub.data.lot} money={money ?? 0} banner={banner} />
         : <LoadingPage />;
+    case 'bidding': {
+      const { lot, bid, holders } = pub.data;
+      return lot !== null && bid !== null && playerId !== null && priv.status === 'ready'
+        // a new bidding is a new page: no question or toast outlives its lot
+        ? <BiddingPage key={bid.seq} code={code} playerId={playerId} lot={lot} bid={bid} me={priv.data}
+            won={holders[playerId]} banner={banner} />
+        : <LoadingPage />;
+    }
     default:
       return <PhasePage phase={pub.data.phase} money={money ?? 0} banner={banner} />;
   }

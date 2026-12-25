@@ -9,6 +9,10 @@
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
 }
+.picture {
+  flex: none;
+  display: flex;
+}
 .giftInfo {
   min-width: 0;
   flex: 1;
@@ -87,4 +91,30 @@
 /* a clause breaks after its comma rather than in the middle */
 .nb {
   display: inline-block;
+}
+
+/* bidding-phone.html has no picture-less card: on a very short screen the bid buttons need the room, so the
+   card is one line of text (the lot label already says 流標重拍) */
+@media (max-height: 599.98px) {
+  .collapses {
+    padding: var(--space-2) var(--space-3);
+  }
+  .collapses .picture,
+  .collapses .roundTag,
+  .collapses .roundNote {
+    display: none;
+  }
+  .collapses .giftInfo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+  .collapses .lot {
+    margin: 0;
+  }
+  .collapses .giftTitle {
+    font-size: 18px;
+    white-space: nowrap;
+  }
 }

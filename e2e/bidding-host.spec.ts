@@ -1,28 +1,10 @@
-import { expect, test, type Browser, type Page } from '@playwright/test';
-import type { AvatarId } from '../src/game/types';
-import { adminBid, joinAs, newPhone, publicOf, startBidding } from './helpers';
+import { expect, test, type Page } from '@playwright/test';
+import { bidButton, biddingRoom, publicOf } from './helpers';
 
 const WAIT = { timeout: 15_000 };
 // For what 提早成交／提早流標 does: well short of the 15 s countdown, which would otherwise close the lot itself
 // inside the wait and pass the test with the button doing nothing.
 const AT_ONCE = { timeout: 5_000 };
-type Phone = Awaited<ReturnType<typeof newPhone>>;
-
-// A host on the bidding screen of the first lot, with three phones in the room.
-async function biddingRoom(browser: Browser, host: Page) {
-  await host.goto('');
-  await host.getByRole('button', { name: '建立房間' }).click();
-  const code = ((await host.getByTestId('room-code').textContent()) ?? '').trim();
-  const phones: Phone[] = [];
-  for (const [i, name] of ['阿明', '小美', '大雄'].entries()) {
-    const phone = await newPhone(browser);
-    await joinAs(phone.page, code, name, `a${String(i + 1).padStart(2, '0')}` as AvatarId);
-    phones.push(phone);
-  }
-  await expect(host.getByTestId('joined-count')).toHaveText('已加入 3 人', WAIT);
-  await startBidding(host);
-  return { code, close: () => Promise.all(phones.map((p) => p.context.close())) };
-}
 
 const closeNow = (host: Page, name: string | RegExp) => host.getByRole('button', { name });
 
@@ -39,7 +21,7 @@ test('bidding starts with no bids, one bid changes the lines and the price, › 
     await next.hover();
     await expect(host.getByRole('tooltip').filter({ hasText: '倒數結束後才能按下一件' })).toHaveCSS('opacity', '1');
 
-    await adminBid(room.code);
+    await bidButton(room.bidders[0].page, '+50').click();
     await expect(host.getByTestId('bid-count')).toHaveText('1 次出價', WAIT);
     await expect(host.getByTestId('bid-status')).toHaveText('還可以加價！');
     await expect(host.getByTestId('bid-price')).toHaveAttribute('data-price', '50');
@@ -54,14 +36,14 @@ test('bidding starts with no bids, one bid changes the lines and the price, › 
 test('提早成交 asks first with the live price, then sells the lot', async ({ browser, page: host }) => {
   const room = await biddingRoom(browser, host);
   try {
-    await adminBid(room.code);
+    await bidButton(room.bidders[0].page, '+50').click();
     await expect(host.getByTestId('bid-count')).toHaveText('1 次出價', WAIT);
     await closeNow(host, '提早成交（目前最高價）').click();
     const dialog = host.getByRole('alertdialog', { name: '提早成交？' });
     await expect(dialog).toContainText('現在就以 50 元成交，不等倒數');
 
     // the text follows the live state while the question is open
-    await adminBid(room.code, 'plus100', 1);
+    await bidButton(room.bidders[1].page, '+100').click();
     await expect(dialog).toContainText('現在就以 150 元成交，不等倒數', WAIT);
 
     await dialog.getByRole('button', { name: '先不要' }).click();
@@ -94,7 +76,7 @@ test('the countdown runs out with a bid in: the lot sells without a press, and a
   test.setTimeout(60_000);
   const room = await biddingRoom(browser, host);
   try {
-    await adminBid(room.code);
+    await bidButton(room.bidders[0].page, '+50').click();
     await expect(host.getByTestId('bid-count')).toHaveText('1 次出價', WAIT);
     const seconds = async () => Number(await host.getByTestId('countdown').getAttribute('data-seconds'));
     await expect.poll(seconds, { timeout: 5_000 }).toBeLessThanOrEqual(14);
