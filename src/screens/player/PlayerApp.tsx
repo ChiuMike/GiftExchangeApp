@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 
 import { dropResumed, navigate } from '../../app/route';
 import { saleKey, useSaleConfetti } from '../../components/useSaleConfetti';
 import type { JoinRequest, PlayerId } from '../../game/types';
+import { withDeadline } from '../../net/deadline';
 import { getFirebase } from '../../net/firebase';
 import { usePresence, usePrivate, usePublic } from '../../net/hooks';
 import { sendIntent } from '../../net/intents';
@@ -38,7 +39,9 @@ interface PlayerAppProps {
 // only sends intents; the host answers them.
 export function PlayerApp({ code, resumed }: PlayerAppProps) {
   const [session, setSession] = useState(() => sessionFor(code));
-  const [pendingAttempt, setPendingAttempt] = useState<string | null>(null); // the last 加入, until a reload
+  // The last 加入, until a reload. unsent: it could not be sent (or not yet), so it is no longer waited on.
+  const [lastJoin, setLastJoin] = useState<{ attempt: string; unsent: boolean } | null>(null);
+  const pendingAttempt = lastJoin !== null && !lastJoin.unsent ? lastJoin.attempt : null;
   const playerId = session?.playerId ?? null;
   const pub = usePublic(code);
   const priv = usePrivate(code, playerId);
@@ -57,7 +60,7 @@ export function PlayerApp({ code, resumed }: PlayerAppProps) {
   const forget = () => {
     if (sessionFor(code) !== null) clearPlayerSession(); // never another room's player
     setSession(null);
-    setPendingAttempt(null);
+    setLastJoin(null);
   };
 
   const status = joinStatus(pendingAttempt, priv);
@@ -66,17 +69,17 @@ export function PlayerApp({ code, resumed }: PlayerAppProps) {
     const id = playerId ?? newId();
     const attempt = newId();
     remember(id);
-    setPendingAttempt(attempt);
-    sendIntent(getFirebase().db, code, { type: 'join', attempt, playerId: id, ...form }).catch((e: unknown) => {
+    setLastJoin({ attempt, unsent: false });
+    withDeadline(sendIntent(getFirebase().db, code, { type: 'join', attempt, playerId: id, ...form })).catch((e: unknown) => {
       console.error('join: could not send', e);
-      setPendingAttempt((a) => (a === attempt ? null : a)); // let them press 加入 again
+      setLastJoin((j) => (j?.attempt === attempt ? { attempt, unsent: true } : j)); // let them press 加入 again
     });
   };
   const onEdit = () => {
-    if (status.kind === 'failed') setPendingAttempt(null); // the answer was for the old form
+    if (status.kind === 'failed') setLastJoin(null); // the answer was for the old form
   };
   const claim = (id: PlayerId) => {
-    setPendingAttempt(null);
+    setLastJoin(null);
     remember(id);
   };
   const leave = () => {
@@ -91,8 +94,9 @@ export function PlayerApp({ code, resumed }: PlayerAppProps) {
   // Ended keeps the saved player, so a reload shows 派對結束了 again; 回首頁 forgets it.
   let screen = playerScreen(pub, priv, session !== null || seen);
   // The first 加入 saves a new player id, so its private state loads from scratch for a moment:
-  // keep the join page (showing 加入中…) rather than flash 連線中….
-  if (screen === 'loading' && pub.status === 'ready' && pendingAttempt !== null) screen = 'join';
+  // keep the join page (showing 加入中…) rather than flash 連線中…. With no connection it never loads, so
+  // the join page also stays once the send has been given up on.
+  if (screen === 'loading' && pub.status === 'ready' && lastJoin !== null) screen = 'join';
   const roomThere = pub.status === 'ready';
 
   // Online while there is a saved player and the room is there: the rules refuse marks under a deleted

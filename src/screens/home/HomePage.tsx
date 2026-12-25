@@ -2,6 +2,7 @@ import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import { get, ref } from 'firebase/database';
 import { navigate } from '../../app/route';
 import { isRoomCode } from '../../game/roomCode';
+import { withDeadline } from '../../net/deadline';
 import { getFirebase } from '../../net/firebase';
 import { normalizePublic } from '../../net/hooks';
 import { P } from '../../net/paths';
@@ -44,7 +45,7 @@ export function HomePage() {
     setCreateFailed(false);
     try {
       const { db } = getFirebase();
-      const { code: room, hostKey } = await createRoom(db);
+      const { code: room, hostKey } = await withDeadline(createRoom(db));
       saveHostKey(room, hostKey);
       // Spec §9: creating a room also deletes rooms idle for more than a day. In the background: a failed
       // sweep never holds up the new room, and the new room's fresh activity keeps it out of the sweep.
