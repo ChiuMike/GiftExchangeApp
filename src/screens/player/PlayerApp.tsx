@@ -17,7 +17,7 @@ import { KickedPage, LoadingPage } from './KickedPage';
 import { NumbersPage } from './NumbersPage';
 import { playerScreen } from './playerScreen';
 import { ResumeBanner } from './ResumeBanner';
-import { PhasePage } from './PhasePage';
+import { ResultsPage } from './ResultsPage';
 import { SoldPage } from './SoldPage';
 import { WaitingPage } from './WaitingPage';
 
@@ -166,7 +166,11 @@ export function PlayerApp({ code, resumed }: PlayerAppProps) {
             drawLost={priv.data.drawLost} playConfetti={playConfetti} banner={banner} />
         : <LoadingPage />;
     }
-    default:
-      return <PhasePage phase={pub.data.phase} money={money ?? 0} banner={banner} />;
+    case 'results': {
+      const { reveal } = pub.data;
+      return reveal !== null && playerId !== null && priv.status === 'ready'
+        ? <ResultsPage reveal={reveal} players={players} playerId={playerId} money={priv.data.money} banner={banner} />
+        : <LoadingPage />;
+    }
   }
 }

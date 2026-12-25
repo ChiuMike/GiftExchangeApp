@@ -19,7 +19,7 @@ import { HostElsewhere } from './HostElsewhere';
 import { HostGiftUp } from './HostGiftUp';
 import { HostLobby } from './HostLobby';
 import { HostNumbers } from './HostNumbers';
-import { HostPhase } from './HostPhase';
+import { HostResults } from './HostResults';
 import { HostSold } from './HostSold';
 import { randomSeed, useLotExpiry } from './useLotExpiry';
 import { MissingRoom } from './MissingRoom';
@@ -212,8 +212,9 @@ export function HostApp({ code }: { code: string }) {
             <HostSold pub={pub} online={online} labels={labels} playConfetti={playConfetti} onBack={onBack} onNext={onNext} />
           );
           break;
-        default:
-          screen = <HostPhase phase={phase} labels={labels} onBack={onBack} onNext={onNext} />;
+        case 'results':
+          screen = <HostResults pub={pub} labels={labels} onBack={onBack} onNext={onNext} />;
+          break;
       }
       // Only a window in control of the room shows the toolbar (spec §7).
       return (
