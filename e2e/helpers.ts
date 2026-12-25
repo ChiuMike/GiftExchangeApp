@@ -8,10 +8,11 @@ export const BASE_URL = 'http://127.0.0.1:5173/GiftExchangeApp/';
 export async function newPhone(
   browser: Browser,
   storageState?: string,
+  viewport: { width: number; height: number } = { width: 390, height: 664 },
 ): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext({
     baseURL: BASE_URL,
-    viewport: { width: 390, height: 844 },
+    viewport,
     isMobile: true,
     hasTouch: true,
     locale: 'zh-TW',
@@ -21,9 +22,9 @@ export async function newPhone(
   return { context, page };
 }
 
-export async function shot(page: Page, step: string, who: string): Promise<void> {
+export async function shot(page: Page, phase: 'phase-1' | 'phase-2', step: string, who: string): Promise<void> {
   const project = test.info().project.name;
-  await page.screenshot({ path: `test-results/roleplay/phase-1/${project}/${step}__${who}.png` });
+  await page.screenshot({ path: `test-results/roleplay/${phase}/${project}/${step}__${who}.png` });
 }
 
 export async function fillJoin(page: Page, nickname: string, avatar: AvatarId): Promise<void> {

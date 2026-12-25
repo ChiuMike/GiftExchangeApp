@@ -9,8 +9,8 @@ test('phase 1 role-play: one host screen, 12 phones', async ({ browser, page: ho
   test.setTimeout(300_000);
   const phones = new Map<string, { context: BrowserContext; page: Page }>();
   const shootAll = async (step: string) => {
-    await shot(host, step, 'host');
-    for (const [who, p] of phones) await shot(p.page, step, who);
+    await shot(host, 'phase-1', step, 'host');
+    for (const [who, p] of phones) await shot(p.page, 'phase-1', step, who);
   };
   const extra: BrowserContext[] = [];
 
@@ -41,7 +41,7 @@ test('phase 1 role-play: one host screen, 12 phones', async ({ browser, page: ho
     await expect(stray.page.getByRole('button', { name: '建立房間' })).toBeHidden();
     await expect(stray.page.getByRole('button', { name: '加入', exact: true })).toBeVisible();
     expect(new URL(stray.page.url()).search).toBe('');
-    await shot(stray.page, '01b-stray-session-stays-home', 'stray');
+    await shot(stray.page, 'phase-1', '01b-stray-session-stays-home', 'stray');
     await stray.context.close();
 
     // 2. joining; p01-p10 sequentially, p11 and p12 race for a11
@@ -97,7 +97,7 @@ test('phase 1 role-play: one host screen, 12 phones', async ({ browser, page: ho
     await expect(p11.page.getByTestId('screen-kicked')).toBeVisible();
     await p11.page.goto(`?room=${code}`);
     await expect(p11.page.getByTestId('screen-join')).toBeVisible(WAIT);
-    await shot(p11.page, '03b-kicked-rescan', 'p11');
+    await shot(p11.page, 'phase-1', '03b-kicked-rescan', 'p11');
 
     // 4. p03 drops and comes back with its saved storage
     const p03 = phones.get('p03')!;
@@ -107,7 +107,7 @@ test('phase 1 role-play: one host screen, 12 phones', async ({ browser, page: ho
     await p03.context.close();
     phones.delete('p03');
     await expect(host.getByTestId(`player-${p03Id}`)).toHaveAttribute('data-offline', 'true', WAIT);
-    await shot(host, '04a-p03-offline', 'host');
+    await shot(host, 'phase-1', '04a-p03-offline', 'host');
     const back = await newPhone(browser, statePath);
     phones.set('p03', back);
     await back.page.goto('');
@@ -168,7 +168,7 @@ test('phase 1 role-play: one host screen, 12 phones', async ({ browser, page: ho
     const hostKey = new URL(url!).searchParams.get('hostKey')!;
     await expect(urlBox).toHaveText(/hostKey=••••$/);
     expect(await urlBox.innerText()).not.toContain(hostKey);
-    await shot(host, '08a-settings', 'host');
+    await shot(host, 'phase-1', '08a-settings', 'host');
     const other = await browser.newContext({ baseURL: BASE_URL });
     extra.push(other);
     const otherHost = await other.newPage();
@@ -177,7 +177,7 @@ test('phase 1 role-play: one host screen, 12 phones', async ({ browser, page: ho
     await expect(otherHost.getByTestId('joined-count')).toHaveText('已加入 11 人', WAIT);
     await expect(host.getByText('主畫面已經在其他視窗開啟')).toBeVisible(WAIT);
     await shootAll('08b-takeover');
-    await shot(otherHost, '08b-takeover', 'host2');
+    await shot(otherHost, 'phase-1', '08b-takeover', 'host2');
 
     // 9. no host key
     const keyless = await browser.newContext({ baseURL: BASE_URL });
@@ -186,7 +186,7 @@ test('phase 1 role-play: one host screen, 12 phones', async ({ browser, page: ho
     await nokey.goto(`?room=${code}&role=host`);
     await expect(nokey.getByText('這台電腦沒有主持人權限')).toBeVisible(WAIT);
     await shootAll('09-no-host-key');
-    await shot(nokey, '09-no-host-key', 'host-nokey');
+    await shot(nokey, 'phase-1', '09-no-host-key', 'host-nokey');
   } finally {
     for (const c of extra) await c.close().catch(() => {});
     for (const p of phones.values()) await p.context.close().catch(() => {});
