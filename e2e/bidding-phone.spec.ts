@@ -4,8 +4,10 @@ import { adminDb, bidButton, biddingRoom, place, playerIdOf, publicOf, type Bidd
 
 const WAIT = { timeout: 15_000 };
 const KINDS = ['+50', '+100', '+500', 'allin'] as const;
-// the two short sizes, and a larger phone's, just over the 700 px where the page changes its sizes
-const SCREENS = [{ width: 390, height: 664 }, { width: 375, height: 548 }, { width: 412, height: 732 }];
+// the two short sizes, a larger phone's just over the 700 px where the page changes its sizes, and 600: the full
+// gift card does not fit there
+const SCREENS = [{ width: 390, height: 664 }, { width: 375, height: 548 }, { width: 412, height: 732 },
+  { width: 375, height: 600 }];
 // with the welcome-back strip on the page, one more size in the 700s
 const RESUMED_SCREENS = [...SCREENS, { width: 393, height: 750 }];
 
@@ -180,8 +182,8 @@ async function expectFits(page: Page, screens = SCREENS) {
       expect((await bidButton(page, kind).boundingBox())?.height).toBeGreaterThanOrEqual(56);
     }
     await expect(myBid(page)).toBeInViewport({ ratio: 1 });
-    // below 600 px of height the gift card is one line of text, without the picture
-    await expect(page.getByTestId('gift-picture')).toBeVisible({ visible: size.height >= 600 });
+    // below 616 px of height the gift card is one line of text, without the picture
+    await expect(page.getByTestId('gift-picture')).toBeVisible({ visible: size.height >= 616 });
     await expect(page.getByTestId('gift-title')).toBeVisible();
     await expect(page.getByTestId('lot-label')).toBeVisible();
   }

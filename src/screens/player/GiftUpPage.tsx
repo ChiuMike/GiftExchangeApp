@@ -11,7 +11,7 @@ interface GiftUpPageProps {
   banner?: ReactNode;
 }
 
-// The gift on stage, also at the top of the bidding page. collapses: below 600 px of height it is one line of
+// The gift on stage, also at the top of the bidding page. collapses: below 616 px of height it is one line of
 // text, without the picture (the bidding page needs the room for its buttons).
 export function GiftCard({ lot, collapses = false }: { lot: PublicLot; collapses?: boolean }) {
   return (

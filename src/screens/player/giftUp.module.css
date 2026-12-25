@@ -95,7 +95,8 @@
 
 /* bidding-phone.html has no picture-less card: on a very short screen the bid buttons need the room, so the
    card is one line of text (the lot label already says 流標重拍) */
-@media (max-height: 599.98px) {
+/* the full card needs 606 px of height on the bidding page, so it goes below 616 */
+@media (max-height: 615.98px) {
   .collapses {
     padding: var(--space-2) var(--space-3);
   }

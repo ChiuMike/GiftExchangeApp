@@ -161,13 +161,14 @@
     --raise: 16px;
   }
 }
-/* shorter screens: the controls' gap is 10 px there, and the sign is a size smaller */
+/* shorter screens: the sign is a size smaller, and flatter and lower than in the mockup (no padding above and below,
+   8 px over the buttons instead of the controls' 10): taking no room, it would cover the foot of the price's digits */
 @media (max-height: 700px) {
   .slot {
-    --rest: 10px;
+    --rest: var(--space-2);
   }
   .alert {
-    padding: var(--space-1) var(--space-4);
+    padding: 0 var(--space-4);
     font-size: 20px;
   }
 }

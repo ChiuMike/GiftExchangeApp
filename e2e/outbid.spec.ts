@@ -142,6 +142,10 @@ async function outbidAt1950({ bidders: [a, b] }: BiddingRoom, host: Page) {
   await settled(a.page);
 }
 
+type Box = { x: number; y: number; width: number; height: number };
+const apart = (a: Box, b: Box) =>
+  a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
+
 async function expectSantaClear(page: Page, sizes: readonly { width: number; height: number }[]) {
   for (const size of sizes) {
     await page.setViewportSize(size);
@@ -149,9 +153,7 @@ async function expectSantaClear(page: Page, sizes: readonly { width: number; hei
     const hat = (await santa(page).boundingBox())!;
     for (const [name, target] of [['price', price(page)], ['countdown', page.getByTestId('countdown')]] as const) {
       const box = (await target.boundingBox())!;
-      const clear = hat.x + hat.width <= box.x || box.x + box.width <= hat.x
-        || hat.y + hat.height <= box.y || box.y + box.height <= hat.y;
-      expect(clear, `${size.width}x${size.height} ${name}: santa ${JSON.stringify(hat)}, ${JSON.stringify(box)}`).toBe(true);
+      expect(apart(hat, box), `${size.width}x${size.height} ${name}: santa ${JSON.stringify(hat)}, ${JSON.stringify(box)}`).toBe(true);
     }
   }
 }
@@ -163,14 +165,58 @@ test('nothing covered on a tall phone: Santa clears a four-figure price and the 
   });
 });
 
-// KNOWN FAILURE, waiting for a design decision: the sign takes no room, so on a short screen there is none
-// between the price card and the buttons, and Santa (72 px) does not fit between 「元」 and the countdown
-// (34 px apart at 390 wide, 19 px at 375). Remove test.fail() with the fix.
-test('nothing covered on short screens: Santa clears a four-figure price and the countdown', async ({ browser, page: host }) => {
-  test.fail();
+// The box of the price's digits, without 「元」, as tall as their glyphs (the comma's tail hangs lowest): the
+// line box has empty room below them.
+const digitsBox = (page: Page) => price(page).evaluate(async (el) => {
+  await document.fonts.ready;
+  const text = el.firstChild!;
+  const range = document.createRange();
+  range.selectNodeContents(text);
+  const { left, width } = range.getBoundingClientRect();
+  const mark = document.createElement('span'); // an empty inline block sits on the baseline
+  mark.style.display = 'inline-block';
+  el.appendChild(mark);
+  const baseline = mark.getBoundingClientRect().top;
+  mark.remove();
+  const style = getComputedStyle(el);
+  const canvas = document.createElement('canvas').getContext('2d')!;
+  canvas.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  const ink = canvas.measureText(text.textContent!);
+  return {
+    x: left, width,
+    y: baseline - ink.actualBoundingBoxAscent, height: ink.actualBoundingBoxAscent + ink.actualBoundingBoxDescent,
+  };
+});
+
+// the seconds number inside the ring, not the ring
+const secondsBox = (page: Page) => page.getByTestId('countdown').locator('span').evaluate((el) => {
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const { x, y, width, height } = range.getBoundingClientRect();
+  return { x, y, width, height };
+});
+
+// On a short screen Santa may cover 「元」 and the ring's left edge (the user's decision, design doc §4.5), never
+// the price's digits or the seconds.
+test('on short screens neither Santa nor the sign covers the price or the seconds', async ({ browser, page: host }) => {
   await inRoom(biddingRoom(browser, host, '2,000'), async (r) => {
     await outbidAt1950(r, host);
-    await expectSantaClear(r.bidders[0].page, SCREENS);
+    const [a] = r.bidders;
+    for (const size of SCREENS) {
+      await a.page.setViewportSize(size);
+      await a.page.evaluate(() => window.scrollTo(0, 0));
+      // two digits, the widest the seconds get
+      await adminDb(`rooms/${r.code}/public/bid/deadline`, { method: 'PUT', body: Date.now() + 14_000 });
+      await expect(a.page.getByTestId('countdown')).toHaveAttribute('data-seconds', /^1\d$/);
+      const targets = { digits: await digitsBox(a.page), seconds: await secondsBox(a.page) };
+      const covers = { santa: santa(a.page), board: sign(a.page).getByRole('status') };
+      for (const [who, locator] of Object.entries(covers)) {
+        const top = (await locator.boundingBox())!;
+        for (const [what, box] of Object.entries(targets)) {
+          expect(apart(top, box), `${size.width}x${size.height} ${who} over ${what}: ${JSON.stringify(top)}, ${JSON.stringify(box)}`).toBe(true);
+        }
+      }
+    }
   });
 });
 
