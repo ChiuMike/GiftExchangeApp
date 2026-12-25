@@ -326,3 +326,25 @@ test('a phone among 16 long names: own card and wallet in view, the cue until th
     await context.close();
   }
 });
+
+// The results page is long and people scroll it: news on the same screen must not take them back to the top.
+test('a change of data on the results page keeps the scroll position', async ({ browser, page: host }) => {
+  const { code } = await seededRoom(host, 16, 14);
+  const { context, page } = await newPhone(browser);
+  try {
+    await context.addInitScript(
+      (saved) => localStorage.setItem('gift-auction:player', saved),
+      JSON.stringify({ room: code, playerId: idOf(0) }),
+    );
+    await page.goto(`?room=${code}`);
+    await expect(others(page)).toHaveCount(15, WAIT);
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => window.scrollTo(0, 300));
+    expect(await page.evaluate(() => window.scrollY)).toBe(300);
+    await adminDb(`rooms/${code}/private/${idOf(0)}/money`, { method: 'PUT', body: 123 });
+    await expect(page.getByText('💰 123', { exact: true })).toBeAttached(WAIT);
+    expect(await page.evaluate(() => window.scrollY)).toBe(300);
+  } finally {
+    await context.close();
+  }
+});

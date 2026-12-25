@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { navigate } from '../../app/route';
 import { saleKey, useSaleConfetti } from '../../components/useSaleConfetti';
 import type { JoinRequest, PlayerId } from '../../game/types';
@@ -16,7 +16,7 @@ import { JoinPage } from './JoinPage';
 import { KickedPage } from './KickedPage';
 import { LoadingPage } from './LoadingPage';
 import { NumbersPage } from './NumbersPage';
-import { playerScreen } from './playerScreen';
+import { playerScreen, type PlayerScreen } from './playerScreen';
 import { ResumeBanner } from './ResumeBanner';
 import { ResultsPage } from './ResultsPage';
 import { SoldPage } from './SoldPage';
@@ -112,66 +112,81 @@ export function PlayerApp({ code, resumed }: PlayerAppProps) {
     if (saved?.room === code && saved.playerId === playerId) clearPlayerSession();
   }, [screen, code, playerId]);
 
-  if (screen === 'missing-room' || screen === 'kicked' || screen === 'ended') {
-    return <KickedPage reason={screen} onHome={home} />;
-  }
-  if (screen === 'loading' || pub.status !== 'ready') return <LoadingPage />;
-  const { players, joinOpen } = pub.data;
-  if (screen === 'join') {
-    return (
-      <JoinPage
-        players={players}
-        online={online}
-        joinOpen={joinOpen}
-        ownId={playerId}
-        status={status}
-        onJoin={join}
-        onEdit={onEdit}
-        onClaim={claim}
-      />
-    );
-  }
-  // Joined. The public list and the private state arrive separately; wait for both.
-  const me = playerId !== null ? players[playerId] : undefined;
-  if (me === undefined) return <LoadingPage />;
-  const banner = resumed ? <ResumeBanner nickname={me.nickname} onLeave={leave} /> : undefined;
-  // null until this player's private state has loaded (the waiting page judges nothing before then)
-  const money = priv.status === 'ready' ? priv.data.money : null;
-  switch (screen) {
-    case 'lobby':
-      return <WaitingPage me={me} count={Object.keys(players).length} code={code} money={money} banner={banner} />;
-    case 'numbers':
-      // the number comes in the private state, a moment after the phase in the public one
-      return priv.status === 'ready' && priv.data.giftNo !== null
-        ? <NumbersPage giftNo={priv.data.giftNo} money={money ?? 0} banner={banner} />
-        : <LoadingPage />;
-    case 'auctionStart':
-      return <AuctionStartPage money={money ?? 0} banner={banner} />;
-    case 'giftUp':
-      return pub.data.lot !== null
-        ? <GiftUpPage lot={pub.data.lot} money={money ?? 0} banner={banner} />
-        : <LoadingPage />;
-    case 'bidding': {
-      const { lot, bid, holders } = pub.data;
-      return lot !== null && bid !== null && playerId !== null && priv.status === 'ready'
-        // a new bidding is a new page: no question or toast outlives its lot
-        ? <BiddingPage key={bid.seq} code={code} playerId={playerId} lot={lot} bid={bid} me={priv.data}
-            won={holders[playerId]} banner={banner} />
-        : <LoadingPage />;
+  // The screen the phone is showing. 連線中… is the gap between two screens, not one of them.
+  const page = renderPage();
+  const shown = page.type === LoadingPage ? null : screen;
+  const lastShown = useRef<PlayerScreen | null>(null);
+  // Every screen opens at its top: the phone swaps them inside one document, which keeps its scroll (the keyboard
+  // leaves the join page scrolled). Before paint, so the old position never shows.
+  useLayoutEffect(() => {
+    if (shown === null || shown === lastShown.current) return;
+    lastShown.current = shown;
+    window.scrollTo(0, 0);
+  }, [shown]);
+  return page;
+
+  function renderPage(): ReactElement {
+    if (screen === 'missing-room' || screen === 'kicked' || screen === 'ended') {
+      return <KickedPage reason={screen} onHome={home} />;
     }
-    case 'sold':
-    case 'passed': {
-      const { lot, result } = pub.data;
-      return lot !== null && result !== null && playerId !== null && priv.status === 'ready'
-        ? <SoldPage lot={lot} result={result} players={players} playerId={playerId} money={priv.data.money}
-            drawLost={priv.data.drawLost} playConfetti={playConfetti} banner={banner} />
-        : <LoadingPage />;
+    if (screen === 'loading' || pub.status !== 'ready') return <LoadingPage />;
+    const { players, joinOpen } = pub.data;
+    if (screen === 'join') {
+      return (
+        <JoinPage
+          players={players}
+          online={online}
+          joinOpen={joinOpen}
+          ownId={playerId}
+          status={status}
+          onJoin={join}
+          onEdit={onEdit}
+          onClaim={claim}
+        />
+      );
     }
-    case 'results': {
-      const { reveal } = pub.data;
-      return reveal !== null && playerId !== null && priv.status === 'ready'
-        ? <ResultsPage reveal={reveal} players={players} playerId={playerId} money={priv.data.money} banner={banner} />
-        : <LoadingPage />;
+    // Joined. The public list and the private state arrive separately; wait for both.
+    const me = playerId !== null ? players[playerId] : undefined;
+    if (me === undefined) return <LoadingPage />;
+    const banner = resumed ? <ResumeBanner nickname={me.nickname} onLeave={leave} /> : undefined;
+    // null until this player's private state has loaded (the waiting page judges nothing before then)
+    const money = priv.status === 'ready' ? priv.data.money : null;
+    switch (screen) {
+      case 'lobby':
+        return <WaitingPage me={me} count={Object.keys(players).length} code={code} money={money} banner={banner} />;
+      case 'numbers':
+        // the number comes in the private state, a moment after the phase in the public one
+        return priv.status === 'ready' && priv.data.giftNo !== null
+          ? <NumbersPage giftNo={priv.data.giftNo} money={money ?? 0} banner={banner} />
+          : <LoadingPage />;
+      case 'auctionStart':
+        return <AuctionStartPage money={money ?? 0} banner={banner} />;
+      case 'giftUp':
+        return pub.data.lot !== null
+          ? <GiftUpPage lot={pub.data.lot} money={money ?? 0} banner={banner} />
+          : <LoadingPage />;
+      case 'bidding': {
+        const { lot, bid, holders } = pub.data;
+        return lot !== null && bid !== null && playerId !== null && priv.status === 'ready'
+          // a new bidding is a new page: no question or toast outlives its lot
+          ? <BiddingPage key={bid.seq} code={code} playerId={playerId} lot={lot} bid={bid} me={priv.data}
+              won={holders[playerId]} banner={banner} />
+          : <LoadingPage />;
+      }
+      case 'sold':
+      case 'passed': {
+        const { lot, result } = pub.data;
+        return lot !== null && result !== null && playerId !== null && priv.status === 'ready'
+          ? <SoldPage lot={lot} result={result} players={players} playerId={playerId} money={priv.data.money}
+              drawLost={priv.data.drawLost} playConfetti={playConfetti} banner={banner} />
+          : <LoadingPage />;
+      }
+      case 'results': {
+        const { reveal } = pub.data;
+        return reveal !== null && playerId !== null && priv.status === 'ready'
+          ? <ResultsPage reveal={reveal} players={players} playerId={playerId} money={priv.data.money} banner={banner} />
+          : <LoadingPage />;
+      }
     }
   }
 }

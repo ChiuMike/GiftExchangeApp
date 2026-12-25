@@ -9,6 +9,7 @@ body {
 
 body {
   min-height: 100vh;
+  min-height: 100dvh; /* iOS: 100vh is the height with the browser bars hidden, which would scroll every page */
   font-family: var(--font-body);
   color: var(--color-text);
   background: var(--color-bg);
