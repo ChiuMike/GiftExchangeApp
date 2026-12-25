@@ -282,7 +282,7 @@
   --sink: 5px; /* = the shadow's length: how far a press moves it (global.css) */
 }
 
-/* ── welcome back, after a reopen: a pale yellow strip with a small button on the right ── */
+/* ── welcome back, after a reopen: a pale yellow strip with two small buttons on the right ── */
 .welcome {
   display: flex;
   flex-wrap: wrap;
@@ -300,7 +300,12 @@
   font-size: 19px;
   font-weight: 900;
 }
-/* under the greeting and the button, the whole width: what 不是我 does (adopted 2026-12-21) */
+.welcomeButtons {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto; /* still on the right when they wrap under the greeting */
+}
+/* under the greeting and the buttons, the whole width: what 不是我 does (adopted 2026-12-21) */
 .welcomeNote {
   flex-basis: 100%;
   margin: 0;

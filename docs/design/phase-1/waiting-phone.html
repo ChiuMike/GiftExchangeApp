@@ -149,7 +149,7 @@
     box-shadow: var(--shadow-sm);
   }
 
-  /* ── 重新打開時的歡迎回來：淺黃色提醒條，右邊是小按鈕 ── */
+  /* ── 重新打開時的歡迎回來：淺黃色提醒條，兩顆小按鈕靠右排在一起 ── */
   .welcome {
     display: flex;
     flex-wrap: wrap;
@@ -166,6 +166,21 @@
     margin: 0;
     font-size: 19px;
     font-weight: 900;
+  }
+  .welcome-buttons {
+    display: flex;
+    gap: var(--space-2);
+    margin-left: auto; /* 換行時還是靠右 */
+  }
+  /* 按鈕下面整行：「不是我」會做什麼（使用者決定，2026-12-21） */
+  .welcome-note {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+    text-wrap: pretty;
   }
   .btn-small {
     height: 40px;
@@ -259,10 +274,15 @@
     <p class="wallet">💰 0</p>
   </header>
 
-  <!-- 重新打開首頁、被自動帶回房間時才出現（網址有 resumed=1） -->
+  <!-- 重新打開首頁、被自動帶回房間時才出現（網址有 resumed=1）。按「是我」收起來；沒按的話，手機換到下一個畫面時
+       自動收起來。收起來後重新整理也不再出現（使用者決定，2026-12-25） -->
   <section class="welcome" aria-label="歡迎回來" hidden>
     <p class="welcome-text">歡迎回來，阿明</p>
-    <button class="btn-small" type="button">不是我／離開房間</button>
+    <div class="welcome-buttons">
+      <button class="btn-small" type="button" aria-describedby="welcome-note">不是我／離開房間</button>
+      <button class="btn-small" type="button">是我</button>
+    </div>
+    <p class="welcome-note" id="welcome-note">如果你不是 阿明，按「不是我／離開房間」回到加入頁。阿明 會留在房間裡，之後可以再找回來。</p>
   </section>
 
   <section class="waiting" aria-label="等待">
@@ -284,6 +304,7 @@
     document.querySelector('.welcome').hidden = false;
     document.querySelector('.me-avatar').src = '../assets/avatars/a01.svg';
     document.querySelector('.me-name').textContent = '阿明';
+    document.querySelector('.welcome-buttons button:last-child').onclick = () => { document.querySelector('.welcome').hidden = true; };
   }
   if (variant === 'started') {
     document.querySelector('.me-status').textContent = '遊戲開始了！看大螢幕';

@@ -25,6 +25,13 @@ export function navigate(search: string, replace = false): void {
   window.dispatchEvent(new PopStateEvent('popstate'));
 }
 
+// Takes resumed=1 off the address, in place: the welcome strip is done with, after a reload too.
+export function dropResumed(): void {
+  const q = new URLSearchParams(window.location.search);
+  q.delete('resumed');
+  navigate('?' + q.toString(), true);
+}
+
 const subscribe = (onChange: () => void) => {
   window.addEventListener('popstate', onChange);
   return () => window.removeEventListener('popstate', onChange);

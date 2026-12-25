@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
-import { navigate } from '../../app/route';
+import { dropResumed, navigate } from '../../app/route';
 import { saleKey, useSaleConfetti } from '../../components/useSaleConfetti';
 import type { JoinRequest, PlayerId } from '../../game/types';
 import { getFirebase } from '../../net/firebase';
@@ -117,12 +117,15 @@ export function PlayerApp({ code, resumed }: PlayerAppProps) {
   const shown = page.type === LoadingPage ? null : screen;
   const lastShown = useRef<PlayerScreen | null>(null);
   // Every screen opens at its top: the phone swaps them inside one document, which keeps its scroll (the keyboard
-  // leaves the join page scrolled). Before paint, so the old position never shows.
+  // leaves the join page scrolled). Moving to another screen also puts the welcome strip away: the host has moved
+  // on. Both before paint, so neither the old position nor the strip shows on the new screen.
   useLayoutEffect(() => {
     if (shown === null || shown === lastShown.current) return;
+    const first = lastShown.current === null; // the screen the phone opens on, strip and all
     lastShown.current = shown;
     window.scrollTo(0, 0);
-  }, [shown]);
+    if (!first && resumed) dropResumed();
+  }, [shown, resumed]);
   return page;
 
   function renderPage(): ReactElement {
@@ -148,7 +151,7 @@ export function PlayerApp({ code, resumed }: PlayerAppProps) {
     // Joined. The public list and the private state arrive separately; wait for both.
     const me = playerId !== null ? players[playerId] : undefined;
     if (me === undefined) return <LoadingPage />;
-    const banner = resumed ? <ResumeBanner nickname={me.nickname} onLeave={leave} /> : undefined;
+    const banner = resumed ? <ResumeBanner nickname={me.nickname} onStay={dropResumed} onLeave={leave} /> : undefined;
     // null until this player's private state has loaded (the waiting page judges nothing before then)
     const money = priv.status === 'ready' ? priv.data.money : null;
     switch (screen) {
