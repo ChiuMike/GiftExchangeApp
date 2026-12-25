@@ -17,14 +17,16 @@ export function Countdown({ seconds, size }: { seconds: number; size: 'host' | '
       <svg viewBox={`0 0 ${view} ${view}`} aria-hidden="true">
         <circle className={styles.face} cx={c} cy={c} r={size === 'host' ? 96 : 45} />
         <circle className={styles.track} cx={c} cy={c} r={r} />
-        <circle
-          className={styles.left}
-          cx={c}
-          cy={c}
-          r={r}
-          strokeDasharray={`${((full * seconds) / FULL_MS).toFixed(2)} ${full.toFixed(2)}`}
-          transform={`rotate(-90 ${c} ${c})`}
-        />
+        {seconds > 0 && ( // a round-capped dash of length 0 would still draw a dot
+          <circle
+            className={styles.left}
+            cx={c}
+            cy={c}
+            r={r}
+            strokeDasharray={`${((full * seconds) / FULL_MS).toFixed(2)} ${full.toFixed(2)}`}
+            transform={`rotate(-90 ${c} ${c})`}
+          />
+        )}
       </svg>
       <span className={styles.sec}>{seconds}</span>
     </div>

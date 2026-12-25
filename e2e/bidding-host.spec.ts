@@ -3,6 +3,9 @@ import type { AvatarId } from '../src/game/types';
 import { adminBid, joinAs, newPhone, publicOf, startBidding } from './helpers';
 
 const WAIT = { timeout: 15_000 };
+// For what 提早成交／提早流標 does: well short of the 15 s countdown, which would otherwise close the lot itself
+// inside the wait and pass the test with the button doing nothing.
+const AT_ONCE = { timeout: 5_000 };
 type Phone = Awaited<ReturnType<typeof newPhone>>;
 
 // A host on the bidding screen of the first lot, with three phones in the room.
@@ -67,7 +70,7 @@ test('提早成交 asks first with the live price, then sells the lot', async ({
 
     await closeNow(host, '提早成交（目前最高價）').click();
     await host.getByRole('alertdialog', { name: '提早成交？' }).getByRole('button', { name: '提早成交' }).click();
-    await expect.poll(() => publicOf(room.code, 'phase'), WAIT).toBe('sold');
+    await expect.poll(() => publicOf(room.code, 'phase'), AT_ONCE).toBe('sold');
   } finally {
     await room.close();
   }
@@ -80,7 +83,7 @@ test('no bids: 提早流標 asks first, then passes the lot', async ({ browser, 
     const dialog = host.getByRole('alertdialog', { name: '提早流標？' });
     await expect(dialog).toContainText('這件沒人出價，現在結束就是流標，最後會再拿出來拍');
     await dialog.getByRole('button', { name: '提早流標' }).click();
-    await expect.poll(() => publicOf(room.code, 'phase'), WAIT).toBe('passed');
+    await expect.poll(() => publicOf(room.code, 'phase'), AT_ONCE).toBe('passed');
   } finally {
     await room.close();
   }

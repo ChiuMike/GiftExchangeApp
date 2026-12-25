@@ -2,13 +2,11 @@ import { useState } from 'react';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { Countdown } from '../../components/Countdown';
 import { GiftBadge } from '../../components/GiftBadge';
-import { HostControls } from '../../components/HostControls';
-import { LotLabel } from '../../components/LotLabel';
 import { useCountdown } from '../../components/useCountdown';
 import type { NavLabels } from '../../game/nav';
 import type { PublicBid, PublicState } from '../../game/projections';
 import type { PlayerId } from '../../game/types';
-import { Roster, ROSTER_MANY } from './Roster';
+import { LotFrame } from './LotFrame';
 import styles from './HostBidding.module.css';
 
 interface HostBiddingProps {
@@ -47,36 +45,31 @@ function closeQuestion(bid: PublicBid, round: 1 | 2): { question: string; note: 
   return { question: '提早成交？', note, confirm: '提早成交' };
 }
 
-// bidding-host.html: the frame of the gift-up screen, with the price, the number of bids and a status line
-// in the big card and the countdown ring beside them. 提早成交 sits bottom left, ‹ › bottom right. It is
+// bidding-host.html: the lot frame, with the price, the number of bids and a status line in the big card and the countdown ring beside them. 提早成交 sits bottom left, ‹ › bottom right. It is
 // built from PublicState only: nothing here says who leads, anyone's money, or who brought the gift.
 export function HostBidding({ pub, online, offset, labels, onBack, onNext, onCloseLot }: HostBiddingProps) {
   const { lot, bid } = pub;
   const [askedAt, setAskedAt] = useState<string | null>(null); // the stepKey 提早成交 was pressed at
   if (lot === null || bid === null) return null; // never in bidding: the projection has both
-  const many = Object.keys(pub.players).length > ROSTER_MANY;
   const { count, status, tone } = bidStatus(bid);
   const asking = askedAt === labels.stepKey; // derived: a new stepKey (the lot ended) closes it
   const close = closeQuestion(bid, lot.round);
   return (
-    <div className={many ? `${styles.screen} ${styles.many}` : styles.screen}>
-      <Roster players={pub.players} online={online} holders={pub.holders} />
-
-      <section className={styles.giftRow} aria-label="台上的禮物" data-testid="gift-row">
-        <GiftBadge no={lot.giftNo} size={164} />
-        <div className={styles.giftInfo}>
-          <LotLabel lot={lot} className={styles.progress} testId="lot-label" light />
-          <div className={styles.giftHead}>
-            <h1 className={styles.giftTitle} data-testid="gift-title" data-gift-no={lot.giftNo}>
-              <span className={styles.num}>{lot.giftNo}</span> 號禮物
-            </h1>
-            {lot.round === 2 && <span className={styles.roundTag} data-light-ui>流標重拍</span>}
-          </div>
-          {lot.round === 2 && <p className={styles.roundNote}>只有還沒拿到禮物的人能出價</p>}
-        </div>
-      </section>
-
-      <section className={styles.board} aria-label="出價" data-light-ui data-testid="bid-board">
+    <>
+      <LotFrame
+        pub={pub}
+        online={online}
+        labels={labels}
+        onBack={onBack}
+        onNext={onNext}
+        boardLabel="出價"
+        boardTestId="bid-board"
+        leftActions={(
+          <button data-press="sink" className={styles.closeNow} type="button" onClick={() => setAskedAt(labels.stepKey)}>
+            {bid.count === 0 ? '提早流標' : '提早成交（目前最高價）'}
+          </button>
+        )}
+      >
         <div className={styles.bidMain}>
           <p className={styles.price} data-testid="bid-price" data-price={bid.price}>
             {bid.price.toLocaleString('en-US')}
@@ -86,18 +79,11 @@ export function HostBidding({ pub, online, offset, labels, onBack, onNext, onClo
             <p className={styles.bidCount} data-testid="bid-count">
               {bid.count === 0 ? count : <><span className={styles.num}>{bid.count}</span> 次出價</>}
             </p>
-            <p className={`${styles.status} ${styles[tone]}`} data-testid="bid-status">{status}</p>
+            <p className={tone === 'open' ? styles.status : `${styles.status} ${styles[tone]}`} data-testid="bid-status">{status}</p>
           </div>
         </div>
         <CountdownRing deadline={bid.deadline} offset={offset} />
-      </section>
-
-      <div className={styles.actions}>
-        <button data-press="sink" className={styles.closeNow} type="button" onClick={() => setAskedAt(labels.stepKey)}>
-          {bid.count === 0 ? '提早流標' : '提早成交（目前最高價）'}
-        </button>
-        <HostControls labels={labels} onBack={onBack} onNext={onNext} />
-      </div>
+      </LotFrame>
 
       {asking && (
         <ConfirmDialog
@@ -113,7 +99,7 @@ export function HostBidding({ pub, online, offset, labels, onBack, onNext, onClo
           }}
         />
       )}
-    </div>
+    </>
   );
 }
 

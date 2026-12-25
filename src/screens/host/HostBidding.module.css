@@ -1,92 +1,8 @@
-/* Values from docs/design/phase-2/bidding-host.html. Gift up, bidding and sold/passed share this frame, so
-   the screen does not jump between them: the list on the left, the gift on top, one big card in the
-   middle, ‹ › below. 17–20 players: the left column is 404 wide. */
-.screen {
-  height: 100%;
-  display: grid;
-  grid-template-columns: 372px 1fr;
-  grid-template-rows: auto 1fr auto;
-  gap: var(--space-5) var(--space-6);
-  padding: calc(40px + var(--space-4)) var(--space-7) var(--space-7);
-}
-.many {
-  grid-template-columns: 404px 1fr;
-}
-.many .board {
-  padding: 0 var(--space-6) 0 var(--space-7);
-}
-
-/* ── the gift: the box, the lot count, 「N 號禮物」; in round 2 a tag and a line ── */
-.giftRow {
-  grid-column: 2;
-  grid-row: 1;
-  display: flex;
-  align-items: center;
-  gap: var(--space-6);
-}
-.giftInfo {
-  min-width: 0;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
+/* The big card's content and 提早成交 on the bidding screen (docs/design/phase-2/bidding-host.html); the
+   frame is LotFrame.module.css. */
 .num {
   font-family: var(--font-display);
   font-weight: 700;
-}
-.progress {
-  margin: 0;
-  padding: 2px var(--space-4);
-  font-size: 20px;
-  font-weight: 900;
-  background: var(--color-card);
-  border: var(--stroke-md) solid var(--color-outline);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-sm);
-}
-.giftHead {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-.giftTitle {
-  margin: 0;
-  font-size: 46px;
-  font-weight: 900;
-  line-height: 1.1;
-}
-.roundTag {
-  padding: 0 var(--space-3);
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 1.5;
-  white-space: nowrap;
-  background: var(--color-accent-soft);
-  border: var(--stroke-sm) solid var(--color-outline);
-  border-radius: var(--radius-pill);
-}
-.roundNote {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 700;
-}
-
-/* ── the big card: the price, the number of bids and a status line; the countdown ring beside them ── */
-.board {
-  grid-column: 2;
-  grid-row: 2;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-6);
-  padding: 0 var(--space-7) 0 var(--space-8);
-  background: var(--color-card);
-  border: var(--stroke-lg) solid var(--color-outline);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
 }
 .bidMain {
   min-width: 0;
@@ -137,13 +53,6 @@
   background: var(--color-accent-soft);
 }
 
-.actions {
-  grid-column: 2;
-  grid-row: 3;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-}
 /* 提早成交: the host's secondary button, 56 high, 20/900, bottom left */
 .closeNow {
   height: 56px;
