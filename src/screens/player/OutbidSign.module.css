@@ -2,6 +2,7 @@
 
 /* Over the bid buttons, taking no room: where the mockup's slot sits, a controls gap and 4 px above them. */
 .slot {
+  --hold: 63%; /* where Santa holds the sign, across its width */
   --rest: calc(var(--space-3) + var(--space-1));
   --raise: 0px;
   position: absolute;
@@ -16,7 +17,7 @@
   position: relative;
   width: 75%;
   margin: 0 auto;
-  transform-origin: 63% -260px;
+  transform-origin: var(--hold) -260px;
 }
 .alert {
   margin: 0;
@@ -31,13 +32,14 @@
   transform: rotate(-1.5deg);
 }
 
-/* Santa hangs a little right of the middle, between 「元」 and the countdown's lower left */
+/* Santa hangs a little right of the middle. On short screens he covers 「元」 and the countdown ring's left edge
+   (accepted, design doc §4.5), never the price's digits or the seconds. */
 .rig {
   position: absolute;
-  left: 63%;
+  left: var(--hold);
   bottom: calc(100% - 7px);
-  width: 72px;
-  margin-left: -36px;
+  width: 56px;
+  margin-left: -28px;
 }
 .rope {
   position: absolute;
@@ -57,13 +59,13 @@
 .santa {
   position: relative;
   display: block;
-  width: 72px;
+  width: 56px;
   height: 62px;
 }
 /* mittens gripping the top of the sign */
 .mitts {
   position: absolute;
-  left: 63%;
+  left: var(--hold);
   top: -6px;
   width: 0;
   height: 0;
@@ -108,13 +110,15 @@
   left: 0;
   right: 0;
   top: 0;
-  transform-origin: 63% 50%;
+  transform-origin: var(--hold) 50%;
 }
 .shardL {
-  clip-path: polygon(-5% -30%, 63% -30%, 61.2% 28%, 65.2% 52%, 61.8% 78%, 63.8% 130%, -5% 130%);
+  clip-path: polygon(-5% -30%, var(--hold) -30%, calc(var(--hold) - 1.8%) 28%, calc(var(--hold) + 2.2%) 52%,
+    calc(var(--hold) - 1.2%) 78%, calc(var(--hold) + 0.8%) 130%, -5% 130%);
 }
 .shardR {
-  clip-path: polygon(63% -30%, 105% -30%, 105% 130%, 63.8% 130%, 61.8% 78%, 65.2% 52%, 61.2% 28%);
+  clip-path: polygon(var(--hold) -30%, 105% -30%, 105% 130%, calc(var(--hold) + 0.8%) 130%,
+    calc(var(--hold) - 1.2%) 78%, calc(var(--hold) + 2.2%) 52%, calc(var(--hold) - 1.8%) 28%);
 }
 .leave > .alert:not(.shard) {
   visibility: hidden;
@@ -162,9 +166,11 @@
   }
 }
 /* shorter screens: the sign is a size smaller, and flatter and lower than in the mockup (no padding above and below,
-   8 px over the buttons instead of the controls' 10): taking no room, it would cover the foot of the price's digits */
+   8 px over the buttons instead of the controls' 10): taking no room, it would cover the foot of the price's digits.
+   Santa holds it 12 px further right: the digits of 2,000 reach further than the mockup's 650 */
 @media (max-height: 700px) {
   .slot {
+    --hold: calc(63% + 12px);
     --rest: var(--space-2);
   }
   .alert {

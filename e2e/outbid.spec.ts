@@ -4,7 +4,8 @@ import { adminDb, bidButton, biddingRoom, place, playerIdOf, type BiddingRoom } 
 
 const WAIT = { timeout: 15_000 };
 const SHORT = { width: 375, height: 548 }; // hardly any free height: a sign that took room would move the buttons
-const SCREENS = [{ width: 390, height: 664 }, SHORT];
+// 616 and 732: the full gift card with little free height
+const SCREENS = [{ width: 390, height: 664 }, SHORT, { width: 375, height: 616 }, { width: 412, height: 732 }];
 const KINDS = ['+50', '+100', '+500', 'allin'] as const;
 
 const sign = (page: Page) => page.getByTestId('outbid-sign');
@@ -122,7 +123,9 @@ test('outbid again while the sign is still breaking: one new sign comes down, an
     await status('top');
     await expect(sign(a.page)).toHaveCount(0);
     await status('outbid');
-    await expect(rope(a.page)).toHaveCount(1);
+    await expect.poll(() => sign(a.page).evaluate((el) => el.getAnimations().some(
+      (a) => (a as CSSAnimation).animationName.includes('santa-drop') && a.playState === 'running',
+    ))).toBe(true); // still on its way down
     await status('top');
     await expect(sign(a.page)).toHaveCount(0);
     await expect(santa(a.page)).toHaveCount(0);
@@ -197,23 +200,38 @@ const secondsBox = (page: Page) => page.getByTestId('countdown').locator('span')
 });
 
 // On a short screen Santa may cover 「元」 and the ring's left edge (the user's decision, design doc §4.5), never
-// the price's digits or the seconds.
-test('on short screens neither Santa nor the sign covers the price or the seconds', async ({ browser, page: host }) => {
+// the price's digits or the seconds. resumed: brought back by the home page, with the welcome strip on the page.
+test('neither Santa nor the sign covers the price or the seconds, on a resumed phone too', async ({ browser, page: host }) => {
   await inRoom(biddingRoom(browser, host, '2,000'), async (r) => {
     await outbidAt1950(r, host);
     const [a] = r.bidders;
-    for (const size of SCREENS) {
-      await a.page.setViewportSize(size);
-      await a.page.evaluate(() => window.scrollTo(0, 0));
-      // two digits, the widest the seconds get
-      await adminDb(`rooms/${r.code}/public/bid/deadline`, { method: 'PUT', body: Date.now() + 14_000 });
-      await expect(a.page.getByTestId('countdown')).toHaveAttribute('data-seconds', /^1\d$/);
-      const targets = { digits: await digitsBox(a.page), seconds: await secondsBox(a.page) };
-      const covers = { santa: santa(a.page), board: sign(a.page).getByRole('status') };
-      for (const [who, locator] of Object.entries(covers)) {
-        const top = (await locator.boundingBox())!;
-        for (const [what, box] of Object.entries(targets)) {
-          expect(apart(top, box), `${size.width}x${size.height} ${who} over ${what}: ${JSON.stringify(top)}, ${JSON.stringify(box)}`).toBe(true);
+    const put = (key: string, body: number) => adminDb(`rooms/${r.code}/public/bid/${key}`, { method: 'PUT', body });
+    for (const resumed of ['', '&resumed=1']) {
+      await a.page.goto(`?room=${r.code}${resumed}`);
+      await expect(sign(a.page)).toBeVisible(WAIT);
+      if (resumed) await expect(a.page.getByText('歡迎回來')).toBeAttached();
+      for (const amount of [1950, 2000]) { // 2,000: the widest price there is with this money
+        await put('price', amount);
+        await expect(price(a.page)).toHaveAttribute('data-price', String(amount));
+        for (const size of SCREENS) {
+          await a.page.setViewportSize(size);
+          await a.page.evaluate(() => window.scrollTo(0, 0));
+          // two digits, the widest the seconds get
+          await put('deadline', Date.now() + 14_000);
+          await expect(a.page.getByTestId('countdown')).toHaveAttribute('data-seconds', /^1\d$/);
+          const targets = { digits: await digitsBox(a.page), seconds: await secondsBox(a.page) };
+          const covers = {
+            santa: santa(a.page),
+            'left mitten': sign(a.page).locator('i').first(),
+            'right mitten': sign(a.page).locator('i').last(),
+            board: sign(a.page).getByRole('status'),
+          };
+          for (const [who, locator] of Object.entries(covers)) {
+            const top = (await locator.boundingBox())!;
+            for (const [what, box] of Object.entries(targets)) {
+              expect.soft(apart(top, box), `${resumed} ${amount} ${size.width}x${size.height} ${who} over ${what}: ${JSON.stringify(top)}, ${JSON.stringify(box)}`).toBe(true);
+            }
+          }
         }
       }
     }

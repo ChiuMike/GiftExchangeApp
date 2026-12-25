@@ -221,9 +221,29 @@ test('a reopened phone is where it was', async ({ browser, page: host }) => {
     await expect(again.getByText('💰 1,000')).toBeVisible();
     await expectEnabled(again, [false, false, false, false]);
 
-    // brought back by the home page: the welcome strip must not push the buttons off a short screen
+    const layout = async () => {
+      const places = [];
+      for (const size of RESUMED_SCREENS) {
+        await again.setViewportSize(size);
+        places.push(await Promise.all(KINDS.map((k) => place(again, k))));
+      }
+      return places;
+    };
+    const plain = await layout();
+
+    // brought back by the home page: the welcome strip comes after the first screenful and moves nothing in it
     await again.goto(`?room=${code}&resumed=1`);
-    await expect(again.getByText('歡迎回來')).toBeAttached(WAIT);
+    const welcome = again.getByText('歡迎回來');
+    await expect(welcome).toBeAttached(WAIT);
+    await expect(again.getByText('你現在出價最高！')).toBeVisible(WAIT);
     await expectFits(again, RESUMED_SCREENS);
+    expect(await layout()).toEqual(plain);
+    for (const size of RESUMED_SCREENS) {
+      await again.setViewportSize(size);
+      await again.evaluate(() => window.scrollTo(0, 0));
+      await expect(welcome).not.toBeInViewport();
+      await again.getByRole('button', { name: '不是我／離開房間' }).scrollIntoViewIfNeeded();
+      await expect(again.getByRole('button', { name: '不是我／離開房間' })).toBeInViewport({ ratio: 1 });
+    }
   });
 });
