@@ -34,10 +34,16 @@ describe('hydrateProgress', () => {
 });
 
 describe('hydratePublic / hydratePrivate', () => {
+  it('reads a room written without the next label, or with an unknown one, as no label', () => {
+    expect(hydratePublic({ phase: 'sold' }).next).toBeNull();
+    expect(hydratePublic({ phase: 'sold', next: '下一步' }).next).toBeNull();
+    expect(hydratePublic({ phase: 'sold', next: '看結果' }).next).toBe('看結果');
+  });
+
   it('restores empty players and a null joinError', () => {
     expect(hydratePublic({ code: 'K7PQ', phase: 'lobby', joinOpen: true })).toEqual({
       code: 'K7PQ', phase: 'lobby', players: {}, joinOpen: true,
-      amount: 1000, banked: false, giftCount: 0, lot: null, bid: null, result: null, holders: {}, reveal: null,
+      amount: 1000, banked: false, giftCount: 0, lot: null, bid: null, result: null, holders: {}, next: null, reveal: null,
     });
     expect(hydratePrivate({ status: 'none' })).toEqual({
       status: 'none', joinError: null, money: 0, giftNo: null, bidStatus: 'none', myBid: null, drawLost: false,

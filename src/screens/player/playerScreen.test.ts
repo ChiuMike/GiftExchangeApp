@@ -10,7 +10,7 @@ const pub = (phase: Phase): Loadable<PublicState> => ({
   status: 'ready',
   data: {
     code: 'K7PQ', phase, players: {}, joinOpen: phase === 'lobby', amount: 1000, banked: false, giftCount: 0,
-    lot: null, bid: null, result: null, holders: {}, reveal: null,
+    lot: null, bid: null, result: null, holders: {}, next: null, reveal: null,
   },
 });
 const priv = (status: PrivateState['status']): Loadable<PrivateState> => ({

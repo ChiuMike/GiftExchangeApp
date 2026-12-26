@@ -185,7 +185,8 @@ export function PlayerApp({ code, resumed }: PlayerAppProps) {
         const { lot, result } = pub.data;
         return lot !== null && result !== null && playerId !== null && priv.status === 'ready'
           ? <SoldPage lot={lot} result={result} players={players} playerId={playerId} money={priv.data.money}
-              drawLost={priv.data.drawLost} playConfetti={playConfetti} banner={banner} />
+              drawLost={priv.data.drawLost}
+              next={pub.data.next ?? '下一件'} playConfetti={playConfetti} banner={banner} />
           : <LoadingPage />;
       }
       case 'results': {

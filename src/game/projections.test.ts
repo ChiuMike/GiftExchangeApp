@@ -42,6 +42,33 @@ describe('toPublic', () => {
   });
 });
 
+describe('toPublic next', () => {
+  const at = (s: GameState, p: Partial<GameState['progress']>): GameState => ({
+    ...s,
+    giftNo: Object.fromEntries([1, 2, 3, 4].map((n) => [pid(n), n])),
+    progress: { ...s.progress, ...p },
+  });
+  const g = toGiftUp(started(4));
+
+  it.each([
+    ['下一件', { queue: [1, 2, 3, 4], pos: 1 }],
+    ['流標重拍', { queue: [1, 2, 3, 4], pos: 3, passed: [4] }],
+    ['看結果', { queue: [1, 2, 3, 4], pos: 3 }],
+  ] as const)('tells the sold and passed screens the host › reads %s', (label, lots) => {
+    for (const phase of ['sold', 'passed'] as const) {
+      const s = at(g, { phase, ...lots, queue: [...lots.queue], passed: 'passed' in lots ? [...lots.passed] : [] });
+      expect(toPublic(s).next).toBe(label);
+      expect(hydratePublic(rtdbRoundTrip(toPublic(s))).next).toBe(label);
+    }
+  });
+
+  it('says nothing on any other screen', () => {
+    for (const phase of ['lobby', 'numbers', 'auctionStart', 'giftUp', 'bidding', 'results'] as const) {
+      expect(toPublic(at(g, { phase })).next, phase).toBeNull();
+    }
+  });
+});
+
 describe('toPrivate', () => {
   it('reports joined players', () => {
     expect(toPrivate(lobby(), 'p1')).toEqual({ ...NO_GAME, status: 'joined' });

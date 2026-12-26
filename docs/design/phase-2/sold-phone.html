@@ -399,6 +399,9 @@
   //           範例資料沒寫 14 號是第幾件，件數沿用「第 3 件／共 16 件」
   //   unsold-again：流標重拍又流標（沒有彩帶）：「流標重拍 第 1 件／共 2 件」、「14 號禮物重拍還是沒人出價」，
   //                 💰 1,000（還沒拿到禮物的人，例如怡君）
+  //   「等主持人按…」跟著主持人 › 上的字走（設計文件 §4.6），上面各版本是「下一件」，另外兩種：
+  //   next-reauction：第一輪最後一件、還要流標重拍：得標者小美，「等主持人按流標重拍（想當場拆的可以先拆）」
+  //   next-results：整場最後一件：其他人（阿明，💰 1,000），「等主持人按看結果」
   const params = new URLSearchParams(location.search);
   const variant = params.get('v');
   const $ = (sel) => document.querySelector(sel);
@@ -431,6 +434,13 @@
   if (variant === 'others') {
     $('.wallet').textContent = '💰 1,000';
     setMine({ icon: '⏳', title: '等主持人按下一件' });
+  }
+  if (variant === 'next-reauction') {
+    $('.mine-sub').innerHTML = '等主持人按流標重拍<span class="nb">（想當場拆的可以先拆）</span>';
+  }
+  if (variant === 'next-results') {
+    $('.wallet').textContent = '💰 1,000';
+    setMine({ icon: '⏳', title: '等主持人按看結果' });
   }
   if (variant === 'tie-won') {
     tieSale();

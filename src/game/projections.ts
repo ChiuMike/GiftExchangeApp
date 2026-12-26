@@ -1,4 +1,5 @@
 import { ownerOf, someoneCanStillBid, stageGift } from './auction';
+import { nextLabel, type NextLabel } from './nav';
 import type { Amount, GameState, GiftNo, JoinFailure, Phase, Player, PlayerId } from './types';
 
 export interface PublicLot { giftNo: GiftNo; round: 1 | 2; n: number; total: number }   // n is 1-based
@@ -11,6 +12,7 @@ export interface PublicState {
   amount: Amount; banked: boolean; giftCount: number;
   lot: PublicLot | null; bid: PublicBid | null; result: PublicResult | null;
   holders: Record<PlayerId, GiftNo>;      // who has won which gift so far
+  next: NextLabel | null;                 // the host's ›, only once a lot is over
   reveal: Reveal | null;                  // only in 'results'
 }
 export type PlayerStatus = 'none' | 'joined' | 'kicked';
@@ -84,6 +86,7 @@ export function toPublic(s: GameState): PublicState {
     bid: publicBid(s),
     result: publicResult(s),
     holders: holders(s),
+    next: s.progress.phase === 'sold' || s.progress.phase === 'passed' ? nextLabel(s) : null,
     reveal: reveal(s),
   };
 }

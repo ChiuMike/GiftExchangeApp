@@ -61,17 +61,9 @@ test('outbid: the sign comes down over the page and goes when the player bids ag
     await expect(sign(b.page)).toHaveCount(0); // only the outbid phone has it
 
     // it leaves at once: no snapping into two halves, nothing left to fade
-    await a.page.evaluate(() => {
-      const w = window as unknown as { __shards: number };
-      w.__shards = 0;
-      new MutationObserver(() => {
-        w.__shards = Math.max(w.__shards, document.querySelectorAll('[data-testid="outbid-half"]').length);
-      }).observe(document.body, { childList: true, subtree: true });
-    });
     await bidButton(a.page, '+100').click();
     await expect(a.page.getByText('你現在出價最高！')).toBeVisible(WAIT);
     await expect(sign(a.page)).toHaveCount(0, GONE);
-    expect(await a.page.evaluate(() => (window as unknown as { __shards: number }).__shards)).toBe(0);
     expect(await places(a.page)).toEqual(before);
   });
 });

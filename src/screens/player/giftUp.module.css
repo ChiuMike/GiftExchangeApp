@@ -94,7 +94,8 @@
 }
 
 /* bidding-phone.html has no picture-less card: on a very short screen the bid buttons need the room, so the
-   card is one line of text (the lot label already says 流標重拍) */
+   card is one line of text. In round 2 the lot label's own 「流標重拍」 is drawn as the tag: a second one beside
+   the title does not fit that line at 375 wide. */
 /* the full card needs 606 px of height on the bidding page, so it goes below 616 */
 @media (max-height: 615.98px) {
   .collapses {
@@ -113,6 +114,15 @@
   }
   .collapses .lot {
     margin: 0;
+  }
+  /* .roundTag's look, on an inline box: its border and padding add nothing to the line's height */
+  .collapses .lot [data-reauction] {
+    padding: 0 var(--space-2);
+    font-size: 13px;
+    color: var(--color-text);
+    background: var(--color-accent-soft);
+    border: var(--stroke-sm) solid var(--color-outline);
+    border-radius: var(--radius-pill);
   }
   .collapses .giftTitle {
     font-size: 18px;

@@ -9,7 +9,7 @@ describe('hook normalizers', () => {
       status: 'ready',
       data: {
         code: 'ABCD', phase: 'lobby', joinOpen: true, players: {}, amount: 1000, banked: false, giftCount: 0,
-        lot: null, bid: null, result: null, holders: {}, reveal: null,
+        lot: null, bid: null, result: null, holders: {}, next: null, reveal: null,
       },
     });
     expect(normalizePublic(null)).toEqual({ status: 'missing' });

@@ -228,6 +228,14 @@ test('the last lot of round 1 with a passed gift: › reads 流標重拍, and a 
   await inRoom(biddingRoom(browser, host), async (room) => {
     const [g1, g2, g3] = room.queue;
     const ownerOf = (gift: number) => room.phones[room.giftNos.indexOf(gift)];
+    // the one-line gift card of a short phone, on the bidding page of a phone that did not bring this gift
+    const short = ownerOf(g2).page;
+    const card = short.getByRole('region', { name: '台上的禮物' });
+    const cardHeight = () => card.evaluate((el) => el.getBoundingClientRect().height);
+    await short.setViewportSize({ width: 375, height: 548 });
+    await expect(card.getByTestId('gift-picture')).toBeHidden(WAIT);
+    const roundOne = await cardHeight();
+
     const startLot = async (label: string) => {
       await next(host, label).click();
       await host.getByRole('button', { name: /開始出價/ }).click();
@@ -242,17 +250,47 @@ test('the last lot of round 1 with a passed gift: › reads 流標重拍, and a 
     await startLot('下一件');
     await sellAt50(host, ownerOf(g2).page);
     await expect(sale(host)).toContainText(`${g3} 號禮物`);
+    // the phones name the host's next step
+    await expect(mine(ownerOf(g2).page)).toContainText('等主持人按流標重拍（想當場拆的可以先拆）', WAIT);
+    for (const phone of room.phones.filter((p) => p !== ownerOf(g2))) {
+      await expect(mine(phone.page)).toContainText('等主持人按流標重拍', WAIT);
+    }
 
     await next(host, '流標重拍').click();
     await expect(host.getByTestId('gift-row').getByText('流標重拍', { exact: true })).toBeVisible(WAIT);
     await expect(host.getByTestId('lot-label')).toHaveText('流標重拍 第 1 件／共 1 件');
 
     await host.getByRole('button', { name: /開始出價/ }).click();
+    // the one-line card keeps the tag, and is no taller than in round one
+    const tagged = async () => {
+      const tag = card.getByTestId('lot-label').getByText('流標重拍', { exact: true });
+      await expect(tag).toBeVisible(WAIT);
+      await expect(tag).toHaveCSS('border-top-style', 'solid');
+      await expect(card.getByText('只有還沒拿到禮物的人能出價')).toBeHidden();
+      await short.evaluate(() => document.fonts.ready);
+      expect(await cardHeight()).toBe(roundOne);
+    };
+    await expect(short.getByTestId('screen-bidding')).toBeVisible(WAIT);
+    await tagged();
+    // the longest line there can be: two-digit numbers throughout
+    await adminDb(`rooms/${room.code}/public/lot`, { method: 'PUT', body: { giftNo: 20, round: 2, n: 19, total: 19 } });
+    await expect(card.locator('[data-gift-no="20"]')).toBeVisible(WAIT);
+    await tagged();
+    expect(await linesOf(card, '號禮物'), 'lines of the gift title').toBe(1);
+    const [lotBox, titleBox, cardBox] = await Promise.all(
+      [card.getByTestId('lot-label'), card.getByTestId('gift-title'), card].map(async (l) => (await l.boundingBox())!));
+    expect(lotBox.x + lotBox.width, 'the lot text ends before the title').toBeLessThanOrEqual(titleBox.x);
+    expect(titleBox.x + titleBox.width, 'the title is inside the card').toBeLessThanOrEqual(cardBox.x + cardBox.width);
+    await short.screenshot({ path: `test-results/sold/${test.info().project.name}-reauction-short.png` });
+
     await closeNow(host, '提早流標');
+    await expect(short.getByTestId('screen-passed')).toBeVisible(WAIT);
+    await tagged();
     const again = `${g1} 號禮物重拍還是沒人出價`;
     await expect(sale(host)).toHaveText(`${again}這件就不再拍了`, WAIT);
     for (const phone of room.phones) {
       await expect(sale(phone.page)).toHaveText(again, WAIT);
+      await expect(mine(phone.page)).toHaveText('⏳等主持人按看結果');
     }
     await expect(next(host, '看結果')).toBeVisible();
   });

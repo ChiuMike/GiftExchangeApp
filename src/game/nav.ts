@@ -5,6 +5,14 @@ import type { PublicLot } from './projections';
 import type { GameState } from './types';
 
 export interface BackConfirm { question: string; note: string; confirmLabel: string }
+export type NextLabel = '下一件' | '流標重拍' | '看結果';
+
+// What the › reads once a lot is over. The phones are told the same (PublicState.next).
+export function nextLabel(s: GameState): NextLabel {
+  const after = afterLot(s);
+  return after === 'nextLot' ? '下一件' : after === 'reauction' ? '流標重拍' : '看結果';
+}
+
 export interface NavLabels {
   back: string | null; next: string | null; nextBlockedReason: string | null;
   backConfirm: BackConfirm | null;
@@ -39,8 +47,7 @@ export function navLabels(s: GameState): NavLabels {
       };
     case 'sold':
     case 'passed': {
-      const after = afterLot(s);
-      const next = after === 'nextLot' ? '下一件' : after === 'reauction' ? '流標重拍' : '看結果';
+      const next = nextLabel(s);
       return phase === 'sold'
         ? {
           ...plain('取消這次成交', next),

@@ -1,6 +1,7 @@
 import type {
   BidStatus, PrivateState, PublicBid, PublicLot, PublicResult, PublicState, ResultCard, Reveal,
 } from './projections';
+import type { NextLabel } from './nav';
 import type { Bidding, LotResult, Phase, Progress } from './types';
 
 const PHASES: readonly Phase[] = ['lobby', 'numbers', 'auctionStart', 'giftUp', 'bidding', 'sold', 'passed', 'results'];
@@ -99,6 +100,8 @@ function hydrateReveal(raw: unknown): Reveal | null {
   };
 }
 
+const NEXT_LABELS: readonly NextLabel[] = ['下一件', '流標重拍', '看結果'];
+
 export function hydratePublic(raw: unknown): PublicState {
   const r = isObj(raw) ? raw : {};
   return {
@@ -113,6 +116,7 @@ export function hydratePublic(raw: unknown): PublicState {
     bid: hydratePublicBid(r.bid),
     result: hydratePublicResult(r.result),
     holders: rec<number>(r.holders),
+    next: NEXT_LABELS.includes(r.next as NextLabel) ? (r.next as NextLabel) : null,
     reveal: hydrateReveal(r.reveal),
   };
 }

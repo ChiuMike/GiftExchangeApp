@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createInitialState, reduce } from './reducer';
-import { lotLabel, navLabels } from './nav';
+import { lotLabel, navLabels, nextLabel } from './nav';
 import type { GameState, Phase, Progress } from './types';
 import { started, toGiftUp, pid } from './testing';
 
@@ -81,6 +81,11 @@ describe('navLabels in the auction', () => {
       expect(lots(mid)).toMatchObject({ back, next: '下一件', nextBlockedReason: null, backConfirm: confirm });
       expect(lots(reauc).next).toBe('流標重拍');
       expect(lots(end).next).toBe('看結果');
+      // the one rule behind the ›, which the phones are told too
+      for (const extra of [mid, reauc, end]) {
+        const state = { ...at(g, { phase, ...extra }), giftNo: Object.fromEntries([1, 2, 3, 4].map((n) => [pid(n), n])) };
+        expect(nextLabel(state)).toBe(navLabels(state).next);
+      }
     }
   });
 

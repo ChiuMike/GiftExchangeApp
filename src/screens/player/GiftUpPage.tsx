@@ -20,7 +20,7 @@ export function GiftCard({ lot, collapses = false }: { lot: PublicLot; collapses
         <GiftBadge no={lot.giftNo} size={88} />
       </span>
       <div className={styles.giftInfo}>
-        <LotLabel lot={lot} className={styles.lot} testId="lot-label" />
+        <LotLabel lot={lot} className={styles.lot} testId="lot-label" markRound={collapses} />
         <div className={styles.giftHead}>
           <h2 className={styles.giftTitle} data-testid="gift-title" data-gift-no={lot.giftNo}>
             <span className={styles.num}>{lot.giftNo}</span> 號禮物
