@@ -1,13 +1,17 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app';
 import { connectAuthEmulator, getAuth, signInAnonymously, type Auth } from 'firebase/auth';
 import { connectDatabaseEmulator, getDatabase, type Database } from 'firebase/database';
-import { emulatorHost } from './urls';
+import { emulatorHost, emulatorPorts } from './urls';
 
 export const DEMO_PROJECT_ID = 'demo-gift-auction';
 
 export interface FirebaseHandles { app: FirebaseApp; db: Database; auth: Auth }
 
-export function initFirebase(opts: { name?: string; emulatorHost: string | null }): FirebaseHandles {
+export function initFirebase(opts: {
+  name?: string;
+  emulatorHost: string | null;
+  ports?: { database: number; auth: number };
+}): FirebaseHandles {
   const config = opts.emulatorHost !== null
     ? {
         projectId: DEMO_PROJECT_ID,
@@ -25,8 +29,9 @@ export function initFirebase(opts: { name?: string; emulatorHost: string | null 
   const db = getDatabase(app);
   const auth = getAuth(app);
   if (opts.emulatorHost !== null) {
-    connectDatabaseEmulator(db, opts.emulatorHost, 9000);
-    connectAuthEmulator(auth, 'http://' + opts.emulatorHost + ':9099', { disableWarnings: true });
+    const ports = opts.ports ?? { database: 9000, auth: 9099 };
+    connectDatabaseEmulator(db, opts.emulatorHost, ports.database);
+    connectAuthEmulator(auth, 'http://' + opts.emulatorHost + ':' + ports.auth, { disableWarnings: true });
   }
   return { app, db, auth };
 }
@@ -35,9 +40,9 @@ let singleton: FirebaseHandles | null = null;
 
 // Browser-only singleton (uses window and import.meta.env).
 export function getFirebase(): FirebaseHandles {
-  singleton ??= initFirebase({
-    emulatorHost: import.meta.env.VITE_USE_EMULATOR === 'true' ? emulatorHost(window.location) : null,
-  });
+  singleton ??= import.meta.env.VITE_USE_EMULATOR === 'true'
+    ? initFirebase({ emulatorHost: emulatorHost(window.location), ports: emulatorPorts(import.meta.env) })
+    : initFirebase({ emulatorHost: null });
   return singleton;
 }
 
