@@ -46,16 +46,31 @@ export function getFirebase(): FirebaseHandles {
 // remembered user is checked by refreshing its token, and replaced if that is refused. The forced refresh
 // also catches a deleted account whose token is still inside its hour. A changed uid locks nobody out:
 // players and hosts are known by the ids in localStorage.
+//
+// Only these answers are a refusal of the user. user-token-expired is also what a deleted account gives:
+// the SDK's name for USER_NOT_FOUND on a refresh. Anything else (no network, a busy or broken server, a
+// quota) says nothing about the user, who is kept: signing out reaches this browser's other tabs too, a
+// running host screen among them.
+const REFUSED = new Set([
+  'auth/user-token-expired',
+  'auth/user-disabled',
+  'auth/invalid-refresh-token',
+  'auth/invalid-user-token',
+  'auth/user-not-found',
+]);
+
 export async function ensureSignedIn(auth: Auth): Promise<string> {
   await auth.authStateReady(); // the remembered user is loaded from storage first
-  if (auth.currentUser) {
+  const remembered = auth.currentUser;
+  if (remembered) {
     try {
-      await auth.currentUser.getIdToken(true);
-      return auth.currentUser.uid;
+      await remembered.getIdToken(true);
+      return remembered.uid;
     } catch (e) {
-      // no answer is not a refusal: keep the user, and let the app say it cannot connect
-      if ((e as { code?: string }).code === 'auth/network-request-failed') throw e;
-      await auth.signOut();
+      // the app says it cannot connect
+      if (!REFUSED.has((e as { code?: string }).code ?? '')) throw e;
+      // two callers at once (StrictMode): the other may already have put a new user in its place
+      if (auth.currentUser === remembered) await auth.signOut();
     }
   }
   const cred = await signInAnonymously(auth);
