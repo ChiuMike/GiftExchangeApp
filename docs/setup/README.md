@@ -14,6 +14,25 @@
 
 開發版會自動連到本機模擬器（`.env.development` 內設定 `VITE_USE_EMULATOR=true`），不會動到正式資料。
 
+### 跑瀏覽器自動測試
+
+`npm run test:e2e` 會同時用 Chrome 和 WebKit（Safari 的核心）跑全部的瀏覽器測試。測試會自己啟動和關閉需要的模擬器和開發伺服器，不用先開任何東西。
+
+- 只跑一種瀏覽器：`npm run test:e2e -- --browser=chrome`（或 `--browser=webkit`）
+- 只跑一個檔案：`npm run test:e2e -- e2e/sold.spec.ts`
+- 只跑名稱符合的測試：`npm run test:e2e -- -g "流標"`
+
+每一行輸出的開頭標明是哪一種瀏覽器（`[chrome]` 或 `[webkit]`），最後列出兩邊各自通過或失敗、花了多久。任何一邊失敗，整個指令就算失敗。
+
+兩種瀏覽器各用一組連接埠，互不干擾：
+
+| | 網頁 | 資料庫模擬器 | 登入模擬器 |
+|---|---|---|---|
+| Chrome | 5173 | 9000 | 9099 |
+| WebKit | 5174 | 9001 | 9098 |
+
+上面的區域網路試玩用的是 Chrome 那一組（5173、9000、9099），所以試玩和測試仍然不能同時進行。
+
 ## B. 建立 Firebase 專案
 
 1. 在 GitHub 把 repo 改成公開：Settings → General → Danger Zone → Change visibility。**已完成（2026-12-20）。** 注意：公開後，所有 commit 的作者名稱和 email 都看得到。
