@@ -1,9 +1,29 @@
 /// <reference lib="dom" /> // page.evaluate() callbacks run in the browser
 import { expect, test, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import type { AvatarId } from '../src/game/types';
+import { SETS, baseUrlOf, type BrowserName, type EmulatorSet } from './sets';
 
-// Same as playwright.config.ts: contexts made with browser.newContext() do not inherit it.
-export const BASE_URL = 'http://127.0.0.1:5173/GiftExchangeApp/';
+// The set of the browser this test runs in (see sets.ts). Only inside a test.
+export function currentSet(): EmulatorSet {
+  const name = test.info().project.name;
+  if (!Object.hasOwn(SETS, name)) throw new Error(`no emulator set for project "${name}"`);
+  return SETS[name as BrowserName];
+}
+
+// Same as the project's baseURL in playwright.config.ts: contexts made with browser.newContext() do not inherit it.
+export function baseUrl(): string {
+  return baseUrlOf(currentSet());
+}
+
+// This set's database socket, for page.routeWebSocket().
+export function dbSocket(): RegExp {
+  return new RegExp(`:${currentSet().database}/\\.ws`);
+}
+
+// `path` has no leading slash.
+export function authEmulatorUrl(path: string): string {
+  return `http://127.0.0.1:${currentSet().auth}/${path}`;
+}
 
 export async function newPhone(
   browser: Browser,
@@ -11,7 +31,7 @@ export async function newPhone(
   viewport: { width: number; height: number } = { width: 390, height: 664 },
 ): Promise<{ context: BrowserContext; page: Page }> {
   const context = await browser.newContext({
-    baseURL: BASE_URL,
+    baseURL: baseUrl(),
     viewport,
     isMobile: true,
     hasTouch: true,
@@ -78,7 +98,7 @@ export async function pressRecords(page: Page): Promise<PressRecord[]> {
 // open while "offline": the route refuses those, as a real cut would.
 export async function connectionSwitch(page: Page): Promise<(cut: boolean) => Promise<void>> {
   let cutOff = false;
-  await page.routeWebSocket(/:9000\/\.ws/, (ws) => {
+  await page.routeWebSocket(dbSocket(), (ws) => {
     if (cutOff) void ws.close();
     else ws.connectToServer();
   });
@@ -101,7 +121,7 @@ export async function adminDb(
   path: string,
   init: { method: 'GET' | 'PUT' | 'DELETE'; body?: unknown } = { method: 'GET' },
 ): Promise<unknown> {
-  const res = await fetch(`http://127.0.0.1:9000/${path}.json?ns=demo-gift-auction-default-rtdb`, {
+  const res = await fetch(`http://127.0.0.1:${currentSet().database}/${path}.json?ns=demo-gift-auction-default-rtdb`, {
     method: init.method,
     headers: { Authorization: 'Bearer owner' },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),

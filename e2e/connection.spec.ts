@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { connectionSwitch } from './helpers';
+import { connectionSwitch, dbSocket } from './helpers';
 
 const NOTICE = '連線中斷，重新連線中…';
 
@@ -27,7 +27,7 @@ test('the host says so while its connection is down, and stops once it is back',
 // The referee reads the waiting intents once when it starts; a host that could not is not refereeing.
 test('the host shows the failure screen when the waiting intents cannot be read', async ({ page: host }) => {
   let refused = 0;
-  await host.routeWebSocket(/:9000\/\.ws/, (ws) => {
+  await host.routeWebSocket(dbSocket(), (ws) => {
     const server = ws.connectToServer();
     ws.onMessage((message) => {
       const frame = String(message);

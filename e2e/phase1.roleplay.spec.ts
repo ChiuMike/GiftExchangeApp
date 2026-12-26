@@ -1,5 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { BASE_URL, bank, connectionSwitch, fillJoin, joinAs, newPhone, playerIdOf, pressRecords, recordPresses, shot } from './helpers';
+import { baseUrl, bank, connectionSwitch, fillJoin, joinAs, newPhone, playerIdOf, pressRecords, recordPresses, shot } from './helpers';
 
 const nn = (n: number) => String(n).padStart(2, '0');
 const WAIT = { timeout: 30_000 };
@@ -169,7 +169,7 @@ test('phase 1 role-play: one host screen, 12 phones', async ({ browser, page: ho
     await expect(urlBox).toHaveText(/hostKey=••••$/);
     expect(await urlBox.innerText()).not.toContain(hostKey);
     await shot(host, 'phase-1', '08a-settings', 'host');
-    const other = await browser.newContext({ baseURL: BASE_URL });
+    const other = await browser.newContext({ baseURL: baseUrl() });
     extra.push(other);
     const otherHost = await other.newPage();
     await otherHost.goto(url!);
@@ -180,7 +180,7 @@ test('phase 1 role-play: one host screen, 12 phones', async ({ browser, page: ho
     await shot(otherHost, 'phase-1', '08b-takeover', 'host2');
 
     // 9. no host key
-    const keyless = await browser.newContext({ baseURL: BASE_URL });
+    const keyless = await browser.newContext({ baseURL: baseUrl() });
     extra.push(keyless);
     const nokey = await keyless.newPage();
     await nokey.goto(`?room=${code}&role=host`);

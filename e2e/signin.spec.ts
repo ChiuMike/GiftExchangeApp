@@ -1,6 +1,6 @@
 /// <reference lib="dom" /> // page.evaluate() callbacks run in the browser
 import { expect, test, type Page } from '@playwright/test';
-import { connectionSwitch, fillJoin, newPhone } from './helpers';
+import { authEmulatorUrl, connectionSwitch, fillJoin, newPhone } from './helpers';
 
 const FAILED = '連不上伺服器，請檢查網路後重新整理';
 
@@ -33,7 +33,7 @@ function rememberedUid(page: Page, expire = false): Promise<string> {
 }
 
 // The owner's trial: the auth emulator was restarted, so it does not know the user this browser remembers,
-// and that user's token is too old to use. Clearing every account is safe: tests run one at a time, and
+// and that user's token is too old to use. Clearing every account is safe: each browser has its own emulators and runs one test at a time, and
 // every other one starts in a browser with no user.
 test('a remembered user the server no longer knows is replaced, and a room can be made', async ({ page: host }) => {
   await host.goto('');
@@ -42,7 +42,7 @@ test('a remembered user the server no longer knows is replaced, and a room can b
   await host.goto('');
   await expect(host.getByRole('button', { name: '建立房間' })).toBeVisible();
 
-  const res = await fetch('http://127.0.0.1:9099/emulator/v1/projects/demo-gift-auction/accounts', { method: 'DELETE' });
+  const res = await fetch(authEmulatorUrl('emulator/v1/projects/demo-gift-auction/accounts'), { method: 'DELETE' });
   expect(res.ok).toBe(true);
   const before = await rememberedUid(host, true);
   expect(before).not.toBe('');
