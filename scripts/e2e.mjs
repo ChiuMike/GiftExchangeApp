@@ -19,6 +19,9 @@ if (process.argv[2] === '--inner') {
   const browser = process.env.E2E_BROWSER;
   const args = JSON.parse(process.env.E2E_ARGS ?? '[]');
   const child = spawn(process.execPath, [PLAYWRIGHT, 'test', `--project=${browser}`, ...args], { stdio: 'inherit' });
+  // Ctrl+C reaches Playwright too, and it closes its browsers and its dev server. This process waits for
+  // that instead of dying first: the runner finds what is left by walking parent to child.
+  process.on('SIGINT', () => {});
   child.on('exit', (code) => process.exit(code ?? 1));
 } else {
   await main(process.argv.slice(2));
@@ -42,19 +45,26 @@ async function main(argv) {
   const children = new Map();
   const runs = names.map((name) => run(name, args, children));
 
-  let stopping = false;
+  // Stopped by hand: whatever is still alive is killed, so no port stays taken, and the run never counts
+  // as passed (firebase can exit 0 after shutting down cleanly on Ctrl+C).
+  let interrupted = false;
   const stop = () => {
-    if (stopping) return;
-    stopping = true;
     for (const child of children.values()) killTree(child);
+    console.error('\ninterrupted');
+    process.exit(130);
   };
-  // Ctrl+C reaches the children too and they shut their emulators down themselves; anything still alive
-  // after that is stopped, so no port stays taken.
-  process.on('SIGINT', () => setTimeout(stop, 10_000).unref());
+  // Ctrl+C reaches the children too and they shut their emulators down themselves: they get 10 seconds.
+  // A second Ctrl+C does not wait.
+  process.on('SIGINT', () => {
+    if (interrupted) stop();
+    interrupted = true;
+    setTimeout(stop, 10_000).unref();
+  });
   process.on('SIGTERM', stop);
   process.on('SIGHUP', stop);
 
   const results = await Promise.all(runs);
+  if (interrupted) stop();
   console.log('');
   for (const r of results) console.log(`[${r.name}] ${r.code === 0 ? 'passed' : `FAILED (exit ${r.code})`} in ${minutes(r.ms)}`);
   console.log(`total ${minutes(Date.now() - started)}`);
@@ -80,7 +90,7 @@ function run(name, args, children) {
 }
 
 function killTree(child) {
-  if (child.exitCode !== null || child.pid === undefined) return;
+  if (child.pid === undefined) return;
   if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
   else child.kill('SIGTERM');
 }
