@@ -10,7 +10,7 @@ const nobody: Presence = { status: 'ready', data: {} };
 
 const roster = (online: Presence) => renderToString(<Roster players={players} online={online} holders={{}} />);
 const joinPage = (online: Presence) => renderToString(
-  <JoinPage players={players} online={online} joinOpen ownId={null} status={{ kind: 'idle' }}
+  <JoinPage players={players} online={online} joinOpen ownId={null} status={{ kind: 'idle' }} gaveUp={false}
     onJoin={() => {}} onEdit={() => {}} onClaim={() => {}} />,
 );
 

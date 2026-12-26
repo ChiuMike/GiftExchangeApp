@@ -40,7 +40,8 @@ interface PlayerAppProps {
 export function PlayerApp({ code, resumed }: PlayerAppProps) {
   const [session, setSession] = useState(() => sessionFor(code));
   // The last 加入, until a reload. unsent: it could not be sent (or not yet), so it is no longer waited on.
-  const [lastJoin, setLastJoin] = useState<{ attempt: string; unsent: boolean } | null>(null);
+  // edited: the form has changed since, so the join page no longer says so.
+  const [lastJoin, setLastJoin] = useState<{ attempt: string; unsent: boolean; edited?: boolean } | null>(null);
   const pendingAttempt = lastJoin !== null && !lastJoin.unsent ? lastJoin.attempt : null;
   const playerId = session?.playerId ?? null;
   const pub = usePublic(code);
@@ -77,6 +78,8 @@ export function PlayerApp({ code, resumed }: PlayerAppProps) {
   };
   const onEdit = () => {
     if (status.kind === 'failed') setLastJoin(null); // the answer was for the old form
+    // kept, not dropped: with no connection it is what holds the join page on screen
+    else if (lastJoin?.unsent && !lastJoin.edited) setLastJoin({ ...lastJoin, edited: true });
   };
   const claim = (id: PlayerId) => {
     setLastJoin(null);
@@ -146,6 +149,7 @@ export function PlayerApp({ code, resumed }: PlayerAppProps) {
           joinOpen={joinOpen}
           ownId={playerId}
           status={status}
+          gaveUp={lastJoin !== null && lastJoin.unsent && !lastJoin.edited}
           onJoin={join}
           onEdit={onEdit}
           onClaim={claim}

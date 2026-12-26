@@ -77,6 +77,19 @@ test('加入 can be pressed again when the join can never be sent', async ({ pag
   await phone.page.getByRole('button', { name: '加入', exact: true }).click();
   await expect(phone.page.getByRole('button', { name: '加入中…' })).toBeVisible();
   await expect(phone.page.getByRole('button', { name: '加入', exact: true })).toBeEnabled({ timeout: 25_000 });
+  const line = phone.page.getByRole('alert').filter({ hasText: '連不上，再試一次' });
+  await expect(line).toBeVisible();
+
+  // pressing 加入 again takes the line away until that one is given up on too
+  await phone.page.getByRole('button', { name: '加入', exact: true }).click();
+  await expect(phone.page.getByRole('button', { name: '加入中…' })).toBeVisible();
+  await expect(line).toHaveCount(0);
+  await expect(line).toBeVisible({ timeout: 25_000 });
+
+  // so does editing the form, which stays on screen
+  await phone.page.getByLabel('暱稱').fill('阿明明');
+  await expect(line).toHaveCount(0);
+  await expect(phone.page.getByTestId('screen-join')).toBeVisible();
 
   // the connection is back: the same player joins, once
   await cut(false);

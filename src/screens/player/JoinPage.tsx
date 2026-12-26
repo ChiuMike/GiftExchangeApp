@@ -18,13 +18,14 @@ interface JoinPageProps {
   joinOpen: boolean;
   ownId: PlayerId | null; // this phone's saved player id, if any
   status: JoinStatus;
+  gaveUp: boolean; // the last 加入 could not be sent, and nothing has been changed since
   onJoin: (form: Pick<JoinRequest, 'nickname' | 'avatar'>) => void;
   onEdit: () => void; // the form changed
   onClaim: (playerId: PlayerId) => void;
 }
 
 // join-phone.html: pick an avatar and a nickname, then 加入; below, the offline players to claim.
-export function JoinPage({ players, online, joinOpen, ownId, status, onJoin, onEdit, onClaim }: JoinPageProps) {
+export function JoinPage({ players, online, joinOpen, ownId, status, gaveUp, onJoin, onEdit, onClaim }: JoinPageProps) {
   const [avatar, setAvatar] = useState<AvatarId>('');
   const [nickname, setNickname] = useState('');
   // Whether the 找回自己 pointer has a place above the form: it follows the offline list until the guest
@@ -48,6 +49,11 @@ export function JoinPage({ players, online, joinOpen, ownId, status, onJoin, onE
   const error =
     status.kind === 'failed' ? status.error
     : status.kind === 'idle' && problem !== 'nickname-empty' && problem !== 'avatar-invalid' ? problem
+    : null;
+  // what is wrong with the form comes first: 再試一次 would not help with that
+  const errorText =
+    error !== null ? joinErrorMessage(error)
+    : status.kind === 'idle' && gaveUp ? '連不上，再試一次'
     : null;
   // while the form is unfinished, the line under the disabled 加入 says what is missing
   const unfinished = problem === 'nickname-empty' || problem === 'avatar-invalid';
@@ -139,10 +145,10 @@ export function JoinPage({ players, online, joinOpen, ownId, status, onJoin, onE
               started();
             }}
           />
-          {error !== null && (
+          {errorText !== null && (
             <p className={styles.fieldError} role="alert">
               <span className={styles.mark} aria-hidden="true">!</span>
-              {joinErrorMessage(error)}
+              {errorText}
             </p>
           )}
           <button data-press="sink" className={styles.btnPrimary} type="submit" disabled={pending || problem !== null} aria-describedby={hint !== null ? hintId : undefined}>
