@@ -176,7 +176,7 @@
     border-radius: var(--radius-sm);
   }
   .member .avatar { flex: none; display: block; width: 46px; height: 46px; }
-  /* 名字一行（10 字的暱稱折成兩行）；「離線」接在名字後面，「N 號禮物」另起一行。
+  /* 名字一行（8 字的暱稱折成兩行）；「離線」接在名字後面，「N 號禮物」另起一行。
      離線的人也拿到禮物時（例如流標重拍時的小魚），兩個標籤不會疊成三行 */
   .who { min-width: 0; }
   .member .name {
@@ -209,7 +209,7 @@
 
   /* 17–20 人：名單從每欄 8 列變成 10 列，頭像縮小到 40、名字 16；左欄從 372 加寬到 404。
      標籤改成接在名字後面：放得下就同一行，放不下就換到下一行，
-     最長的 10 字暱稱加「N 號禮物」也只佔兩行。右欄跟著窄一點，大卡片的左右留白縮小，
+     最長的 8 字暱稱加「N 號禮物」也只佔兩行。右欄跟著窄一點，大卡片的左右留白縮小，
      「1,000 元」和倒數圈還是放得下 */
   .stage.many { grid-template-columns: 404px 1fr; }
   .many .roster { padding: var(--space-2); }
@@ -722,7 +722,7 @@
     <ul>
       <li class="member"><img class="avatar" src="../assets/avatars/a01.svg" alt=""><div class="who"><span class="name">阿明</span></div></li>
       <li class="member"><img class="avatar" src="../assets/avatars/a13.svg" alt=""><div class="who"><span class="name">小美</span><span class="tag tag-won">7 號禮物</span></div></li>
-      <li class="member"><img class="avatar" src="../assets/avatars/a08.svg" alt=""><div class="who"><span class="name">聖誕老公公的頭號粉絲</span><span class="tag tag-won">11 號禮物</span></div></li>
+      <li class="member"><img class="avatar" src="../assets/avatars/a08.svg" alt=""><div class="who"><span class="name">聖誕老公公的粉絲</span><span class="tag tag-won">11 號禮物</span></div></li>
       <li class="member"><img class="avatar" src="../assets/avatars/a12.svg" alt=""><div class="who"><span class="name">阿傑</span><span class="tag tag-won">3 號禮物</span></div></li>
       <li class="member is-offline"><img class="avatar" src="../assets/avatars/a03.svg" alt=""><div class="who"><span class="name">小魚</span><span class="tag tag-offline">離線</span></div></li>
       <li class="member"><img class="avatar" src="../assets/avatars/a11.svg" alt=""><div class="who"><span class="name">佳蓉</span></div></li>
@@ -829,18 +829,18 @@
 <script>
   // ── 名單的資料（第 2 階段設計稿共用）：加入順序和頭像；twenty 版本再加最後 4 人 ──
   const PEOPLE = [
-    ['阿明', 'a01'], ['小美', 'a13'], ['聖誕老公公的頭號粉絲', 'a08'], ['阿傑', 'a12'],
+    ['阿明', 'a01'], ['小美', 'a13'], ['聖誕老公公的粉絲', 'a08'], ['阿傑', 'a12'],
     ['小魚', 'a03'], ['佳蓉', 'a11'], ['志豪', 'a18'], ['曉晴', 'a16'],
     ['阿寶', 'a05'], ['品妤', 'a22'], ['陳柏翰', 'a10'], ['小葵', 'a06'],
     ['林宜蓁', 'a23'], ['張冠宇', 'a19'], ['大頭', 'a17'], ['怡君', 'a21'],
   ];
   const PEOPLE_20 = [...PEOPLE, ['阿德', 'a02'], ['小雨', 'a04'], ['王大明', 'a07'], ['珮珊', 'a09']];
   const OFFLINE = ['小魚'];
-  // 第 3 件（7 號）上場時已經拍出去的：3 號給阿傑、11 號給聖誕老公公的頭號粉絲
-  const WON_AT_7 = { 阿傑: 3, 聖誕老公公的頭號粉絲: 11 };
+  // 第 3 件（7 號）上場時已經拍出去的：3 號給阿傑、11 號給聖誕老公公的粉絲
+  const WON_AT_7 = { 阿傑: 3, 聖誕老公公的粉絲: 11 };
   // 拍到最後每個人拿到幾號（結果頁的資料）。怡君沒拿到；大頭的 12 號是流標重拍的第 2 件
   const WON_FINAL = {
-    阿明: 9, 小美: 7, 聖誕老公公的頭號粉絲: 11, 阿傑: 3, 小魚: 1, 佳蓉: 16, 志豪: 5, 曉晴: 13,
+    阿明: 9, 小美: 7, 聖誕老公公的粉絲: 11, 阿傑: 3, 小魚: 1, 佳蓉: 16, 志豪: 5, 曉晴: 13,
     阿寶: 2, 品妤: 10, 陳柏翰: 6, 小葵: 4, 林宜蓁: 15, 張冠宇: 8, 大頭: 12,
   };
   // 流標重拍開始時：除了大頭和怡君，每個人都拿到禮物了

@@ -13,7 +13,7 @@ import {
 
 const WAIT = { timeout: 30_000 };
 const AMOUNT = 1000;
-const NAMES = ['阿明', '小美', '大雄', '靜香', '胖虎', '這是十個字的超長暱稱', '王', '小夫', 'Amy', '阿嬤', 'David陳', '花媽'];
+const NAMES = ['阿明', '小美', '大雄', '靜香', '胖虎', '這是八個字的暱稱', '王', '小夫', 'Amy', '阿嬤', 'David陳', '花媽'];
 const SHORT = 5; // the 375×548 phone, with the longest name
 const TALL = { width: 390, height: 664 };
 const SMALL = { width: 375, height: 548 };

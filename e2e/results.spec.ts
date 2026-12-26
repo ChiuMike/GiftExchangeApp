@@ -3,7 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { toPrivate, toPublic } from '../src/game/projections';
 import { createInitialState } from '../src/game/reducer';
 import type { GameState, Win } from '../src/game/types';
-import { adminDb, allIn, bidButton, biddingRoom, connectionSwitch, newPhone, playerIdOf } from './helpers';
+import { adminDb, allIn, bidButton, biddingRoom, connectionSwitch, linesOf, newPhone, playerIdOf } from './helpers';
 
 const WAIT = { timeout: 15_000 };
 
@@ -162,8 +162,8 @@ test('4 phones play to the end: the cards, the unsold gift, each phone, and ‹ 
 
 const idOf = (i: number) => `player-${String(i + 1).padStart(2, '0')}`;
 const DIGITS = '〇一二三四五六七八九';
-// 10 full-width characters, the nickname limit: the widest a name gets
-const nameOf = (i: number) => `十個字的暱稱玩家${DIGITS[Math.floor((i + 1) / 10)]}${DIGITS[(i + 1) % 10]}`;
+// 8 full-width characters, the nickname limit: the widest a name gets
+const nameOf = (i: number) => `八個字的暱稱${DIGITS[Math.floor((i + 1) / 10)]}${DIGITS[(i + 1) % 10]}`;
 
 // A finished auction in room `code`: player i brought gift i+1; the first `winners` players each won the gift of
 // the player `shift` places on, the first of them by draw.
@@ -309,6 +309,9 @@ test('a phone among 16 long names: own card and wallet in view, the cue until th
         await expect(mine(page)).toContainText(`剩 ${state.progress.money[idOf(0)].toLocaleString('en-US')} 元`);
         await page.evaluate(() => document.fonts.ready);
         await expect(page.getByRole('region', { name: '歡迎回來' })).toHaveCount(resumed ? 1 : 0);
+        const lines = await linesOf(mine(page), nameOf(1));
+        if (!resumed) console.log(`results ${test.info().project.name} ${size.width}: owner's name on ${lines} line(s)`);
+        expect(lines, `lines the owner's name is on at ${size.width}`).toBe(1);
         await inView(page, mine(page), `own card ${size.height}${resumed}`);
         await inView(page, page.getByText('💰 1,000', { exact: true }), `wallet ${size.height}`);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

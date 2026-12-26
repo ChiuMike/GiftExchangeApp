@@ -133,7 +133,7 @@ test('20 players: the numbers, auction start and gift-up screens fit the stage',
   const code = await createRoom(host);
   const phones: Phone[] = [];
   try {
-    for (let n = 1; n <= 20; n++) phones.push(await joinPhone(browser, code, n === 20 ? '十個字的暱稱一二三四' : `玩家${n}`, n));
+    for (let n = 1; n <= 20; n++) phones.push(await joinPhone(browser, code, n === 20 ? '八個字的暱稱一二' : `玩家${n}`, n));
     await expect(host.getByTestId('joined-count')).toHaveText('已加入 20 人', { timeout: 30_000 });
     await startGame(host);
 

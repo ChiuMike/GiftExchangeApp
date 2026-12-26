@@ -191,7 +191,7 @@
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-sm);
   }
-  /* 第一行：頭像、暱稱（10 字折成兩行）、右邊「花了 X 元」 */
+  /* 第一行：頭像、暱稱（8 字折成兩行）、右邊「花了 X 元」 */
   .rc-head {
     display: flex;
     align-items: center;
@@ -478,9 +478,9 @@
   <!-- 每位玩家一張卡片（加入順序）：頭像、暱稱、花了多少；「拿到 N 號禮物（XX 帶的）」在「（」前換行。
        抽籤得標的加「同價抽籤」標籤；沒拿到禮物的寫「沒拿到禮物」。這階段卡片不能點（第 3 階段才看爆料） -->
   <ul class="result-grid" aria-label="每個人拿到的禮物">
-      <li class="result-card"><div class="rc-head"><img class="avatar" src="../assets/avatars/a01.svg" alt=""><span class="rc-name">阿明</span><span class="rc-spent">花了 <span class="num">550</span> 元</span></div><p class="rc-gift">拿到 <span class="num">9</span> 號禮物<span class="rc-from">（聖誕老公公的頭號粉絲 帶的）</span></p></li>
+      <li class="result-card"><div class="rc-head"><img class="avatar" src="../assets/avatars/a01.svg" alt=""><span class="rc-name">阿明</span><span class="rc-spent">花了 <span class="num">550</span> 元</span></div><p class="rc-gift">拿到 <span class="num">9</span> 號禮物<span class="rc-from">（聖誕老公公的粉絲 帶的）</span></p></li>
       <li class="result-card"><div class="rc-head"><img class="avatar" src="../assets/avatars/a13.svg" alt=""><span class="rc-name">小美</span><span class="rc-spent">花了 <span class="num">650</span> 元</span></div><p class="rc-gift">拿到 <span class="num">7</span> 號禮物<span class="rc-from">（阿傑 帶的）</span></p></li>
-      <li class="result-card"><div class="rc-head"><img class="avatar" src="../assets/avatars/a08.svg" alt=""><span class="rc-name">聖誕老公公的頭號粉絲</span><span class="rc-spent">花了 <span class="num">300</span> 元</span></div><p class="rc-gift">拿到 <span class="num">11</span> 號禮物<span class="rc-from">（怡君 帶的）</span></p></li>
+      <li class="result-card"><div class="rc-head"><img class="avatar" src="../assets/avatars/a08.svg" alt=""><span class="rc-name">聖誕老公公的粉絲</span><span class="rc-spent">花了 <span class="num">300</span> 元</span></div><p class="rc-gift">拿到 <span class="num">11</span> 號禮物<span class="rc-from">（怡君 帶的）</span></p></li>
       <li class="result-card"><div class="rc-head"><img class="avatar" src="../assets/avatars/a12.svg" alt=""><span class="rc-name">阿傑</span><span class="rc-spent">花了 <span class="num">400</span> 元</span></div><p class="rc-gift">拿到 <span class="num">3</span> 號禮物<span class="rc-from">（林宜蓁 帶的）</span></p></li>
       <li class="result-card"><div class="rc-head"><img class="avatar" src="../assets/avatars/a03.svg" alt=""><span class="rc-name">小魚</span><span class="rc-spent">花了 <span class="num">200</span> 元</span></div><p class="rc-gift">拿到 <span class="num">1</span> 號禮物<span class="rc-from">（曉晴 帶的）</span></p></li>
       <li class="result-card"><div class="rc-head"><img class="avatar" src="../assets/avatars/a11.svg" alt=""><span class="rc-name">佳蓉</span><span class="rc-spent">花了 <span class="num">1,000</span> 元</span></div><p class="rc-gift">拿到 <span class="num">16</span> 號禮物<span class="tag tag-lottery">同價抽籤</span><span class="rc-from">（志豪 帶的）</span></p></li>

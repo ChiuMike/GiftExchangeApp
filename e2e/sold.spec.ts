@@ -1,6 +1,6 @@
 /// <reference lib="dom" /> // page.evaluate() callbacks run in the browser
 import { expect, test, type Page } from '@playwright/test';
-import { adminDb, allIn, bidButton, biddingRoom, closeNow, playerIdOf, publicOf, sellAt50, type BiddingRoom } from './helpers';
+import { adminDb, allIn, bidButton, biddingRoom, closeNow, linesOf, playerIdOf, publicOf, sellAt50, type BiddingRoom } from './helpers';
 
 const WAIT = { timeout: 15_000 };
 
@@ -96,8 +96,8 @@ test('a draw: the tie line, the loser is told the money stays, the winner pays',
   });
 });
 
-// The longest sold screens: a draw at 2,000 between two 10-character names.
-test('a draw between 10-character names: the name stays whole on the host, and neither phone scrolls', async ({ browser, page: host }) => {
+// The longest sold screens: a draw at 2,000 between two 8-character names.
+test('a draw between 8-character names: the name stays whole on the host, and neither phone scrolls', async ({ browser, page: host }) => {
   await inRoom(biddingRoom(browser, host, '2,000'), async (room) => {
     const [a, b] = room.bidders;
     await allIn(a.page);
@@ -106,7 +106,7 @@ test('a draw between 10-character names: the name stays whole on the host, and n
     await expect(host.getByTestId('bid-status')).toHaveText('2 個人同價！', WAIT);
     await closeNow(host, '提早成交');
     await expect(sale(host)).toBeVisible(WAIT);
-    const names = ['十個字的長暱稱名字啊', '另一個十個字的暱稱啊'];
+    const names = ['八個字的長暱稱啊', '另八個字的暱稱啊'];
     for (const [i, phone] of [a, b].entries()) {
       // both copies: the host shows its own state, the phones the public one, which a reload does not republish
       const id = await playerIdOf(phone.page);
@@ -116,7 +116,7 @@ test('a draw between 10-character names: the name stays whole on the host, and n
     }
     await host.setViewportSize({ width: 1280, height: 720 });
     await host.reload(); // the host reads the names back
-    await expect(sale(host)).toContainText(/十個字的/, WAIT);
+    await expect(sale(host)).toContainText(/個字的/, WAIT);
     await expect(sale(host)).toContainText('2,000 元！');
     await host.evaluate(() => document.fonts.ready);
 
@@ -131,14 +131,32 @@ test('a draw between 10-character names: the name stays whole on the host, and n
     }
 
     for (const phone of [a, b]) {
-      await expect(sale(phone.page)).toContainText(/十個字的/, WAIT);
+      await expect(sale(phone.page)).toContainText(/個字的/, WAIT);
       // 616: where the gift card stops being one line
       for (const size of [{ width: 375, height: 548 }, { width: 375, height: 600 }, { width: 375, height: 616 },
         { width: 375, height: 640 }, { width: 390, height: 664 }]) {
         await phone.page.setViewportSize(size);
         await phone.page.evaluate(() => document.fonts.ready);
         expect(await fits(phone.page), `${size.width}x${size.height}`).toBe(true);
+        const winner = names[[a, b].findIndex((p) => p === phone)];
+        const text = (await sale(phone.page).textContent()) ?? '';
+        const name = names.find((n) => text.includes(`由 ${n} 得標`)) ?? winner;
+        const lines = await linesOf(sale(phone.page), name);
+        if (size.width === 375 && size.height === 548) console.log(`sold ${test.info().project.name}: name on ${lines} line(s)`);
+        expect(lines, `lines the name is on at ${size.width}x${size.height}`).toBe(1);
       }
+    }
+
+    // the widest sentence: a two-digit gift number, on a narrow phone
+    await adminDb(`rooms/${room.code}/public/lot/giftNo`, { method: 'PUT', body: 20 });
+    for (const phone of [a, b]) {
+      await expect(sale(phone.page)).toContainText('20 號禮物由', WAIT);
+      await phone.page.setViewportSize({ width: 375, height: 548 });
+      const text = (await sale(phone.page).textContent()) ?? '';
+      const name = names.find((n) => text.includes(`由 ${n} 得標`))!;
+      const lines = await linesOf(sale(phone.page), name);
+      console.log(`sold ${test.info().project.name}, gift 20: name on ${lines} line(s)`);
+      expect(lines, 'lines the name is on after a two-digit number').toBe(1);
     }
   });
 });

@@ -26,11 +26,11 @@ const box = async (loc: Locator): Promise<Box> => (await loc.boundingBox())!;
 const apart = (a: Box, b: Box) =>
   a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y;
 
-test('是我 removes the welcome strip for good; it fits a 375 wide phone with a ten-character nickname', async ({ browser, page: host }) => {
+test('是我 removes the welcome strip for good; it fits a 375 wide phone with a eight-character nickname', async ({ browser, page: host }) => {
   const code = await createRoom(host);
   const a = await newPhone(browser, undefined, { width: 375, height: 548 });
   try {
-    const name = '超級無敵聖誕大胖老人'; // NICKNAME_MAX
+    const name = '超級無敵聖誕老人'; // NICKNAME_MAX
     await joinAs(a.page, code, name, 'a01');
     await comeBack(a.page, code);
 

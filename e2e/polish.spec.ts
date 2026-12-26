@@ -235,7 +235,7 @@ test('20 players fit the lobby', async ({ browser, page: host }) => {
     phones.push(p.context);
     contexts.push(p.context);
     const n = String(i).padStart(2, '0');
-    await joinAs(p.page, code, i === 3 ? '十個字的長暱稱名字啊' : `玩家${n}`, `a${n}`);
+    await joinAs(p.page, code, i === 3 ? '八個字的長暱稱啊' : `玩家${n}`, `a${n}`);
   }
   await expect(host.getByTestId('joined-count')).toHaveText('已加入 20 人', WAIT);
   await phones[1].close();
@@ -245,12 +245,12 @@ test('20 players fit the lobby', async ({ browser, page: host }) => {
   await expect(offlineCount).toBeVisible(WAIT);
 
   const box = async (l: ReturnType<Page['locator']>) => (await l.boundingBox())!;
-  // the 10-character name is on an online card, and all of its text is inside that card
-  const longCard = host.locator('[data-testid^="player-"]').filter({ hasText: '十個字的長暱稱名字啊' });
+  // the 8-character name is on an online card, and all of its text is inside that card
+  const longCard = host.locator('[data-testid^="player-"]').filter({ hasText: '八個字的長暱稱啊' });
   await expect(longCard).toHaveAttribute('data-offline', 'false');
   const spill = await longCard.evaluate((el) => {
     const card = el.getBoundingClientRect();
-    const name = [...el.querySelectorAll('*')].find((c) => c.textContent === '十個字的長暱稱名字啊')!;
+    const name = [...el.querySelectorAll('*')].find((c) => c.textContent === '八個字的長暱稱啊')!;
     const range = document.createRange();
     range.selectNodeContents(name);
     const text = range.getBoundingClientRect();

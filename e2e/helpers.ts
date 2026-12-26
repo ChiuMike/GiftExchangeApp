@@ -1,5 +1,5 @@
 /// <reference lib="dom" /> // page.evaluate() callbacks run in the browser
-import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import type { AvatarId } from '../src/game/types';
 
 // Same as playwright.config.ts: contexts made with browser.newContext() do not inherit it.
@@ -250,6 +250,20 @@ export const place = (page: Page, kind: '+50' | '+100' | '+500' | 'allin') => bi
   }
   return { x, y, width: el.offsetWidth, height: el.offsetHeight };
 });
+
+// How many lines `text` is on: the first text node under `loc` that holds it.
+export const linesOf = (loc: Locator, text: string) => loc.evaluate((el, text) => {
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
+    const at = node.data.indexOf(text);
+    if (at < 0) continue;
+    const range = document.createRange();
+    range.setStart(node, at);
+    range.setEnd(node, at + text.length);
+    return new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size;
+  }
+  throw new Error(`no text node holds ${text}`);
+}, text);
 
 // What the room's public node says right now (e.g. `phase`).
 export const publicOf = (code: string, key: string): Promise<unknown> => adminDb(`rooms/${code}/public/${key}`);

@@ -50,11 +50,18 @@ describe('reduce (lobby)', () => {
     expect(s.joinErrors.p1.error).toBe('nickname-empty');
   });
 
-  it('accepts 10 emoji and rejects 11', () => {
-    const ten = '🎅🎄🎁🦌🔔🍪🧦🎀🌟🍰';
-    let s = join(fresh(), 'p1', ten, 'a01');
-    expect(s.players.p1.nickname).toBe(ten);
-    s = join(s, 'p2', ten + '🎄', 'a02');
+  it('accepts 8 emoji and rejects 9', () => {
+    const eight = '🎅🎄🎁🦌🔔🍪🧦🎀';
+    let s = join(fresh(), 'p1', eight, 'a01');
+    expect(s.players.p1.nickname).toBe(eight);
+    s = join(s, 'p2', eight + '🎄', 'a02');
+    expect(s.joinErrors.p2.error).toBe('nickname-too-long');
+  });
+
+  it('accepts an 8-character nickname and rejects a 9-character one', () => {
+    let s = join(fresh(), 'p1', '這是八個字的暱稱', 'a01');
+    expect(s.players.p1.nickname).toBe('這是八個字的暱稱');
+    s = join(s, 'p2', '這是九個字的暱稱喔', 'a02');
     expect(s.joinErrors.p2.error).toBe('nickname-too-long');
   });
 
